@@ -158,49 +158,35 @@ function ChatInner() {
   }
 
   return (
-    <section className="sec chat-screen">
-      <Link className="mut sm" href="/chats">
+    <section className={`sec chat-screen chat-room ${isEscrow ? "escrow" : ""}`}>
+      <Link className="chat-room-back" href="/chats">
         ← All chats
       </Link>
-      <div
-        className="row"
-        style={{ marginTop: 10, gap: 12, alignItems: "center" }}
-      >
-        {seller?.avatarUrl && !isEscrow ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={seller.avatarUrl}
-            alt=""
-            style={{ width: 48, height: 48, borderRadius: "50%" }}
-          />
-        ) : isEscrow ? (
-          <span
-            className="pill g"
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: "50%",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontWeight: 800,
-            }}
-          >
-            SF
-          </span>
-        ) : null}
-        <div style={{ flex: 1 }}>
-          <h1 style={{ fontSize: "1.5rem", margin: 0 }}>
-            {isEscrow ? "Chat with Escrow" : `Chat with ${sellerName}`}
-            {seller?.verified && !isEscrow ? <VerifiedTick size={18} /> : null}
-          </h1>
-          <p className="sm mut" style={{ margin: 0 }}>
-            {inquiry.subject}
-            {isAdmin && seller?.dummy ? " · (dummy — reply as seller)" : ""}
-          </p>
+
+      <header className={`chat-room-hero ${isEscrow ? "escrow" : ""}`}>
+        <div className="chat-room-hero-main">
+          {seller?.avatarUrl && !isEscrow ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={seller.avatarUrl} alt="" className="chat-room-av" />
+          ) : (
+            <span className={`chat-room-av ${isEscrow ? "escrow" : ""}`} aria-hidden>
+              {isEscrow ? "SF" : (sellerName || "?").slice(0, 1).toUpperCase()}
+            </span>
+          )}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p className="chat-kicker">{isEscrow ? "Protected support" : "Private room"}</p>
+            <h1>
+              {isEscrow ? "Chat with Escrow" : `Chat with ${sellerName}`}
+              {seller?.verified && !isEscrow ? <VerifiedTick size={18} /> : null}
+            </h1>
+            <p className="sm mut" style={{ margin: 0 }}>
+              {inquiry.subject}
+              {isAdmin && seller?.dummy ? " · (dummy — reply as seller)" : ""}
+            </p>
+          </div>
         </div>
         {user ? (
-          <div className="row">
+          <div className="chat-room-actions">
             <button
               type="button"
               className="btn s o"
@@ -213,7 +199,7 @@ function ChatInner() {
                 window.location.href = "/chats";
               }}
             >
-              Delete chat
+              Delete
             </button>
             {!isEscrow ? (
               <button
@@ -233,40 +219,46 @@ function ChatInner() {
             ) : null}
           </div>
         ) : null}
-      </div>
+      </header>
 
       {listing ? (
-        <div className="note sm" style={{ marginTop: 12 }}>
-          About listing:{" "}
-          <Link href={`/listing/${listing.id}`} style={{ color: "var(--a)" }}>
-            {listing.title}
-          </Link>{" "}
-          · {money(listing.price)}
-          <div style={{ marginTop: 8 }}>
-            <Link className="btn s" href={`/listing/${listing.id}`}>
-              Start escrow deal
-            </Link>
+        <div className="chat-room-listing">
+          <div>
+            <span className="chat-kicker">Listing</span>
+            <strong>
+              <Link href={`/listing/${listing.id}`}>{listing.title}</Link>
+            </strong>
+            <span className="sm mut">{money(listing.price)}</span>
           </div>
+          <Link className="btn s" href={`/listing/${listing.id}`}>
+            Start escrow deal
+          </Link>
         </div>
       ) : null}
 
-      <p className="sm mut">
+      <div className="chat-room-banner">
         {isEscrow ? (
           <>
-            Direct support: <b>{inquiry.buyerName}</b> (buyer) · <b>Escrow</b>{" "}
-            (SocialsFlip admin). No seller in this room.
+            Direct support for <b>{inquiry.buyerName}</b> with <b>SocialsFlip Escrow</b>.
+            No seller is in this room.
           </>
         ) : (
           <>
-            3-way room: <b>{inquiry.buyerName}</b> (buyer) · <b>{sellerName}</b>{" "}
-            (seller) · <b>Escrow</b> (admin). No payment required to chat.
+            Three-way room: <b>{inquiry.buyerName}</b> · <b>{sellerName}</b> ·{" "}
+            <b>Escrow</b>. Chat is free — pay only when you start a deal.
           </>
         )}
-      </p>
+      </div>
 
       {err ? <p className="err">{err}</p> : null}
 
-      <div className="chat chat-thread" role="log">
+      <div className="chat chat-thread chat-room-thread" role="log">
+        {inquiry.msgs.length === 0 ? (
+          <div className="chat-room-empty">
+            <b>Start the conversation</b>
+            <p>Messages stay in this room. Escrow can step in if you need help.</p>
+          </div>
+        ) : null}
         {inquiry.msgs.map((m) => (
           <div key={m.id} className={`m ${m.from}`}>
             <small>
@@ -280,7 +272,7 @@ function ChatInner() {
 
       {canSend ? (
         <form
-          className="chat-compose"
+          className="chat-compose chat-room-compose"
           onSubmit={(e) => {
             e.preventDefault();
             send();

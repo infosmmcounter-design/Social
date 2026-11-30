@@ -9,6 +9,7 @@ import { LocaleLink as Link } from "@/components/LocaleLink";
 import { useLang } from "@/components/LanguageProvider";
 import { StartEscrowChat } from "@/components/StartEscrowChat";
 import { VerifiedTick } from "@/components/VerifiedTick";
+import { ListingCard } from "@/components/ListingCard";
 
 type Deposit = {
   id: number;
@@ -56,7 +57,6 @@ function AccountInner() {
   const [walletOpen, setWalletOpen] = useState(false);
   const [depositOpen, setDepositOpen] = useState(false);
   const [sawPending, setSawPending] = useState(false);
-  const [clock, setClock] = useState(Date.now());
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [now, setNow] = useState(Date.now());
@@ -71,6 +71,31 @@ function AccountInner() {
   const [nextPw, setNextPw] = useState("");
   const [deletePw, setDeletePw] = useState("");
   const [chats, setChats] = useState<{ id: number; source: "inquiry" | "deal"; kind: string; title: string; subject: string; preview: string }[]>([]);
+  const [myListings, setMyListings] = useState<
+    {
+      id: number;
+      title: string;
+      cat: string;
+      price: number;
+      img?: string;
+      coverUrl?: string;
+      stock?: number;
+      soldCount?: number;
+      soldOut?: boolean;
+      listingType?: string;
+      isFreelance?: boolean;
+      listed?: boolean;
+      status?: string;
+      seller?: {
+        id?: number;
+        name: string;
+        verified?: boolean;
+        official?: boolean;
+        avatarUrl?: string;
+      } | null;
+    }[]
+  >([]);
+  const [copied, setCopied] = useState<"addr" | "amt" | "">("");
 
   useEffect(() => {
     if (!user) return;
@@ -95,20 +120,27 @@ function AccountInner() {
     api<{ chats: typeof chats }>("/api/chats")
       .then((d) => setChats(d.chats || []))
       .catch(() => setChats([]));
+    if (user.role === "seller" || user.role === "admin") {
+      api<{ listings: typeof myListings }>("/api/listings?mine=1&lite=0")
+        .then((d) => setMyListings(d.listings || []))
+        .catch(() => setMyListings([]));
+    }
   }, [user, welcome]);
 
   const openDep = deposits.find((d) => d.status === "pending" && d.expectedMicro && d.address);
-  const depLeft = openDep?.expiresAt ? new Date(openDep.expiresAt).getTime() - clock : 0;
   useEffect(() => {
     if (openDep) setSawPending(true);
   }, [openDep]);
   const openDepId = openDep?.id || 0;
-
-  useEffect(() => {
-    if (!depositOpen) return;
-    const id = window.setInterval(() => setClock(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [depositOpen]);
+  const selectedWallet =
+    wallets.find((w) => w.asset === net) ||
+    wallets.find((w) => w.asset === openDep?.network) ||
+    null;
+  const showAddress = openDep?.address || selectedWallet?.address || "";
+  const netLabel =
+    (openDep?.network || net) === "USDT_BEP20"
+      ? "USDT · BNB Smart Chain (BEP20)"
+      : "USDT · Tron (TRC20)";
 
   useEffect(() => {
     if (!user || !openDepId) return;
@@ -146,20 +178,20 @@ function AccountInner() {
   }, [user?.idStatus, verifyRemain, refresh]);
 
   useEffect(() => {
-    if (!openDep?.address) {
+    if (!showAddress || !depositOpen) {
       setQr("");
       return;
     }
     let stop = false;
     import("qrcode").then((QR) =>
-      QR.toString(openDep.address || "", { type: "svg", margin: 1, width: 168 }).then((svg) => {
+      QR.toString(showAddress, { type: "svg", margin: 1, width: 176 }).then((svg) => {
         if (!stop) setQr(svg);
       })
     );
     return () => {
       stop = true;
     };
-  }, [openDep?.address]);
+  }, [showAddress, depositOpen]);
 
   async function saveAvatar(avatarUrl: string) {
     if (!user) return;
@@ -305,6 +337,50 @@ function AccountInner() {
         </div>
       </div>
 
+      {(user.role === "seller" || user.role === "admin") && myListings.length ? (
+        <div className="account-listings" style={{ marginTop: 18 }}>
+          <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
+            <div>
+              <h2 style={{ margin: 0 }}>Your listings</h2>
+              <p className="sm mut" style={{ margin: "4px 0 0" }}>
+                Same premium cards as the homepage — edit cover and details anytime.
+              </p>
+            </div>
+            <Link className="btn s" href="/dashboard/seller">
+              Manage
+            </Link>
+          </div>
+          <div className="grid seller-mine-grid" style={{ marginTop: 12 }}>
+            {myListings.slice(0, 8).map((l) => (
+              <div key={l.id} className="seller-mine-card">
+                <ListingCard
+                  listing={{
+                    ...l,
+                    img: l.coverUrl || l.img || `/api/listings/${l.id}/cover`,
+                    seller: l.seller || {
+                      id: user.id,
+                      name: user.name,
+                      verified: user.verified,
+                      official: user.official,
+                      avatarUrl: user.avatarUrl,
+                    },
+                  }}
+                />
+                <div className="seller-mine-actions">
+                  <span className={`pill ${l.listed ? "g" : "w"}`}>
+                    {l.status || "approved"}
+                    {l.listed ? " · live" : ""}
+                  </span>
+                  <Link className="btn s" href={`/dashboard/seller?edit=${l.id}`}>
+                    Edit
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       {user.role !== "admin" ? (
         <div className="card verify-card" style={{ marginTop: 14 }}>
           <h2 style={{ marginTop: 0 }}>Verify your profile</h2>
@@ -446,105 +522,163 @@ function AccountInner() {
       ) : null}
 
       {depositOpen ? (
-        <div className="dep-modal" role="dialog" aria-label="Deposit">
-          <div className="dep-modal-card">
-            <div className="row" style={{ justifyContent: "space-between" }}>
-              <strong>Deposit USDT</strong>
+        <div className="dep-modal" role="dialog" aria-label="Add funds">
+          <div className="dep-modal-card dep-premium">
+            <div className="dep-premium-head">
               <button type="button" className="btn s o" onClick={() => setDepositOpen(false)}>
-                Back
+                ← Back
               </button>
+              <h2>Add funds</h2>
             </div>
-            <p className="sm">The payment window is 60 minutes. Send the exact amount shown.</p>
-            {openDep ? (
-              <p className="clock" aria-live="polite">
-                {depLeft <= 0
-                  ? "00:00"
-                  : `${String(Math.floor(depLeft / 60000)).padStart(2, "0")}:${String(Math.floor((depLeft / 1000) % 60)).padStart(2, "0")}`}
-              </p>
+
+            <div className="crypto-nets">
+              {(["USDT_TRC20", "USDT_BEP20"] as const).map((asset) => {
+                const w = wallets.find((x) => x.asset === asset);
+                return (
+                  <button
+                    key={asset}
+                    type="button"
+                    className={`crypto-net ${asset === "USDT_TRC20" ? "trc" : "bep"} ${net === asset ? "on" : ""}`}
+                    onClick={() => setNet(asset)}
+                    disabled={!!openDep && openDep.network !== asset}
+                  >
+                    {asset === "USDT_TRC20" ? "USDT TRC20" : "USDT BEP20"}
+                    <span className="sm">{w?.network || ""}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {showAddress ? (
+              <div className="dep-addr-card">
+                {qr ? (
+                  <div className="dep-qr-wrap">
+                    <div className="crypto-qr" dangerouslySetInnerHTML={{ __html: qr }} />
+                    <span className="sm mut">Scan with your wallet app</span>
+                  </div>
+                ) : null}
+                <h3>Deposit address</h3>
+                <div className="dep-addr-row">
+                  <code className="dep-addr">{showAddress}</code>
+                  <button
+                    type="button"
+                    className="dep-copy"
+                    aria-label="Copy address"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(showAddress);
+                      setCopied("addr");
+                      setMsg(`Copied ${netLabel} address`);
+                      window.setTimeout(() => setCopied(""), 2000);
+                    }}
+                  >
+                    {copied === "addr" ? "✓" : "⧉"}
+                  </button>
+                </div>
+                <span className="dep-net-badge">{netLabel}</span>
+              </div>
+            ) : (
+              <p className="err">That network wallet is not ready yet.</p>
+            )}
+
+            <ul className="dep-tips">
+              <li>
+                <span className="dep-tip-ico warn" aria-hidden>!</span>
+                <span>
+                  <b>Only USDT on {net === "USDT_BEP20" ? "BNB Smart Chain (BEP20)" : "Tron (TRC20)"}.</b>{" "}
+                  Another coin or network can lose the funds.
+                </span>
+              </li>
+              <li>
+                <span className="dep-tip-ico zap" aria-hidden>~</span>
+                <span>
+                  Added to your wallet automatically after network confirmations — you can close this page after sending.
+                </span>
+              </li>
+              <li>
+                <span className="dep-tip-ico lock" aria-hidden>●</span>
+                <span>
+                  We watch this address continuously. Suggested minimum about $5 per transfer.
+                </span>
+              </li>
+            </ul>
+
+            {!openDep ? (
+              <form className="dep-amount-form" onSubmit={deposit}>
+                <label>{t("account.depositAmount")}</label>
+                <p className="sm mut">Tell us how much you will send so we can match your transfer.</p>
+                <input
+                  type="number"
+                  min="1"
+                  step="0.01"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder="10"
+                  required
+                />
+                <button className="btn buy-go" type="submit" style={{ marginTop: 12 }}>
+                  Watch for my deposit
+                </button>
+              </form>
+            ) : (
+              <div className="dep-watch-card">
+                <p className="sm" style={{ margin: 0 }}>
+                  Watching for your USDT on{" "}
+                  <b>{openDep.network === "USDT_BEP20" ? "BEP20" : "TRC20"}</b>. Round amounts like $10 also match when you are the only open deposit.
+                </p>
+                <div className="dep-exact-row">
+                  <div>
+                    <span className="sm mut">Best-match amount</span>
+                    <p className="dep-exact">{exactAmount(openDep)} USDT</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn s"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(exactAmount(openDep));
+                      setCopied("amt");
+                      setMsg("Amount copied.");
+                      window.setTimeout(() => setCopied(""), 2000);
+                    }}
+                  >
+                    {copied === "amt" ? "Copied" : "Copy amount"}
+                  </button>
+                </div>
+                <p className="sm mut">
+                  {openDep.note}
+                  {openDep.confirmations ? ` · ${openDep.confirmations} confirmations` : ""}
+                </p>
+              </div>
+            )}
+
+            {sawPending && !openDep ? (
+              <p className="okmsg">Deposit received. Your wallet balance is {money(balance)}.</p>
             ) : null}
-        <p className="crypto-kicker">Deposit USDT</p>
-        <div className="crypto-nets">
-          {(["USDT_TRC20", "USDT_BEP20"] as const).map((asset) => {
-            const w = wallets.find((x) => x.asset === asset);
-            return (
-              <button
-                key={asset}
-                type="button"
-                className={`crypto-net ${asset === "USDT_TRC20" ? "trc" : "bep"} ${net === asset ? "on" : ""}`}
-                onClick={() => setNet(asset)}
-              >
-                {asset === "USDT_TRC20" ? "USDT TRC20" : "USDT BEP20"}
-                <span className="sm">{w?.network || ""}</span>
-              </button>
-            );
-          })}
-        </div>
-        {wallets.map((w) => (
-          <div key={w.asset} className="hl-line">
-            <b>{w.asset === "USDT_TRC20" ? "TRC20" : "BEP20"}</b>
-            <code>{w.address}</code>
-            <button
-              type="button"
-              className="btn s"
-              onClick={async () => {
-                await navigator.clipboard.writeText(w.address);
-                setMsg("Address copied.");
-              }}
-            >
-              Copy address
-            </button>
-          </div>
-        ))}
-        <form onSubmit={deposit}>
-          <label>{t("account.depositAmount")}</label>
-          <input
-            type="number"
-            min="1"
-            step="0.01"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="50"
-          />
-          <button className="btn" type="submit" style={{ marginTop: 12 }}>
-            {t("account.deposit")}
-          </button>
-        </form>
-        {openDep ? (
-          <div className="hl-card dep-live">
-            <p className="sm" style={{ margin: 0 }}>
-              Send this exact amount on {openDep.network === "USDT_BEP20" ? "BEP20" : "TRC20"}. A different amount stays unmatched.
+
+            <div className="dep-history">
+              <h3>Your USDT payments</h3>
+              {deposits.slice(0, 6).map((d) => (
+                <div key={d.id} className={`dep-history-row ${d.status}`}>
+                  <span className="dep-history-ico" aria-hidden>
+                    {d.status === "approved" ? "✓" : d.status === "pending" ? "…" : "!"}
+                  </span>
+                  <div>
+                    <b>
+                      {d.status === "approved" ? "+" : ""}
+                      {money(d.amount)}
+                    </b>
+                    <span className="sm mut">
+                      {new Date(d.createdAt).toLocaleString()} · {d.status}
+                      {d.network === "USDT_BEP20" ? " · BEP20" : d.network ? " · TRC20" : ""}
+                    </span>
+                  </div>
+                </div>
+              ))}
+              {!deposits.length ? <p className="sm mut">No deposits yet.</p> : null}
+            </div>
+
+            <p className="dep-support">
+              <Link href="/chats?start=escrow">Paid but not added? Contact support</Link>
             </p>
-            <p className="dep-exact">{exactAmount(openDep)} USDT</p>
-            <button
-              type="button"
-              className="btn s"
-              onClick={async () => {
-                await navigator.clipboard.writeText(exactAmount(openDep));
-                setMsg("Amount copied.");
-              }}
-            >
-              Copy amount
-            </button>
-            <code className="dep-addr">{openDep.address}</code>
-            <button
-              type="button"
-              className="btn s"
-              onClick={async () => {
-                await navigator.clipboard.writeText(openDep.address || "");
-                setMsg("Address copied.");
-              }}
-            >
-              Copy address
-            </button>
-            {qr ? <div className="crypto-qr" dangerouslySetInnerHTML={{ __html: qr }} /> : null}
-            <p className="sm">
-              {openDep.note}
-              {openDep.confirmations ? ` · ${openDep.confirmations} confirmations` : ""}
-            </p>
-          </div>
-        ) : sawPending ? (
-          <p className="okmsg">Deposit received. Your wallet balance is {money(balance)}.</p>
-        ) : null}
           </div>
         </div>
       ) : null}
