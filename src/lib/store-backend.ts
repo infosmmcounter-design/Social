@@ -43,6 +43,13 @@ export function friendlyStoreError(e: unknown): string {
   if (/EROFS|EACCES|ENOENT|read-only|EPERM/i.test(msg)) {
     return "Live login needs a database. In Vercel, add DATABASE_URL from Neon, then Redeploy. Without that, accounts cannot be saved.";
   }
+  if (
+    /too large|payload|statement_timeout|value too long|jsonb|out of memory|54000|53400/i.test(
+      msg
+    )
+  ) {
+    return "Database rejected a payload that was too large. Use a smaller cover photo (under 2MB) and try again.";
+  }
   if (/postgres|neon|ECONN|authentication|connect|fetch failed|timeout/i.test(msg)) {
     return "Database connection failed. Check the Neon DATABASE_URL on Vercel, then Redeploy.";
   }

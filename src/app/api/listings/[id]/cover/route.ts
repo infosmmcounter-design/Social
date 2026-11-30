@@ -1,22 +1,13 @@
 import { NextResponse } from "next/server";
 import { readStore } from "@/lib/db";
 import { listingCoverDataUrl } from "@/lib/placeholders";
-
-function parseDataUrl(dataUrl: string): { mime: string; body: Buffer } | null {
-  const m = dataUrl.match(/^data:([^;,]+)?((?:;[^;,=]+=[^;,]+)*)(;base64)?,(.*)$/s);
-  if (!m) return null;
-  const mime = (m[1] || "application/octet-stream").trim();
-  const isBase64 = !!m[3];
-  const payload = m[4] || "";
-  try {
-    if (isBase64) {
-      return { mime, body: Buffer.from(payload, "base64") };
-    }
-    return { mime, body: Buffer.from(decodeURIComponent(payload), "utf8") };
-  } catch {
-    return null;
-  }
-}
+import {
+  loadListingCover,
+  parseListingDataUrl,
+  saveListingCover,
+  STORED_COVER_MARKER,
+} from "@/lib/listing-cover-store";
+import { updateStore } from "@/lib/db";
 
 export async function GET(
   _req: Request,
@@ -34,16 +25,43 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const raw = (listing.img || "").trim() || listingCoverDataUrl(listing.cat, listing.title);
+  // Prefer dedicated cover blob (keeps main store small).
+  const stored = await loadListingCover(listingId);
+  if (stored) {
+    const bytes = new Uint8Array(stored.body);
+    return new NextResponse(bytes, {
+      status: 200,
+      headers: {
+        "Content-Type": stored.mime,
+        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+        "Content-Length": String(bytes.byteLength),
+        "X-Robots-Tag": "index, follow, max-image-preview:large",
+      },
+    });
+  }
+
+  const raw = (listing.img || "").trim();
 
   if (/^https?:\/\//i.test(raw)) {
     return NextResponse.redirect(raw, 302);
   }
 
   if (raw.startsWith("data:")) {
-    const parsed = parseDataUrl(raw);
+    const parsed = parseListingDataUrl(raw);
     if (!parsed) {
       return NextResponse.json({ error: "Bad image" }, { status: 500 });
+    }
+    // Lazy-migrate inline data URLs out of the main store so future saves stay small.
+    try {
+      await saveListingCover(listingId, raw);
+      await updateStore((data) => {
+        const row = data.listings.find((l) => l.id === listingId);
+        if (row && (row.img || "").startsWith("data:")) {
+          row.img = STORED_COVER_MARKER;
+        }
+      });
+    } catch {
+      /* still serve the inline image if migrate fails */
     }
     const bytes = new Uint8Array(parsed.body);
     return new NextResponse(bytes, {
@@ -57,5 +75,19 @@ export async function GET(
     });
   }
 
-  return NextResponse.json({ error: "No image" }, { status: 404 });
+  const fallback = listingCoverDataUrl(listing.cat, listing.title);
+  const parsed = parseListingDataUrl(fallback);
+  if (!parsed) {
+    return NextResponse.json({ error: "No image" }, { status: 404 });
+  }
+  const bytes = new Uint8Array(parsed.body);
+  return new NextResponse(bytes, {
+    status: 200,
+    headers: {
+      "Content-Type": parsed.mime,
+      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+      "Content-Length": String(bytes.byteLength),
+      "X-Robots-Tag": "index, follow, max-image-preview:large",
+    },
+  });
 }

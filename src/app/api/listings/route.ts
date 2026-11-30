@@ -9,10 +9,26 @@ import {
 } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { isFreelanceCategory, type Category } from "@/lib/types";
-import { listingCoverDataUrl } from "@/lib/placeholders";
 import { localeFromRequest } from "@/lib/i18n/api-locale";
 import { localizeListing, localizeSeller } from "@/lib/i18n/content";
 import { compareListings } from "@/lib/listing-rank";
+import {
+  saveListingCover,
+  STORED_COVER_MARKER,
+  validateListingCoverDataUrl,
+} from "@/lib/listing-cover-store";
+
+async function readJsonBody(req: Request) {
+  try {
+    return { ok: true as const, body: await req.json() };
+  } catch {
+    return {
+      ok: false as const,
+      error:
+        "Upload body was invalid or too large. Use a cover photo under 2MB (JPG/PNG/WebP).",
+    };
+  }
+}
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -110,7 +126,11 @@ export async function POST(req: Request) {
   if (auth.error || !auth.user)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
 
-  const body = await req.json();
+  const parsedBody = await readJsonBody(req);
+  if (!parsedBody.ok) {
+    return NextResponse.json({ error: parsedBody.error }, { status: 400 });
+  }
+  const body = parsedBody.body;
   const title = String(body.title || "").trim();
   const price = Number(body.price);
   const privateHandle = String(body.privateHandle || "").trim();
@@ -118,6 +138,21 @@ export async function POST(req: Request) {
   if (!title || !price) {
     return NextResponse.json(
       { error: "Title and price are required." },
+      { status: 400 }
+    );
+  }
+
+  const rawImg = String(body.img || "").trim();
+  let coverDataUrl: string | null = null;
+  if (rawImg.startsWith("data:image/")) {
+    const check = validateListingCoverDataUrl(rawImg);
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: 400 });
+    }
+    coverDataUrl = check.dataUrl;
+  } else if (rawImg && !/^https?:\/\//i.test(rawImg)) {
+    return NextResponse.json(
+      { error: "Cover must be an uploaded image (JPG, PNG, or WebP)." },
       { status: 400 }
     );
   }
@@ -153,57 +188,92 @@ export async function POST(req: Request) {
     }
   }
   let listingId = 0;
-  await updateStore((data) => {
-    const me = data.users.find((u) => u.id === auth.user!.id);
-    if (me && me.role === "buyer") me.role = "seller";
-    listingId = nextId(data);
-    const cat = (chosenCat || "other") as Category;
-    const img =
-      String(body.img || "").trim() || listingCoverDataUrl(cat, title);
-    const images = Array.isArray(body.images)
-      ? body.images.map(String).filter(Boolean).slice(0, 8)
-      : [];
-    const stock = Math.max(0, Number(body.stock ?? 1));
-    const isFreelance = isFreelanceCategory(cat);
-    // Never accept freelance/service fields on social or AI boards.
-    const listingType = isFreelance
-      ? "service"
-      : cat === "ai" || cat === "other"
-        ? "tool"
-        : "account";
-    const deliveryDays = isFreelance
-      ? Math.min(60, Math.max(1, Math.floor(Number(body.deliveryDays) || 3)))
-      : 0;
-    const revisions = isFreelance
-      ? Math.min(20, Math.max(0, Math.floor(Number(body.revisions) || 1)))
-      : 0;
-    const allowMonetized = cat === "youtube" || cat === "tiktok";
-    const allowAudience = !isFreelance && cat !== "ai";
-    data.listings.push({
-      id: listingId,
-      sellerId: isAdmin && body.sellerId ? Number(body.sellerId) : auth.user!.id,
-      title,
-      cat,
-      niche: String(body.niche || ""),
-      followers: allowAudience ? String(body.followers || "") : "",
-      monetized: allowMonetized ? !!body.monetized : false,
-      teaser: String(body.teaser || body.desc || "").slice(0, 180),
-      privateHandle: isFreelance ? "" : privateHandle,
-      handlePublic: isFreelance ? false : handlePublic && !!privateHandle,
-      price,
-      desc: String(body.desc || ""),
-      img,
-      images,
-      stock: isFreelance ? 9999 : stock,
-      soldCount: Math.max(0, Math.floor(Number(body.soldCount) || 0)),
-      listingType,
-      deliveryDays,
-      revisions,
-      status: "approved",
-      listed: isAdmin ? !!body.listed : isFreelance || stock > 0,
-      createdAt: new Date().toISOString(),
+  try {
+    await updateStore((data) => {
+      const me = data.users.find((u) => u.id === auth.user!.id);
+      if (me && me.role === "buyer") me.role = "seller";
+      listingId = nextId(data);
+      const cat = (chosenCat || "other") as Category;
+      const img = coverDataUrl
+        ? STORED_COVER_MARKER
+        : /^https?:\/\//i.test(rawImg)
+          ? rawImg
+          : "";
+      const images = Array.isArray(body.images)
+        ? body.images
+            .map((x: unknown) => String(x))
+            .filter((x: string) => x && !x.startsWith("data:"))
+            .slice(0, 8)
+        : [];
+      const stock = Math.max(0, Number(body.stock ?? 1));
+      const isFreelance = isFreelanceCategory(cat);
+      // Never accept freelance/service fields on social or AI boards.
+      const listingType = isFreelance
+        ? "service"
+        : cat === "ai" || cat === "other"
+          ? "tool"
+          : "account";
+      const deliveryDays = isFreelance
+        ? Math.min(60, Math.max(1, Math.floor(Number(body.deliveryDays) || 3)))
+        : 0;
+      const revisions = isFreelance
+        ? Math.min(20, Math.max(0, Math.floor(Number(body.revisions) || 1)))
+        : 0;
+      const allowMonetized = cat === "youtube" || cat === "tiktok";
+      const allowAudience = !isFreelance && cat !== "ai";
+      data.listings.push({
+        id: listingId,
+        sellerId: isAdmin && body.sellerId ? Number(body.sellerId) : auth.user!.id,
+        title,
+        cat,
+        niche: String(body.niche || ""),
+        followers: allowAudience ? String(body.followers || "") : "",
+        monetized: allowMonetized ? !!body.monetized : false,
+        teaser: String(body.teaser || body.desc || "").slice(0, 180),
+        privateHandle: isFreelance ? "" : privateHandle,
+        handlePublic: isFreelance ? false : handlePublic && !!privateHandle,
+        price,
+        desc: String(body.desc || ""),
+        img,
+        images,
+        stock: isFreelance ? 9999 : stock,
+        soldCount: Math.max(0, Math.floor(Number(body.soldCount) || 0)),
+        listingType,
+        deliveryDays,
+        revisions,
+        status: "approved",
+        listed: isAdmin ? !!body.listed : isFreelance || stock > 0,
+        createdAt: new Date().toISOString(),
+      });
     });
-  });
+  } catch (e) {
+    return NextResponse.json(
+      {
+        error:
+          e instanceof Error
+            ? e.message
+            : "Could not save listing. Try again with a smaller cover photo.",
+      },
+      { status: 400 }
+    );
+  }
+
+  if (coverDataUrl && listingId) {
+    try {
+      await saveListingCover(listingId, coverDataUrl);
+    } catch (e) {
+      return NextResponse.json(
+        {
+          error:
+            e instanceof Error
+              ? e.message
+              : "Listing saved but cover upload failed. Edit the listing and try a smaller photo.",
+          listingId,
+        },
+        { status: 400 }
+      );
+    }
+  }
 
   const store = await readStore();
   const listing = store.listings.find((l) => l.id === listingId)!;
@@ -219,10 +289,23 @@ export async function PATCH(req: Request) {
   if (auth.error || !auth.user)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
 
-  const body = await req.json();
+  const parsedBody = await readJsonBody(req);
+  if (!parsedBody.ok) {
+    return NextResponse.json({ error: parsedBody.error }, { status: 400 });
+  }
+  const body = parsedBody.body;
   const id = Number(body.id);
   if (!id)
     return NextResponse.json({ error: "Listing id required" }, { status: 400 });
+
+  let coverDataUrl: string | null = null;
+  if (typeof body.img === "string" && body.img.trim().startsWith("data:image/")) {
+    const check = validateListingCoverDataUrl(body.img.trim());
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: 400 });
+    }
+    coverDataUrl = check.dataUrl;
+  }
 
   try {
     await updateStore((data) => {
@@ -268,11 +351,11 @@ export async function PATCH(req: Request) {
           Math.max(0, Math.floor(Number(body.revisions) || 0))
         );
       }
-      if (typeof body.img === "string" && body.img.trim()) {
+      if (coverDataUrl) {
+        listing.img = STORED_COVER_MARKER;
+      } else if (typeof body.img === "string" && body.img.trim()) {
         const img = body.img.trim();
-        if (img.startsWith("data:image/") || /^https?:\/\//i.test(img)) {
-          listing.img = img;
-        }
+        if (/^https?:\/\//i.test(img)) listing.img = img;
       }
       if (typeof body.handlePublic === "boolean") {
         listing.handlePublic = body.handlePublic;
@@ -289,6 +372,22 @@ export async function PATCH(req: Request) {
       { error: e instanceof Error ? e.message : "Failed" },
       { status: 400 }
     );
+  }
+
+  if (coverDataUrl) {
+    try {
+      await saveListingCover(id, coverDataUrl);
+    } catch (e) {
+      return NextResponse.json(
+        {
+          error:
+            e instanceof Error
+              ? e.message
+              : "Could not save cover photo. Try a smaller JPG under 2MB.",
+        },
+        { status: 400 }
+      );
+    }
   }
 
   const store = await readStore();
