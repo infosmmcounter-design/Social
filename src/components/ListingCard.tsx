@@ -15,6 +15,8 @@ type Props = {
     cat: string;
     price: number;
     img?: string;
+    coverUrl?: string;
+    updatedAt?: string;
     monetized?: boolean;
     followers?: string;
     stock?: number;
@@ -36,13 +38,29 @@ type Props = {
       avatarUrl?: string;
     } | null;
   };
+  /** Live admin escrow fee % — falls back to platform default. */
+  feePct?: number;
 };
 
-export function ListingCard({ listing }: Props) {
+function coverSrc(listing: Props["listing"]) {
+  const raw = (listing.coverUrl || listing.img || "").trim();
+  if (!raw || raw.startsWith("data:") || raw === "stored" || raw === "stored:v1") {
+    const v = encodeURIComponent((listing.updatedAt || String(listing.id)).slice(0, 32));
+    return `/api/listings/${listing.id}/cover?v=${v}`;
+  }
+  if (raw.startsWith("/api/listings/") && !raw.includes("?")) {
+    const v = encodeURIComponent((listing.updatedAt || String(listing.id)).slice(0, 32));
+    return `${raw}?v=${v}`;
+  }
+  return raw;
+}
+
+export function ListingCard({ listing, feePct }: Props) {
   const { t } = useLang();
   const catKey = `cat.${listing.cat}` as MsgKey;
   const catName = t(catKey) === catKey ? listing.cat : t(catKey);
   const s = listing.seller;
+  const fee = Number.isFinite(feePct) && (feePct as number) >= 0 ? (feePct as number) : ESCROW_FEE_PCT;
   const freelance =
     isFreelanceCategory(listing.cat) ||
     listing.isFreelance ||
@@ -61,14 +79,10 @@ export function ListingCard({ listing }: Props) {
     <article className="card lc">
       <Link className="lc-link" href={`/listing/${listing.id}`}>
         <div className="im">
-          {listing.img ? (
+          {listing.img || listing.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={
-                listing.img.startsWith("data:")
-                  ? `/api/listings/${listing.id}/cover`
-                  : listing.img
-              }
+              src={coverSrc(listing)}
               alt={`${listing.title} — ${catName} for sale on SocialsFlip`}
               title={listing.title}
             />
@@ -95,7 +109,7 @@ export function ListingCard({ listing }: Props) {
           </p>
           <div className="price">{money(listing.price)}</div>
           {stockLabel ? <p className="sm mut lc-stock">{stockLabel}</p> : null}
-          <p className="fee-note">+ {ESCROW_FEE_PCT}% {t("common.escrowFee")}</p>
+          <p className="fee-note">+ {fee}% {t("common.escrowFee")}</p>
         </div>
       </Link>
       <div className="lc-foot">

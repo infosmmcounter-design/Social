@@ -54,6 +54,15 @@ export default function SellerProfilePage() {
       locale?: string;
     }[];
   } | null>(null);
+  const [feePct, setFeePct] = useState(5);
+
+  useEffect(() => {
+    api<{ fee?: number }>("/api/settings/public")
+      .then((d) => {
+        if (typeof d.fee === "number" && Number.isFinite(d.fee)) setFeePct(d.fee);
+      })
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     api<NonNullable<typeof data>>(
@@ -223,7 +232,7 @@ export default function SellerProfilePage() {
       <h2 style={{ marginTop: 28 }}>{t("home.listings")}</h2>
       <div className="listing-grid">
         {data.listings.map((l) => (
-          <ListingCard key={l.id} listing={{ ...l, seller: s }} />
+          <ListingCard key={l.id} listing={{ ...l, seller: s }} feePct={feePct} />
         ))}
         {!data.listings.length ? (
           <p className="mut">{t("home.noListings")}</p>

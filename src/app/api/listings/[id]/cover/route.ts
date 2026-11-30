@@ -33,7 +33,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": stored.mime,
-        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+        "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=600",
         "Content-Length": String(bytes.byteLength),
         "X-Robots-Tag": "index, follow, max-image-preview:large",
       },
@@ -58,6 +58,7 @@ export async function GET(
         const row = data.listings.find((l) => l.id === listingId);
         if (row && (row.img || "").startsWith("data:")) {
           row.img = STORED_COVER_MARKER;
+          row.updatedAt = new Date().toISOString();
         }
       });
     } catch {
@@ -68,7 +69,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": parsed.mime,
-        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+        "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=600",
         "Content-Length": String(bytes.byteLength),
         "X-Robots-Tag": "index, follow, max-image-preview:large",
       },

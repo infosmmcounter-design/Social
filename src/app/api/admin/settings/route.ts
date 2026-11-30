@@ -17,8 +17,11 @@ export async function POST(req: Request) {
   const body = await req.json();
   await updateStore((data) => {
     if (body.fee != null) {
-      data.fee = Number(body.fee);
-      data.settings.fee = Number(body.fee);
+      const fee = Math.min(50, Math.max(0, Number(body.fee)));
+      if (!Number.isFinite(fee)) throw new Error("Invalid fee percent");
+      data.fee = fee;
+      data.settings.fee = fee;
+      data.settings.feeRevised = true;
     }
     // Local / direct-to-seller pay is intentionally disabled (crypto-only).
     data.settings.allowDirectPayToSeller = false;

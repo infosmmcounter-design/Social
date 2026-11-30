@@ -130,6 +130,15 @@ function SellerDashboardInner() {
   const [listMode, setListMode] = useState<"one" | "stock">("one");
   const [msg, setMsg] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [feePct, setFeePct] = useState(5);
+
+  useEffect(() => {
+    api<{ fee?: number }>("/api/settings/public")
+      .then((d) => {
+        if (typeof d.fee === "number" && Number.isFinite(d.fee)) setFeePct(d.fee);
+      })
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     if (loading) return;
@@ -807,6 +816,7 @@ function SellerDashboardInner() {
           return (
             <div key={l.id} className="seller-mine-card">
               <ListingCard
+                feePct={feePct}
                 listing={{
                   ...l,
                   img: l.coverUrl || l.img || `/api/listings/${l.id}/cover`,

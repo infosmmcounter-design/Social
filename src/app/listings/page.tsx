@@ -42,6 +42,7 @@ function ListingsInner() {
   const sp = useSearchParams();
   const { t, locale } = useLang();
   const [listings, setListings] = useState<Listing[]>([]);
+  const [feePct, setFeePct] = useState(5);
   const [q, setQ] = useState(sp.get("q") || "");
   const [cat, setCat] = useState(sp.get("cat") || "");
   const [sort, setSort] = useState("newest");
@@ -52,6 +53,14 @@ function ListingsInner() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
+
+  useEffect(() => {
+    api<{ fee?: number }>("/api/settings/public")
+      .then((d) => {
+        if (typeof d.fee === "number" && Number.isFinite(d.fee)) setFeePct(d.fee);
+      })
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -191,7 +200,7 @@ function ListingsInner() {
       />
       <div className="listing-grid" style={{ marginTop: 16 }}>
         {shown.map((l) => (
-          <ListingCard key={l.id} listing={l} />
+          <ListingCard key={l.id} listing={l} feePct={feePct} />
         ))}
         {loading && !shown.length ? (
           <p className="mut" style={{ gridColumn: "1 / -1" }}>
