@@ -4,22 +4,6 @@ import { createSession, hashPassword } from "@/lib/auth";
 import { avatarDataUrl } from "@/lib/placeholders";
 import { suggestUsername } from "@/lib/username";
 
-async function resolveClientId() {
-  const fromEnv = (
-    process.env.GOOGLE_CLIENT_ID ||
-    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
-    ""
-  ).trim();
-  if (fromEnv) return fromEnv;
-  const store = await readStore();
-  return String(store.settings.googleClientId || "").trim();
-}
-
-export async function GET() {
-  const id = await resolveClientId();
-  return NextResponse.json({ enabled: !!id, clientId: id });
-}
-
 type GoogleInfo = {
   aud?: string;
   sub?: string;
@@ -27,11 +11,92 @@ type GoogleInfo = {
   email_verified?: string | boolean;
   name?: string;
   picture?: string;
+  iss?: string;
+  exp?: number | string;
   error_description?: string;
 };
 
+/** Admin Settings Client ID wins when set (what operators paste for the live site). */
+async function resolveClientIds() {
+  const store = await readStore();
+  const fromSettings = String(store.settings.googleClientId || "").trim();
+  const fromEnv = (
+    process.env.GOOGLE_CLIENT_ID ||
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+    ""
+  ).trim();
+  const ids: string[] = [];
+  if (fromSettings) ids.push(fromSettings);
+  if (fromEnv && fromEnv !== fromSettings) ids.push(fromEnv);
+  return ids;
+}
+
+function preferredClientId(ids: string[]) {
+  return ids[0] || "";
+}
+
+function decodeJwtPayload(credential: string): GoogleInfo | null {
+  const parts = credential.split(".");
+  if (parts.length < 2) return null;
+  try {
+    const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
+    const json = Buffer.from(b64 + pad, "base64").toString("utf8");
+    return JSON.parse(json) as GoogleInfo;
+  } catch {
+    return null;
+  }
+}
+
+async function verifyGoogleCredential(
+  credential: string,
+  allowedAud: string[]
+): Promise<GoogleInfo> {
+  // Primary: Google tokeninfo
+  try {
+    const infoRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`,
+      { cache: "no-store" }
+    );
+    const info = (await infoRes.json().catch(() => ({}))) as GoogleInfo;
+    if (infoRes.ok && info.sub && info.email) {
+      return info;
+    }
+  } catch {
+    /* fall through to local decode */
+  }
+
+  // Fallback when tokeninfo is slow/rate-limited — still check aud/iss/exp/email.
+  const decoded = decodeJwtPayload(credential);
+  if (!decoded?.sub || !decoded.email) {
+    throw new Error("Google could not verify that sign-in.");
+  }
+  const iss = String(decoded.iss || "");
+  if (iss !== "https://accounts.google.com" && iss !== "accounts.google.com") {
+    throw new Error("Google could not verify that sign-in.");
+  }
+  const exp = Number(decoded.exp || 0);
+  if (!Number.isFinite(exp) || exp * 1000 < Date.now() - 60_000) {
+    throw new Error("Google sign-in expired. Tap Continue with Google again.");
+  }
+  if (allowedAud.length && decoded.aud && !allowedAud.includes(String(decoded.aud))) {
+    throw new Error("This Google sign-in is for a different app.");
+  }
+  return decoded;
+}
+
+export async function GET() {
+  const ids = await resolveClientIds();
+  const id = preferredClientId(ids);
+  return NextResponse.json(
+    { enabled: !!id, clientId: id },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}
+
 export async function POST(req: Request) {
-  const id = await resolveClientId();
+  const ids = await resolveClientIds();
+  const id = preferredClientId(ids);
   if (!id) {
     return NextResponse.json(
       {
@@ -47,17 +112,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Google did not return a sign-in token." }, { status: 400 });
   }
 
-  const infoRes = await fetch(
-    `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
-  );
-  const info = (await infoRes.json().catch(() => ({}))) as GoogleInfo;
-  if (!infoRes.ok || !info.sub || !info.email) {
+  let info: GoogleInfo;
+  try {
+    info = await verifyGoogleCredential(credential, ids);
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : "Google could not verify that sign-in." },
+      { status: 401 }
+    );
+  }
+
+  if (!info.sub || !info.email) {
     return NextResponse.json(
       { error: info.error_description || "Google could not verify that sign-in." },
       { status: 401 }
     );
   }
-  if (info.aud !== id) {
+  if (info.aud && !ids.includes(String(info.aud))) {
     return NextResponse.json({ error: "This Google sign-in is for a different app." }, { status: 401 });
   }
   const verified = info.email_verified === true || info.email_verified === "true";

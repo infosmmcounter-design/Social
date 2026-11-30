@@ -560,6 +560,15 @@ html[dir="rtl"] .chat-fab {
   font-weight: 800;
   font-size: 1.02rem;
 }
+.google-btn-overlay {
+  position: absolute;
+  inset: 8px;
+  z-index: 1;
+  width: auto;
+  background: #ffffff;
+  border-radius: 8px;
+  pointer-events: none;
+}
 .google-btn-ic {
   display: inline-flex;
   width: 28px;
@@ -572,20 +581,23 @@ html[dir="rtl"] .chat-fab {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 .google-gsi-host {
+  position: relative;
+  z-index: 2;
   width: 100%;
   display: flex;
   justify-content: center;
-  opacity: 0;
-  pointer-events: none;
+  opacity: 0.01;
   min-height: 40px;
 }
 .google-gsi-host.on {
   opacity: 1;
-  pointer-events: auto;
 }
 .google-gsi-host iframe,
 .google-gsi-host > div {
   margin: 0 auto !important;
+}
+html[data-theme="dark"] .google-btn-overlay {
+  background: #221e16;
 }
 .auth-google-err,
 .auth-google-busy {
@@ -3223,6 +3235,94 @@ html[data-theme="dark"] .bn a.sell svg {
   font-size: 1.45rem;
   letter-spacing: -0.02em;
 }
+.dep-pick-label {
+  margin: 4px 0 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a6a12;
+}
+.dep-net-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.dep-net-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 14px 12px;
+  border-radius: 16px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+.dep-net-card.trc {
+  background: linear-gradient(160deg, #e11d2e, #9f1020);
+  color: #fff;
+}
+.dep-net-card.bep {
+  background: linear-gradient(160deg, #f3c218, #f0b90b 55%, #d4a017);
+  color: #1a1408;
+}
+.dep-net-card.on {
+  box-shadow: 0 0 0 3px rgba(26, 20, 8, 0.18), 0 12px 24px rgba(12, 14, 20, 0.16);
+  transform: translateY(-1px);
+}
+.dep-net-card.trc.on {
+  border-color: #fff;
+}
+.dep-net-card.bep.on {
+  border-color: #1a1408;
+}
+.dep-net-card.off {
+  opacity: 0.55;
+}
+.dep-net-card-top {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.dep-net-card-top b {
+  font-size: 0.98rem;
+}
+.dep-net-card-top em {
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.dep-net-card.bep .dep-net-card-top em {
+  background: rgba(26, 20, 8, 0.16);
+}
+.dep-net-card-chain {
+  font-size: 0.78rem;
+  font-weight: 650;
+  opacity: 0.9;
+}
+.dep-net-card-addr {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.16);
+  font-size: 0.72rem;
+  word-break: break-all;
+}
+.dep-net-card.bep .dep-net-card-addr {
+  background: rgba(26, 20, 8, 0.1);
+}
 .dep-addr-card {
   margin-top: 14px;
   padding: 16px;
@@ -3231,9 +3331,85 @@ html[data-theme="dark"] .bn a.sell svg {
   background: #fff;
   box-shadow: 0 12px 28px rgba(20, 24, 36, 0.06);
 }
+.dep-addr-card.trc {
+  border-color: #f0a8ae;
+}
+.dep-addr-card.bep {
+  border-color: #e2c35a;
+}
+.dep-net-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+.dep-net-banner.trc {
+  background: #fde8ea;
+  color: #8f121f;
+}
+.dep-net-banner.bep {
+  background: #fff4cc;
+  color: #6b5420;
+}
+.dep-net-banner strong {
+  font-size: 0.95rem;
+}
+.dep-net-banner span {
+  font-size: 0.82rem;
+  opacity: 0.9;
+}
 .dep-addr-card h3 {
   margin: 12px 0 8px;
   font-size: 1.05rem;
+}
+.dep-copy.trc {
+  background: linear-gradient(145deg, #e11d2e, #9f1020);
+  color: #fff;
+}
+.dep-copy.bep {
+  background: linear-gradient(145deg, #f0b90b, #c9970a);
+  color: #1a1408;
+}
+.dep-copy-full {
+  display: flex;
+  width: 100%;
+  margin-top: 10px;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.dep-copy-full.trc {
+  background: #e11d2e;
+  color: #fff;
+}
+.dep-copy-full.bep {
+  background: #f0b90b;
+  color: #1a1408;
+}
+.dep-net-badge.trc {
+  background: #fde8ea;
+  color: #8f121f;
+}
+.dep-net-badge.bep {
+  background: #fff4cc;
+  color: #6b5420;
+}
+.dep-watch-card.trc {
+  border-color: #f0a8ae;
+}
+.dep-watch-card.bep {
+  border-color: #e2c35a;
+}
+@media (max-width: 420px) {
+  .dep-net-pick {
+    grid-template-columns: 1fr;
+  }
 }
 .dep-qr-wrap {
   display: flex;

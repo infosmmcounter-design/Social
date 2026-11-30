@@ -267,6 +267,8 @@ export interface Listing {
   status: ListingStatus;
   listed: boolean;
   createdAt: string;
+  /** Bumps when cover/details change — used for cover cache busting. */
+  updatedAt?: string;
 }
 
 export interface ChatMessage {

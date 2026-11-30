@@ -62,13 +62,16 @@ type ViewMode = "listings" | "sellers";
 export function HomeClient({
   initialListings,
   initialSellers,
+  feePercent = 5,
 }: {
   initialListings: Listing[];
   initialSellers: Seller[];
+  feePercent?: number;
 }) {
   const { t, locale } = useLang();
   const [listings, setListings] = useState<Listing[]>(initialListings);
   const [sellers, setSellers] = useState<Seller[]>(initialSellers);
+  const [feePct, setFeePct] = useState(feePercent);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [sort, setSort] = useState<SortKey>("recommended");
@@ -81,6 +84,23 @@ export function HomeClient({
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const PAGE = 12;
+
+  useEffect(() => {
+    setFeePct(feePercent);
+  }, [feePercent]);
+
+  useEffect(() => {
+    let alive = true;
+    api<{ fee?: number }>("/api/settings/public")
+      .then((d) => {
+        if (!alive) return;
+        if (typeof d.fee === "number" && Number.isFinite(d.fee)) setFeePct(d.fee);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -303,7 +323,9 @@ export function HomeClient({
                   ))
                 : null}
               {!loadingListings || listings.length
-                ? filtered.map((l) => <ListingCard key={l.id} listing={l} />)
+                ? filtered.map((l) => (
+                    <ListingCard key={l.id} listing={l} feePct={feePct} />
+                  ))
                 : null}
               {!loadingListings && !filtered.length ? (
                 <div className="empty-state" style={{ gridColumn: "1 / -1" }}>

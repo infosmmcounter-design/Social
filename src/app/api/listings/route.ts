@@ -194,11 +194,8 @@ export async function POST(req: Request) {
       if (me && me.role === "buyer") me.role = "seller";
       listingId = nextId(data);
       const cat = (chosenCat || "other") as Category;
-      const img = coverDataUrl
-        ? STORED_COVER_MARKER
-        : /^https?:\/\//i.test(rawImg)
-          ? rawImg
-          : "";
+      // Marker only after cover blob save succeeds (below).
+      const img = /^https?:\/\//i.test(rawImg) ? rawImg : "";
       const images = Array.isArray(body.images)
         ? body.images
             .map((x: unknown) => String(x))
@@ -221,6 +218,7 @@ export async function POST(req: Request) {
         : 0;
       const allowMonetized = cat === "youtube" || cat === "tiktok";
       const allowAudience = !isFreelance && cat !== "ai";
+      const now = new Date().toISOString();
       data.listings.push({
         id: listingId,
         sellerId: isAdmin && body.sellerId ? Number(body.sellerId) : auth.user!.id,
@@ -243,7 +241,8 @@ export async function POST(req: Request) {
         revisions,
         status: "approved",
         listed: isAdmin ? !!body.listed : isFreelance || stock > 0,
-        createdAt: new Date().toISOString(),
+        createdAt: now,
+        updatedAt: now,
       });
     });
   } catch (e) {
@@ -261,6 +260,13 @@ export async function POST(req: Request) {
   if (coverDataUrl && listingId) {
     try {
       await saveListingCover(listingId, coverDataUrl);
+      await updateStore((data) => {
+        const row = data.listings.find((l) => l.id === listingId);
+        if (row) {
+          row.img = STORED_COVER_MARKER;
+          row.updatedAt = new Date().toISOString();
+        }
+      });
     } catch (e) {
       return NextResponse.json(
         {
@@ -351,11 +357,12 @@ export async function PATCH(req: Request) {
           Math.max(0, Math.floor(Number(body.revisions) || 0))
         );
       }
-      if (coverDataUrl) {
-        listing.img = STORED_COVER_MARKER;
-      } else if (typeof body.img === "string" && body.img.trim()) {
+      if (!coverDataUrl && typeof body.img === "string" && body.img.trim()) {
         const img = body.img.trim();
-        if (/^https?:\/\//i.test(img)) listing.img = img;
+        if (/^https?:\/\//i.test(img)) {
+          listing.img = img;
+          listing.updatedAt = new Date().toISOString();
+        }
       }
       if (typeof body.handlePublic === "boolean") {
         listing.handlePublic = body.handlePublic;
@@ -365,6 +372,15 @@ export async function PATCH(req: Request) {
       }
       if (typeof body.listed === "boolean" && listing.status === "approved") {
         listing.listed = body.listed;
+      }
+      if (
+        body.stock != null ||
+        body.title ||
+        body.price != null ||
+        body.teaser != null ||
+        body.desc != null
+      ) {
+        listing.updatedAt = listing.updatedAt || new Date().toISOString();
       }
     });
   } catch (e) {
@@ -377,6 +393,13 @@ export async function PATCH(req: Request) {
   if (coverDataUrl) {
     try {
       await saveListingCover(id, coverDataUrl);
+      await updateStore((data) => {
+        const row = data.listings.find((l) => l.id === id);
+        if (row) {
+          row.img = STORED_COVER_MARKER;
+          row.updatedAt = new Date().toISOString();
+        }
+      });
     } catch (e) {
       return NextResponse.json(
         {

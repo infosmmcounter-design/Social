@@ -539,13 +539,11 @@ export function normalizeStore(data: StoreData): StoreData {
       enabled: old?.enabled ?? true,
     };
   });
-  if (!data.settings.feeRevised) {
-    data.settings.fee = 5;
-    data.settings.feeRevised = true;
-  }
+  // Never overwrite an admin-chosen fee. Only default when missing/invalid.
   if (typeof data.settings.fee !== "number" || Number.isNaN(data.settings.fee)) {
-    data.settings.fee = 5;
+    data.settings.fee = typeof data.fee === "number" && !Number.isNaN(data.fee) ? data.fee : 5;
   }
+  data.settings.feeRevised = true;
   data.fee = data.settings.fee;
   if (!data.walletDeposits) data.walletDeposits = [];
   if (!data.cryptoPayments) data.cryptoPayments = [];
@@ -832,18 +830,34 @@ export function matchWalletAsset(coin: string): "USDT_TRC20" | "USDT_BEP20" {
   return "USDT_TRC20";
 }
 
+function coverVersion(
+  l: Pick<Listing, "id" | "updatedAt" | "createdAt" | "img">
+) {
+  const raw = (l.updatedAt || l.createdAt || String(l.id)).trim();
+  return encodeURIComponent(raw.slice(0, 32));
+}
+
+export function listingCoverPath(
+  l: Pick<Listing, "id" | "updatedAt" | "createdAt" | "img">
+) {
+  return `/api/listings/${l.id}/cover?v=${coverVersion(l)}`;
+}
+
 /** Feed/card image: keep JSON small — real uploads go through /cover. */
-function feedSafeImage(l: Pick<Listing, "id" | "img" | "cat" | "title">) {
+function feedSafeImage(
+  l: Pick<Listing, "id" | "img" | "cat" | "title" | "updatedAt" | "createdAt">
+) {
   const value = (l.img || "").trim();
-  if (!value) return `/api/listings/${l.id}/cover`;
+  if (!value) return listingCoverPath(l);
   if (/^https?:\/\//i.test(value)) return value;
   // Uploaded covers (inline legacy data: or dedicated blob marker) → cover route
   if (
     value.startsWith("data:") ||
     value === "stored" ||
-    value === "stored:v1"
+    value === "stored:v1" ||
+    value.startsWith("/api/listings/")
   ) {
-    return `/api/listings/${l.id}/cover`;
+    return listingCoverPath(l);
   }
   return value;
 }
@@ -879,7 +893,7 @@ export function publicListing(
     desc: lite ? "" : l.desc,
     // Always expose the cover route for uploads — raw data: URLs break cards/feeds.
     img: feedSafeImage(l),
-    coverUrl: `/api/listings/${l.id}/cover`,
+    coverUrl: listingCoverPath(l),
     images: lite ? [] : (l.images || []).slice(0, 8),
     stock: freelance ? undefined : l.stock ?? 1,
     soldCount: l.soldCount ?? 0,
@@ -891,6 +905,7 @@ export function publicListing(
     status: l.status,
     listed: l.listed,
     createdAt: l.createdAt,
+    updatedAt: l.updatedAt || l.createdAt,
     privateHandle: showHandle ? l.privateHandle || null : null,
     handleHidden: !!l.privateHandle && !showHandle,
     handlePublic,

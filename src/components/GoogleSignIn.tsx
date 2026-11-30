@@ -8,14 +8,6 @@ import { withLocalePrefix } from "@/lib/i18n/locale-path";
 import { useLang } from "./LanguageProvider";
 import { GoogleIcon } from "./GoogleIcon";
 
-type GsiNotification = {
-  isNotDisplayed?: () => boolean;
-  isSkippedMoment?: () => boolean;
-  isDismissedMoment?: () => boolean;
-  getNotDisplayedReason?: () => string;
-  getSkippedReason?: () => string;
-};
-
 type GoogleAccounts = {
   accounts: {
     id: {
@@ -25,6 +17,7 @@ type GoogleAccounts = {
         auto_select?: boolean;
         cancel_on_tap_outside?: boolean;
         use_fedcm_for_prompt?: boolean;
+        ux_mode?: "popup" | "redirect";
         context?: "signin" | "signup" | "use";
       }) => void;
       renderButton: (
@@ -39,7 +32,6 @@ type GoogleAccounts = {
           width?: number | string;
         }
       ) => void;
-      prompt: (cb?: (notification: GsiNotification) => void) => void;
       cancel: () => void;
     };
   };
@@ -59,17 +51,39 @@ function loadScript() {
     }
     const existing = document.querySelector<HTMLScriptElement>("script[data-sf-gsi]");
     if (existing) {
-      existing.addEventListener("load", () => resolve(), { once: true });
-      existing.addEventListener("error", () => reject(new Error("Google script failed")), {
-        once: true,
-      });
+      if (window.google?.accounts?.id) {
+        resolve();
+        return;
+      }
+      // Script tag may already be loaded — 'load' will not fire again.
+      if (existing.dataset.sfGsiReady === "1") {
+        if (window.google?.accounts?.id) resolve();
+        else reject(new Error("Google script failed"));
+        return;
+      }
+      existing.addEventListener(
+        "load",
+        () => {
+          existing.dataset.sfGsiReady = "1";
+          resolve();
+        },
+        { once: true }
+      );
+      existing.addEventListener(
+        "error",
+        () => reject(new Error("Google script failed")),
+        { once: true }
+      );
       return;
     }
     const script = document.createElement("script");
     script.src = "https://accounts.google.com/gsi/client";
     script.async = true;
     script.dataset.sfGsi = "1";
-    script.onload = () => resolve();
+    script.onload = () => {
+      script.dataset.sfGsiReady = "1";
+      resolve();
+    };
     script.onerror = () => reject(new Error("Google script failed"));
     document.head.appendChild(script);
   });
@@ -86,14 +100,20 @@ export function GoogleSignIn({ nextPath }: { nextPath?: string }) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const nextPathRef = useRef(nextPath);
+  const localeRef = useRef(locale);
+  const setUserRef = useRef(setUser);
+  const routerRef = useRef(router);
   nextPathRef.current = nextPath;
+  localeRef.current = locale;
+  setUserRef.current = setUser;
+  routerRef.current = router;
 
   useEffect(() => {
     let alive = true;
     api<{ enabled: boolean; clientId: string }>("/api/auth/google")
       .then((d) => {
         if (!alive) return;
-        if (d.enabled && d.clientId) setClientId(d.clientId);
+        if (d.enabled && d.clientId) setClientId(d.clientId.trim());
       })
       .catch(() => undefined)
       .finally(() => {
@@ -105,10 +125,20 @@ export function GoogleSignIn({ nextPath }: { nextPath?: string }) {
   }, []);
 
   useEffect(() => {
-    if (!clientId || !hostRef.current) return;
+    if (!clientId) return;
     let cancelled = false;
+    let tries = 0;
 
     async function mountButton() {
+      // Wait one frame so hostRef is attached after clientId paint.
+      if (!hostRef.current) {
+        if (tries++ < 20) {
+          requestAnimationFrame(() => {
+            if (!cancelled) void mountButton();
+          });
+        }
+        return;
+      }
       setErr("");
       setReady(false);
       try {
@@ -118,7 +148,7 @@ export function GoogleSignIn({ nextPath }: { nextPath?: string }) {
         }
 
         const finish = async (user: AuthUser, isNew: boolean) => {
-          setUser(user);
+          setUserRef.current(user);
           const fallback =
             user.role === "admin"
               ? "/admin"
@@ -127,14 +157,18 @@ export function GoogleSignIn({ nextPath }: { nextPath?: string }) {
                 : user.role === "seller"
                   ? "/dashboard/seller"
                   : "/dashboard/buyer";
-          router.push(withLocalePrefix(nextPathRef.current || fallback, locale));
+          routerRef.current.push(
+            withLocalePrefix(nextPathRef.current || fallback, localeRef.current)
+          );
         };
 
         window.google.accounts.id.initialize({
           client_id: clientId,
           auto_select: false,
           cancel_on_tap_outside: true,
-          use_fedcm_for_prompt: true,
+          // FedCM One Tap is flaky on mobile; official button uses popup.
+          use_fedcm_for_prompt: false,
+          ux_mode: "popup",
           context: "signin",
           callback: async (resp) => {
             setBusy(true);
@@ -176,7 +210,7 @@ export function GoogleSignIn({ nextPath }: { nextPath?: string }) {
       }
     }
 
-    mountButton();
+    void mountButton();
     return () => {
       cancelled = true;
       try {
@@ -185,7 +219,7 @@ export function GoogleSignIn({ nextPath }: { nextPath?: string }) {
         /* ignore */
       }
     };
-  }, [clientId, locale, router, setUser]);
+  }, [clientId]);
 
   if (!checked) {
     return (
@@ -220,7 +254,7 @@ export function GoogleSignIn({ nextPath }: { nextPath?: string }) {
     <div className="auth-google-slot">
       <div className="google-btn-frame">
         {!ready ? (
-          <div className="google-btn-frame-loading" aria-hidden>
+          <div className="google-btn-frame-loading google-btn-overlay" aria-hidden>
             <span className="google-btn-ic">
               <GoogleIcon size={22} />
             </span>
