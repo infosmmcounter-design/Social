@@ -722,19 +722,27 @@ function SellerDashboardInner() {
             Stock for this listing is 1.
           </p>
         ) : null}
-        <label>Cover image (upload or leave blank for auto)</label>
+        <label>Cover / thumbnail (JPG, PNG, or WebP · under 2.5MB)</label>
+        <p className="sm mut" style={{ marginTop: 0 }}>
+          We compress the photo automatically. If it is still too large, you will
+          see a clear error — the listing will not publish without a usable cover.
+        </p>
         <input
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif"
+          accept="image/jpeg,image/png,image/webp"
           onChange={async (e) => {
             const f = e.target.files?.[0];
             e.target.value = "";
             if (!f) return;
+            setMsg("Compressing cover photo…");
             try {
               const dataUrl = await readListingImageFile(f);
               setForm({ ...form, img: dataUrl });
-              setMsg("Cover photo ready — save the listing to publish it.");
+              setMsg(
+                `Cover ready (${Math.round(dataUrl.length / 1024)}KB compressed). Publish or save to apply it.`
+              );
             } catch (err) {
+              setForm({ ...form, img: form.img.startsWith("data:image/") ? "" : form.img });
               setMsg(err instanceof Error ? err.message : "Upload failed");
             }
           }}
@@ -743,7 +751,7 @@ function SellerDashboardInner() {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={form.img}
-            alt=""
+            alt="Cover preview"
             style={{
               marginTop: 8,
               width: "100%",
@@ -753,7 +761,9 @@ function SellerDashboardInner() {
               border: "1px solid var(--line)",
             }}
           />
-        ) : null}
+        ) : (
+          <p className="sm mut">No cover selected — a placeholder will be used.</p>
+        )}
         <label>Price (USD)</label>
         <input
           type="number"

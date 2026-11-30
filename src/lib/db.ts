@@ -835,10 +835,16 @@ export function matchWalletAsset(coin: string): "USDT_TRC20" | "USDT_BEP20" {
 /** Feed/card image: keep JSON small — real uploads go through /cover. */
 function feedSafeImage(l: Pick<Listing, "id" | "img" | "cat" | "title">) {
   const value = (l.img || "").trim();
-  if (!value) return listingCoverDataUrl(l.cat, l.title);
+  if (!value) return `/api/listings/${l.id}/cover`;
   if (/^https?:\/\//i.test(value)) return value;
-  // data: URLs (uploads or SVG placeholders) → dedicated cover route
-  if (value.startsWith("data:")) return `/api/listings/${l.id}/cover`;
+  // Uploaded covers (inline legacy data: or dedicated blob marker) → cover route
+  if (
+    value.startsWith("data:") ||
+    value === "stored" ||
+    value === "stored:v1"
+  ) {
+    return `/api/listings/${l.id}/cover`;
+  }
   return value;
 }
 
