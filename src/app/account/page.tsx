@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { api } from "@/lib/api";
-import { money } from "@/lib/constants";
+import { ESCROW_FEE_PCT, money, trustFromRating } from "@/lib/constants";
 import { LocaleLink as Link } from "@/components/LocaleLink";
 import { useLang } from "@/components/LanguageProvider";
 import { StartEscrowChat } from "@/components/StartEscrowChat";
@@ -54,7 +54,6 @@ function AccountInner() {
   const [amount, setAmount] = useState("");
   const [net, setNet] = useState<"USDT_TRC20" | "USDT_BEP20">("USDT_TRC20");
   const [qr, setQr] = useState("");
-  const [walletOpen, setWalletOpen] = useState(false);
   const [depositOpen, setDepositOpen] = useState(false);
   const [sawPending, setSawPending] = useState(false);
   const [msg, setMsg] = useState("");
@@ -63,7 +62,17 @@ function AccountInner() {
   const askedVerify = useRef(false);
   const [wallets, setWallets] = useState<WalletAddr[]>([]);
   const [panel, setPanel] = useState<
-    "notes" | "help" | "settings" | "how" | "escrow" | "fees" | "rules" | "chats" | ""
+    | "notes"
+    | "help"
+    | "settings"
+    | "how"
+    | "escrow"
+    | "fees"
+    | "rules"
+    | "chats"
+    | "verify"
+    | "listings"
+    | ""
   >("");
   const [currentPw, setCurrentPw] = useState("");
   const [backupPw, setBackupPw] = useState("");
@@ -285,65 +294,312 @@ function AccountInner() {
     Math.round((Date.now() - new Date(user.joinedAt).getTime()) / 86400000)
   );
   const initial = (user.name || "?").slice(0, 1).toUpperCase();
+  const trust = trustFromRating(Number(user.rating || 0), Number(user.reviewCount || 0));
+  const isSeller = user.role === "seller" || user.role === "admin";
+  const dashHref =
+    user.role === "admin"
+      ? "/admin"
+      : user.role === "seller"
+        ? "/dashboard/seller"
+        : "/dashboard/buyer";
+  const publicHref = `/seller/${user.id}`;
+  async function submitId(file: File) {
+    if (!file.type.startsWith("image/")) {
+      setErr("Choose a photo of your ID card.");
+      return;
+    }
+    if (file.size > 2_000_000) {
+      setErr("Use a photo under 2MB.");
+      return;
+    }
+    const image = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("Could not read the photo."));
+      reader.readAsDataURL(file);
+    });
+    setErr("");
+    try {
+      const d = await api<{ user: typeof user; message?: string }>(
+        "/api/account/id",
+        { method: "POST", json: { image } }
+      );
+      setUser(d.user);
+      setNow(Date.now());
+      setMsg(d.message || "ID submitted. Verification in progress.");
+      setPanel("verify");
+    } catch (ex) {
+      setErr(ex instanceof Error ? ex.message : "Upload failed");
+    }
+  }
+
+  const menuRows: {
+    id?: typeof panel | "link";
+    href?: string;
+    label: string;
+    hint?: string;
+    accent?: string;
+  }[] = [
+    { href: dashHref, label: "My dashboard", hint: "Orders, listings, and seller tools" },
+    ...(isSeller
+      ? [
+          {
+            id: "listings" as const,
+            label: "My listings",
+            hint: myListings.length
+              ? `${myListings.length} live or draft`
+              : "Publish and edit your gigs",
+          },
+        ]
+      : []),
+    { href: "/deals", label: "My deals", hint: "Escrow rooms and status" },
+    {
+      id: "verify",
+      label: "Verification",
+      hint: user.verified
+        ? "Verified"
+        : user.idStatus === "pending"
+          ? "In progress"
+          : "Not verified",
+      accent: user.verified ? "ok" : "warn",
+    },
+    { id: "notes", label: "Notifications", hint: "Wallet and deal alerts" },
+    { href: "/chats", label: "Chats", hint: "Seller rooms and escrow support" },
+    { href: "/help", label: "Help & support", hint: "Talk to SocialsFlip escrow" },
+    ...(isSeller
+      ? [
+          {
+            href: publicHref,
+            label: "View my public profile",
+            hint: "What buyers see on your seller page",
+          },
+        ]
+      : [
+          {
+            href: "/dashboard/seller",
+            label: "Become a seller",
+            hint: "List accounts and freelance gigs",
+          },
+        ]),
+    { id: "settings", label: "Settings", hint: "Password, backup code, account" },
+  ];
 
   return (
-    <section className="sec account-page">
-      <h1 style={{ fontSize: "2rem" }}>{t("nav.account")}</h1>
+    <section className="sec account-page account-premium">
       {msg ? <p className="okmsg">{msg}</p> : null}
       {err ? <p className="err">{err}</p> : null}
 
-      <div className="account-hero">
-        <div className="account-av" aria-hidden>
-          {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : initial}
-        </div>
-        <div>
-          <strong>{user.name}</strong>
-          {user.username ? (
-            <p className="sm" style={{ margin: "2px 0 0", opacity: 0.85 }}>
-              @{user.username}
+      <header className="acc-hero">
+        <div className="acc-hero-top">
+          <label className="acc-av-wrap" title="Change photo">
+            <span className="account-av acc-av" aria-hidden>
+              {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : initial}
+            </span>
+            <span className="acc-av-cam" aria-hidden>
+              ✎
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) onPhoto(file);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          <div className="acc-hero-meta">
+            <p className="acc-kicker">
+              {user.role === "admin"
+                ? "Admin"
+                : user.role === "seller"
+                  ? t("account.seller")
+                  : t("account.buyer")}
+              {user.verified ? " · Verified" : ""}
+              {user.country ? ` · ${user.country}` : ""}
             </p>
-          ) : null}
-          {user.email ? (
-            <p className="sm" style={{ margin: "2px 0 0", opacity: 0.85 }}>
-              {user.email}
-            </p>
-          ) : null}
-          <p className="sm" style={{ margin: "2px 0 0", opacity: 0.75 }}>
-            {user.role === "admin"
-              ? "Admin"
-              : user.role === "seller"
-                ? t("account.seller")
-                : t("account.buyer")}
-            {user.verified ? " · Verified" : ""}
-            {user.country ? ` · ${user.country}` : ""}
-            {user.google ? " · Google" : ""}
-            {user.verified ? <VerifiedTick size={16} /> : null}
-          </p>
+            <h1>
+              {user.name}
+              {user.verified ? <VerifiedTick size={18} /> : null}
+            </h1>
+            {user.username ? <p className="acc-handle">@{user.username}</p> : null}
+            {user.email ? <p className="acc-email">{user.email}</p> : null}
+          </div>
         </div>
-        <div className="account-hero-actions">
-          <button type="button" className="btn s" onClick={() => setEditing((v) => !v)}>
-            {t("account.edit")}
+        <div className="acc-hero-btns">
+          <button
+            type="button"
+            className="acc-glass-btn"
+            onClick={() => setEditing((v) => !v)}
+          >
+            {editing ? "Close editor" : "Edit profile"}
           </button>
-          {user.role !== "admin" ? (
-            <Link className="btn s o" href="/dashboard/seller">
-              Sell
+          {isSeller ? (
+            <Link className="acc-glass-btn" href={publicHref}>
+              View profile
             </Link>
-          ) : null}
-          {user.role === "seller" || user.role === "admin" ? (
-            <Link className="btn s o" href={`/seller/${user.id}`}>
-              {t("account.view")}
+          ) : (
+            <Link className="acc-glass-btn" href="/dashboard/seller">
+              Start selling
             </Link>
-          ) : null}
+          )}
         </div>
+        <button
+          type="button"
+          className="acc-wallet-strip"
+          onClick={() => setDepositOpen(true)}
+        >
+          <span>
+            <b>Wallet</b>
+            <small>Add USDT · auto-credit after confirmations</small>
+          </span>
+          <em>
+            {money(balance)} <span aria-hidden>›</span>
+          </em>
+        </button>
+      </header>
+
+      {editing ? (
+        <form className="card hl-card acc-edit-card" onSubmit={saveProfile}>
+          <p className="acc-kicker dark">Profile editor</p>
+          <h2 style={{ marginTop: 0 }}>Edit your public details</h2>
+          <label>Profile photo or icon</label>
+          <div className="emoji-row">
+            {ICONS.map((emoji) => (
+              <button key={emoji} type="button" onClick={() => saveAvatar(iconAvatar(emoji))}>
+                {emoji}
+              </button>
+            ))}
+          </div>
+          <label className="btn s o" style={{ marginTop: 10, display: "inline-block" }}>
+            Upload photo
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) onPhoto(file);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          <label>{t("listing.yourName")}</label>
+          <input value={name} onChange={(e) => setName(e.target.value)} required />
+          <label>{t("account.country")}</label>
+          <input value={country} onChange={(e) => setCountry(e.target.value)} />
+          <label>{t("account.phone")}</label>
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <label>{t("account.bio")}</label>
+          <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
+          <button className="btn buy-go" type="submit" style={{ marginTop: 12 }}>
+            {t("account.save")}
+          </button>
+        </form>
+      ) : null}
+
+      <div className="acc-trust-card">
+        <div className="acc-trust-head">
+          <div>
+            <p className="acc-kicker dark">Your trust level</p>
+            <strong className={trust.risky ? "acc-fee warn" : "acc-fee"}>
+              Escrow fee: {ESCROW_FEE_PCT}%
+            </strong>
+            <p className="sm mut" style={{ margin: "4px 0 0" }}>
+              Buyer pays listing price + {ESCROW_FEE_PCT}% on every deal.
+            </p>
+          </div>
+          <span className={`acc-trust-pill ${trust.risky ? "warn" : ""}`}>
+            {trust.label}
+          </span>
+        </div>
+        <div className="account-stats acc-stats">
+          <div>
+            <strong>{user.reviewCount || 0}</strong>
+            <span>{t("nav.deals")}</span>
+          </div>
+          <div>
+            <strong>{user.rating ? user.rating.toFixed(1) : "—"}</strong>
+            <span>{t("reviews.rating")}</span>
+          </div>
+          <div>
+            <strong>{days}</strong>
+            <span>{t("account.days")}</span>
+          </div>
+        </div>
+        <div className="acc-trust-bar" aria-hidden>
+          <span style={{ width: `${Math.min(100, trust.percent)}%` }} />
+        </div>
+        <p className="sm mut" style={{ margin: "8px 0 0" }}>
+          Next goal: keep 4.5★+ for Excellent trust.
+        </p>
+        <ul className="acc-check">
+          <li className={user.email ? "on" : ""}>
+            <span aria-hidden>{user.email ? "✓" : "○"}</span> Email on file
+          </li>
+          <li className={user.verified ? "on" : ""}>
+            <span aria-hidden>{user.verified ? "✓" : "○"}</span>{" "}
+            {user.verified
+              ? "ID verified"
+              : user.idStatus === "pending"
+                ? "ID verification in progress"
+                : "ID not verified"}
+          </li>
+        </ul>
       </div>
 
-      {(user.role === "seller" || user.role === "admin") && myListings.length ? (
-        <div className="account-listings" style={{ marginTop: 18 }}>
+      <nav className="acc-menu" aria-label="Account menu">
+        {menuRows.map((row) => {
+          const active = row.id && panel === row.id;
+          const inner = (
+            <>
+              <span className="acc-menu-ico" aria-hidden>
+                {row.label.slice(0, 1)}
+              </span>
+              <span className="acc-menu-text">
+                <b>{row.label}</b>
+                {row.hint ? (
+                  <small className={row.accent === "warn" ? "warn" : row.accent === "ok" ? "ok" : ""}>
+                    {row.hint}
+                  </small>
+                ) : null}
+              </span>
+              <span className="acc-menu-chev" aria-hidden>
+                ›
+              </span>
+            </>
+          );
+          if (row.href) {
+            return (
+              <Link key={row.label} className="acc-menu-row" href={row.href}>
+                {inner}
+              </Link>
+            );
+          }
+          return (
+            <button
+              key={row.label}
+              type="button"
+              className={`acc-menu-row ${active ? "on" : ""}`}
+              onClick={() =>
+                setPanel(panel === row.id ? "" : (row.id as typeof panel))
+              }
+            >
+              {inner}
+            </button>
+          );
+        })}
+      </nav>
+
+      {isSeller && (panel === "listings" || (panel === "" && myListings.length > 0)) ? (
+        <div className="account-listings acc-block">
           <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
             <div>
+              <p className="acc-kicker dark">Marketplace</p>
               <h2 style={{ margin: 0 }}>Your listings</h2>
               <p className="sm mut" style={{ margin: "4px 0 0" }}>
-                Same premium cards as the homepage — edit cover and details anytime.
+                Same premium cards buyers see — edit cover and details anytime.
               </p>
             </div>
             <Link className="btn s" href="/dashboard/seller">
@@ -378,11 +634,22 @@ function AccountInner() {
               </div>
             ))}
           </div>
+          {!myListings.length ? (
+            <div className="acc-empty">
+              <b>No listings yet</b>
+              <p>Publish your first account or freelance gig.</p>
+              <Link className="btn buy-go" href="/dashboard/seller">
+                Create listing
+              </Link>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
-      {user.role !== "admin" ? (
-        <div className="card verify-card" style={{ marginTop: 14 }}>
+      {(panel === "verify" || (!user.verified && user.role !== "admin" && panel === "")) &&
+      user.role !== "admin" ? (
+        <div className="card verify-card acc-block">
+          <p className="acc-kicker dark">Trust</p>
           <h2 style={{ marginTop: 0 }}>Verify your profile</h2>
           {user.verified ? (
             <p className="sm">
@@ -401,8 +668,8 @@ function AccountInner() {
               <p className="sm mut">
                 Submit your ID card to verify your profile. Listing is available only after verification.
               </p>
-              <label className="btn">
-                Submit your ID card to verify your profile
+              <label className="btn buy-go" style={{ display: "inline-flex" }}>
+                Submit ID card
                 <input
                   type="file"
                   accept="image/*"
@@ -410,115 +677,13 @@ function AccountInner() {
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
                     e.target.value = "";
-                    if (!file) return;
-                    if (!file.type.startsWith("image/")) {
-                      setErr("Choose a photo of your ID card.");
-                      return;
-                    }
-                    if (file.size > 2_000_000) {
-                      setErr("Use a photo under 2MB.");
-                      return;
-                    }
-                    const image = await new Promise<string>((resolve, reject) => {
-                      const reader = new FileReader();
-                      reader.onload = () => resolve(String(reader.result || ""));
-                      reader.onerror = () => reject(new Error("Could not read the photo."));
-                      reader.readAsDataURL(file);
-                    });
-                    setErr("");
-                    try {
-                      const d = await api<{ user: typeof user; message?: string }>(
-                        "/api/account/id",
-                        { method: "POST", json: { image } }
-                      );
-                      setUser(d.user);
-                      setNow(Date.now());
-                      setMsg(d.message || "ID submitted. Verification in progress.");
-                    } catch (ex) {
-                      setErr(ex instanceof Error ? ex.message : "Upload failed");
-                    }
+                    if (file) await submitId(file);
                   }}
                 />
               </label>
             </>
           )}
         </div>
-      ) : null}
-
-      {editing ? (
-        <form className="card hl-card" onSubmit={saveProfile} style={{ marginTop: 14 }}>
-          <label>Profile photo or icon</label>
-          <div className="emoji-row">
-            {ICONS.map((emoji) => (
-              <button key={emoji} type="button" onClick={() => saveAvatar(iconAvatar(emoji))}>
-                {emoji}
-              </button>
-            ))}
-          </div>
-          <label className="btn s o" style={{ marginTop: 10, display: "inline-block" }}>
-            Upload photo
-            <input
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) onPhoto(file);
-                e.target.value = "";
-              }}
-            />
-          </label>
-          <label>{t("listing.yourName")}</label>
-          <input value={name} onChange={(e) => setName(e.target.value)} required />
-          <label>{t("account.country")}</label>
-          <input value={country} onChange={(e) => setCountry(e.target.value)} />
-          <label>{t("account.phone")}</label>
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} />
-          <label>{t("account.bio")}</label>
-          <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
-          <button className="btn" type="submit" style={{ marginTop: 12 }}>
-            {t("account.save")}
-          </button>
-        </form>
-      ) : null}
-
-      <div className="wallet-entry">
-        <button type="button" className="wallet-open" onClick={() => setWalletOpen((v) => !v)}>
-          <span>
-            <strong>Wallet</strong>
-            <small>Open to see your balance</small>
-          </span>
-          <em>{walletOpen ? "Close" : "Open"}</em>
-        </button>
-        <button className="btn buy-go" type="button" onClick={() => setDepositOpen(true)}>
-          Deposit
-        </button>
-      </div>
-
-      {walletOpen ? (
-      <div className="card wallet-card crypto-pay">
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          <strong>{t("account.wallet")}</strong>
-          <span className="price" style={{ margin: 0 }}>
-            {money(balance)}
-          </span>
-        </div>
-        <p className="sm">{t("account.walletHint")}</p>
-        <button className="btn buy-go" type="button" onClick={() => setDepositOpen(true)}>
-          Deposit in Wallet
-        </button>
-        {deposits.length ? (
-          <ul className="wallet-list">
-            {deposits.slice(0, 6).map((d) => (
-              <li key={d.id}>
-                <span>{money(d.amount)}</span>
-                <span className="pill w">{d.status}</span>
-                <span className="sm mut">{d.note}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
       ) : null}
 
       {depositOpen ? (
@@ -683,46 +848,36 @@ function AccountInner() {
         </div>
       ) : null}
 
-      <div className="account-stats">
-        <div>
-          <strong>{user.reviewCount || 0}</strong>
-          <span>{t("nav.deals")}</span>
-        </div>
-        <div>
-          <strong>{user.rating ? user.rating.toFixed(1) : "—"}</strong>
-          <span>{t("reviews.rating")}</span>
-        </div>
-        <div>
-          <strong>{days}</strong>
-          <span>{t("account.days")}</span>
+      <div className="acc-help-card">
+        <p className="acc-kicker dark">Help center</p>
+        <h2 style={{ marginTop: 0 }}>Guides</h2>
+        <div className="acc-help-list">
+          {(
+            [
+              ["how", "How to use SocialsFlip"],
+              ["escrow", "How escrow works"],
+              ["fees", "Fees & trust levels"],
+              ["rules", "Rules & safety"],
+              ["chats", "Chat previews"],
+              ["help", "Open help desk"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={`acc-help-row ${panel === id ? "on" : ""}`}
+              onClick={() => setPanel(panel === id ? "" : id)}
+            >
+              <span>{label}</span>
+              <span aria-hidden>›</span>
+            </button>
+          ))}
         </div>
       </div>
-      <div className="account-actions">
-        {(
-          [
-            ["notes", "Notifications"],
-            ["help", "Help and support"],
-            ["settings", "Settings"],
-            ["how", "How to use SocialsFlip"],
-            ["escrow", "How escrow works"],
-            ["fees", "Fee and trust"],
-            ["rules", "Rules and safety"],
-            ["chats", "Chat previews"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            className={`btn ${panel === id ? "" : "o"}`}
-            onClick={() => setPanel(panel === id ? "" : id)}
-          >
-            {label}
-          </button>
-        ))}
-        <button className="btn d account-logout" type="button" onClick={() => logout()}>
-          {t("nav.logout")}
-        </button>
-      </div>
+
+      <button className="acc-logout" type="button" onClick={() => logout()}>
+        {t("nav.logout")}
+      </button>
 
       {panel === "notes" ? (
         <div className="card hl-card" style={{ marginTop: 12 }}>
