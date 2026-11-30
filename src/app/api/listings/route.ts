@@ -239,6 +239,8 @@ export async function PATCH(req: Request) {
         listing.stock = Math.floor(stock);
         if (listing.stock > 0 && listing.status === "approved")
           listing.listed = true;
+        if (listing.stock <= 0 && (listing.listingType || "account") !== "service")
+          listing.listed = false;
       }
       if (typeof body.title === "string" && body.title.trim())
         listing.title = body.title.trim();
@@ -247,12 +249,39 @@ export async function PATCH(req: Request) {
         if (!(price > 0)) throw new Error("Invalid price");
         listing.price = price;
       }
-      if (typeof body.img === "string") listing.img = body.img;
+      if (typeof body.teaser === "string")
+        listing.teaser = body.teaser.trim().slice(0, 180);
+      if (typeof body.desc === "string") listing.desc = body.desc.trim();
+      if (typeof body.niche === "string") listing.niche = body.niche.trim();
+      if (typeof body.followers === "string")
+        listing.followers = body.followers.trim();
+      if (typeof body.monetized === "boolean") listing.monetized = body.monetized;
+      if (body.deliveryDays != null && isFreelanceCategory(listing.cat)) {
+        listing.deliveryDays = Math.min(
+          60,
+          Math.max(1, Math.floor(Number(body.deliveryDays) || 3))
+        );
+      }
+      if (body.revisions != null && isFreelanceCategory(listing.cat)) {
+        listing.revisions = Math.min(
+          20,
+          Math.max(0, Math.floor(Number(body.revisions) || 0))
+        );
+      }
+      if (typeof body.img === "string" && body.img.trim()) {
+        const img = body.img.trim();
+        if (img.startsWith("data:image/") || /^https?:\/\//i.test(img)) {
+          listing.img = img;
+        }
+      }
       if (typeof body.handlePublic === "boolean") {
         listing.handlePublic = body.handlePublic;
       }
       if (typeof body.privateHandle === "string") {
         listing.privateHandle = body.privateHandle.trim();
+      }
+      if (typeof body.listed === "boolean" && listing.status === "approved") {
+        listing.listed = body.listed;
       }
     });
   } catch (e) {

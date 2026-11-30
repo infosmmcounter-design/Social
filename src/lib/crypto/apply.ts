@@ -275,39 +275,82 @@ export async function applyCryptoScan(data: StoreData, transfers: ChainTransfer[
   await creditWalletDeposits(data, transfers);
 }
 
+/** Match a chain transfer to a pending wallet deposit (shared escrow address). */
+function pickDepositForTransfer(
+  pending: NonNullable<StoreData["walletDeposits"]>,
+  tx: ChainTransfer
+) {
+  const open = pending.filter((dep) => {
+    if (dep.status !== "pending" || !dep.network || !dep.address) return false;
+    if (dep.network !== tx.network) return false;
+    if (!sameAddress(tx.to, dep.address, dep.network === "USDT_BEP20")) return false;
+    const created = new Date(dep.createdAt).getTime();
+    // Soft 7-day watch window — no short payment timer for top-ups.
+    const windowEnd = created + 7 * 86_400_000;
+    if (tx.blockTimeMs + 120_000 < created) return false;
+    if (tx.blockTimeMs > windowEnd + 120_000) return false;
+    return true;
+  });
+  if (!open.length) return null;
+
+  // 1) Exact unique micro (preferred when concurrent deposits share an address)
+  const exact = open.find(
+    (d) => d.expectedMicro && BigInt(d.expectedMicro) === tx.micro
+  );
+  if (exact) return exact;
+
+  // 2) Round dollar amount the user typed (e.g. sent 10.000000 instead of 10.000042)
+  const baseHits = open.filter((d) => usdToMicro(d.amount) === tx.micro);
+  if (baseHits.length === 1) return baseHits[0];
+
+  // 3) Within the uniqueness dust band for that dollar amount
+  const near = open.filter((d) => {
+    const base = usdToMicro(d.amount);
+    return tx.micro >= base && tx.micro <= base + 999n;
+  });
+  if (near.length === 1) return near[0];
+
+  // 4) Sole open deposit on this address+network → credit any USDT amount
+  if (open.length === 1) return open[0];
+
+  return null;
+}
+
 async function creditWalletDeposits(data: StoreData, transfers: ChainTransfer[]) {
   if (!data.walletDeposits) return;
   if (!data.cryptoTxLocks) data.cryptoTxLocks = [];
-  for (const dep of data.walletDeposits) {
-    if (dep.status !== "pending" || !dep.expectedMicro || !dep.network || !dep.address) continue;
-    const expected = BigInt(dep.expectedMicro);
-    const created = new Date(dep.createdAt).getTime();
-    const expires = dep.expiresAt ? new Date(dep.expiresAt).getTime() : created + 60 * 60_000;
-    const hit = transfers.find(
-      (tx) =>
-        tx.tokenOk &&
-        tx.exact &&
-        tx.network === dep.network &&
-        sameAddress(tx.to, dep.address || "", dep.network === "USDT_BEP20") &&
-        tx.micro === expected &&
-        tx.blockTimeMs + 120_000 >= created &&
-        tx.blockTimeMs <= expires + 120_000
-    );
-    if (!hit) continue;
-    const claim = await claimTx(hit.txHash, dep.network, -dep.id, data.cryptoTxLocks);
+  const used = new Set(
+    (data.walletDeposits || [])
+      .map((d) => (d.txHash || "").toLowerCase())
+      .filter(Boolean)
+  );
+
+  for (const tx of transfers) {
+    if (!tx.tokenOk || !tx.exact) continue;
+    const hash = tx.txHash.toLowerCase();
+    if (used.has(hash)) continue;
+
+    const dep = pickDepositForTransfer(data.walletDeposits, tx);
+    if (!dep) continue;
+
+    const claim = await claimTx(tx.txHash, dep.network!, -dep.id, data.cryptoTxLocks);
     if (claim === "other") continue;
-    dep.txHash = hit.txHash.toLowerCase();
-    dep.confirmations = hit.confirmations;
-    const need = REQUIRED_CONFIRMATIONS[dep.network];
-    if (hit.confirmations < need) {
-      dep.note = `Confirming ${hit.confirmations}/${need}`;
+    used.add(hash);
+    dep.txHash = hash;
+    dep.confirmations = tx.confirmations;
+    const need = REQUIRED_CONFIRMATIONS[dep.network!];
+    if (tx.confirmations < need) {
+      dep.note = `Confirming ${tx.confirmations}/${need}`;
       continue;
     }
+    const credited = Math.round(Number(microToUsd(tx.micro)) * 100) / 100;
     dep.status = "approved";
-    dep.note = `Auto-credited ${microToUsd(hit.micro)} USDT`;
+    dep.amount = credited;
+    dep.note = `Auto-credited ${microToUsd(tx.micro)} USDT`;
     const user = data.users.find((u) => u.id === dep.userId);
     if (user) {
-      user.walletBalance = Math.round((Number(user.walletBalance || 0) + dep.amount) * 100) / 100;
+      user.walletBalance =
+        Math.round((Number(user.walletBalance || 0) + credited) * 100) / 100;
     }
   }
 }

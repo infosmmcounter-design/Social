@@ -60,11 +60,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     detectInitial(pathname)
   );
 
-  // Sync when URL path locale changes (back/forward, shared links)
+  // Sync FROM the URL only when the path changes (back/forward, shared links).
+  // Do not depend on `locale` here — that raced with setLocale and reverted
+  // English (unprefixed) clicks back to /ar|/ko before navigation finished.
   useEffect(() => {
-    const fromPath = stripLocalePrefix(pathname).locale;
-    if (fromPath && fromPath !== locale) setLocaleState(fromPath);
-  }, [pathname, locale]);
+    const fromPath = stripLocalePrefix(pathname).locale || DEFAULT_LOCALE;
+    setLocaleState((prev) => (prev === fromPath ? prev : fromPath));
+  }, [pathname]);
 
   useEffect(() => {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : locale;
@@ -87,7 +89,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         /* ignore */
       }
       const next = withLocalePrefix(pathname, code);
-      if (next !== pathname) router.push(next);
+      if (next !== pathname) router.replace(next);
     },
     [pathname, router]
   );

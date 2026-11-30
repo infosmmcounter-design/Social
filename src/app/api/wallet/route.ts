@@ -68,13 +68,14 @@ export async function POST(req: Request) {
       if (!data.walletDeposits) data.walletDeposits = [];
       const micro = assignExpectedMicro(usdToMicro(amount), takenMicros(data));
       const now = Date.now();
-      const expiresAt = new Date(now + 60 * 60_000).toISOString();
+      // Soft watch window for matching — UI does not show a countdown.
+      const expiresAt = new Date(now + 7 * 86_400_000).toISOString();
       const id = nextId(data);
       data.walletDeposits.push({
         id,
         userId: auth.user!.id,
         amount,
-        note: "Waiting for the exact USDT transfer",
+        note: "Watching this address — balance updates after network confirmations",
         status: "pending",
         createdAt: new Date(now).toISOString(),
         network,
@@ -101,6 +102,7 @@ export async function POST(req: Request) {
   return NextResponse.json({
     ok: true,
     deposit: created,
-    message: "Send the exact amount. The balance updates on its own after the network confirms.",
+    message:
+      "Send USDT on the selected network. Your balance updates automatically after confirmations.",
   });
 }

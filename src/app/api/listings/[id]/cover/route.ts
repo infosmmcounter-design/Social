@@ -30,12 +30,8 @@ export async function GET(
 
   const store = await readStore();
   const listing = store.listings.find((l) => l.id === listingId);
-  if (!listing || (!listing.listed && listing.status !== "approved")) {
-    // Still allow cover for approved-but-unlisted owner views via direct id;
-    // public feed only links covers for listed cards.
-    if (!listing) {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
-    }
+  if (!listing) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
   const raw = (listing.img || "").trim() || listingCoverDataUrl(listing.cat, listing.title);

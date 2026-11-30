@@ -871,10 +871,10 @@ export function publicListing(
     teaser: l.teaser,
     price: l.price,
     desc: lite ? "" : l.desc,
-    img: lite
-      ? feedSafeImage(l)
-      : l.img || listingCoverDataUrl(l.cat, l.title),
-    images: lite ? [] : l.images || [],
+    // Always expose the cover route for uploads — raw data: URLs break cards/feeds.
+    img: feedSafeImage(l),
+    coverUrl: `/api/listings/${l.id}/cover`,
+    images: lite ? [] : (l.images || []).slice(0, 8),
     stock: freelance ? undefined : l.stock ?? 1,
     soldCount: l.soldCount ?? 0,
     listingType: l.listingType || "account",

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { api } from "@/lib/api";
 import { money } from "@/lib/constants";
 import { CatIcon } from "@/components/Icons";
+import { ListingCard } from "@/components/ListingCard";
 import {
   DEAL_STATUS_LABEL,
   FREELANCE_GIG_IDEAS,
@@ -17,6 +18,7 @@ import {
   sellFormForCategory,
   showsMonetized,
 } from "@/lib/category-filters";
+import { readListingImageFile } from "@/lib/image-upload";
 
 const SELL_BOARDS: [Category, string][] = [
   ["youtube", "YouTube"],
@@ -50,10 +52,11 @@ const emptyForm = () => ({
   img: "",
 });
 
-export default function SellerDashboard() {
+function SellerDashboardInner() {
   const { user, loading, refresh: refreshAuth, setUser } = useAuth();
   const { locale, t } = useLang();
   const router = useRouter();
+  const search = useSearchParams();
   const [listings, setListings] = useState<
     {
       id: number;
@@ -66,8 +69,19 @@ export default function SellerDashboard() {
       soldCount?: number;
       listingType?: string;
       isFreelance?: boolean;
+      img?: string;
+      coverUrl?: string;
+      seller?: {
+        id?: number;
+        name: string;
+        verified?: boolean;
+        official?: boolean;
+        avatarUrl?: string;
+      } | null;
     }[]
   >([]);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
   const [orders, setOrders] = useState<
     { id: number; title: string; total: number; status: DealStatus }[]
   >([]);
@@ -134,7 +148,7 @@ export default function SellerDashboard() {
 
   async function refresh() {
     const [l, o, of, r, ch] = await Promise.all([
-      api<{ listings: typeof listings }>("/api/listings?mine=1"),
+      api<{ listings: typeof listings }>("/api/listings?mine=1&lite=0"),
       api<{ orders: typeof orders }>("/api/orders?scope=seller"),
       api<{ offers: typeof offers }>("/api/offers"),
       api<{ requests: typeof requests }>("/api/private-requests"),
@@ -151,27 +165,64 @@ export default function SellerDashboard() {
     if (user && user.role !== "buyer") refresh().catch(() => {});
   }, [user]);
 
-  async function readImageFile(file: File): Promise<string> {
-    if (!file.type.startsWith("image/")) {
-      throw new Error("Please choose an image file.");
+  async function startEdit(id: number) {
+    setMsg("");
+    try {
+      const d = await api<{
+        listing: {
+          id: number;
+          title: string;
+          cat: string;
+          niche?: string;
+          followers?: string;
+          monetized?: boolean;
+          teaser?: string;
+          privateHandle?: string | null;
+          handlePublic?: boolean;
+          price: number;
+          desc?: string;
+          stock?: number;
+          listingType?: string;
+          deliveryDays?: number;
+          revisions?: number;
+          coverUrl?: string;
+          img?: string;
+        };
+      }>(`/api/listings/${id}`);
+      const l = d.listing;
+      const freelance = isFreelanceCategory(l.cat) || l.listingType === "service";
+      setEditingId(l.id);
+      setListMode(!freelance && (l.stock ?? 1) > 1 ? "stock" : "one");
+      setForm({
+        title: l.title || "",
+        cat: l.cat || "",
+        niche: l.niche || "",
+        followers: l.followers || "",
+        monetized: !!l.monetized,
+        teaser: l.teaser || "",
+        privateHandle: l.privateHandle || "",
+        handlePublic: !!l.handlePublic,
+        price: String(l.price ?? ""),
+        desc: l.desc || "",
+        stock: String(l.stock ?? 1),
+        listingType: l.listingType || "account",
+        deliveryDays: String(l.deliveryDays ?? 3),
+        revisions: String(l.revisions ?? 1),
+        img: l.coverUrl || l.img || "",
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Could not open listing for edit");
     }
-    if (file.size > 4_000_000) {
-      throw new Error("Image must be under 4MB.");
-    }
-    const bitmap = await createImageBitmap(file);
-    const max = 800;
-    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
-    const w = Math.max(1, Math.round(bitmap.width * scale));
-    const h = Math.max(1, Math.round(bitmap.height * scale));
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Could not process image.");
-    ctx.drawImage(bitmap, 0, 0, w, h);
-    bitmap.close();
-    return canvas.toDataURL("image/jpeg", 0.78);
   }
+
+  useEffect(() => {
+    const raw = search.get("edit");
+    if (!raw || !user || user.role === "buyer") return;
+    const id = Number(raw);
+    if (Number.isFinite(id) && id > 0) startEdit(id).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, user?.id]);
 
   async function deleteListing(id: number, title: string) {
     if (!window.confirm(t("listing.deleteConfirm"))) return;
@@ -188,7 +239,7 @@ export default function SellerDashboard() {
     }
   }
 
-  async function createListing(e: React.FormEvent) {
+  async function saveListing(e: React.FormEvent) {
     e.preventDefault();
     setMsg("");
     if (!canList) {
@@ -199,47 +250,80 @@ export default function SellerDashboard() {
       setMsg("Choose what you are listing.");
       return;
     }
+    const freelance = isFreelanceCategory(form.cat);
+    const spec = sellFormForCategory(form.cat);
+    const stock = freelance
+      ? 9999
+      : listMode === "one"
+        ? 1
+        : Math.max(1, Math.floor(Number(form.stock)) || 1);
+    const freshImg =
+      form.img.startsWith("data:image/") ? form.img : "";
+    setSaving(true);
     try {
-      const freelance = isFreelanceCategory(form.cat);
-      const spec = sellFormForCategory(form.cat);
-      await api("/api/listings", {
-        method: "POST",
-        json: {
-          title: form.title,
-          cat: form.cat,
-          niche: form.niche,
-          teaser: form.teaser,
-          desc: form.desc,
-          price: Number(form.price),
-          img: form.img,
-          listingType: freelance
-            ? "service"
-            : form.cat === "ai" || form.cat === "other"
-              ? "tool"
-              : "account",
-          followers: spec?.audience ? form.followers : "",
-          monetized: spec?.monetized ? form.monetized : false,
-          privateHandle: spec?.urlField ? form.privateHandle : "",
-          handlePublic:
-            freelance || !spec?.urlVisibility ? false : !!form.handlePublic,
-          stock: freelance
-            ? 9999
-            : listMode === "one"
-              ? 1
-              : Math.max(1, Math.floor(Number(form.stock)) || 1),
-          deliveryDays: freelance ? Number(form.deliveryDays) || 3 : 0,
-          revisions: freelance ? Number(form.revisions) || 1 : 0,
-        },
-      });
-      setSuccessGig(freelance);
-      setSuccessOpen(true);
-      setMsg("");
-      refreshAuth().catch(() => undefined);
-      setForm(emptyForm());
-      setListMode("one");
+      if (editingId) {
+        await api("/api/listings", {
+          method: "PATCH",
+          json: {
+            id: editingId,
+            title: form.title,
+            niche: form.niche,
+            teaser: form.teaser,
+            desc: form.desc,
+            price: Number(form.price),
+            ...(freshImg ? { img: freshImg } : {}),
+            followers: spec?.audience ? form.followers : "",
+            monetized: spec?.monetized ? form.monetized : false,
+            privateHandle: spec?.urlField ? form.privateHandle : "",
+            handlePublic:
+              freelance || !spec?.urlVisibility ? false : !!form.handlePublic,
+            stock,
+            deliveryDays: freelance ? Number(form.deliveryDays) || 3 : 0,
+            revisions: freelance ? Number(form.revisions) || 1 : 0,
+          },
+        });
+        setMsg(`Updated: ${form.title}`);
+        setEditingId(null);
+        setForm(emptyForm());
+        setListMode("one");
+      } else {
+        await api("/api/listings", {
+          method: "POST",
+          json: {
+            title: form.title,
+            cat: form.cat,
+            niche: form.niche,
+            teaser: form.teaser,
+            desc: form.desc,
+            price: Number(form.price),
+            img: freshImg,
+            listingType: freelance
+              ? "service"
+              : form.cat === "ai" || form.cat === "other"
+                ? "tool"
+                : "account",
+            followers: spec?.audience ? form.followers : "",
+            monetized: spec?.monetized ? form.monetized : false,
+            privateHandle: spec?.urlField ? form.privateHandle : "",
+            handlePublic:
+              freelance || !spec?.urlVisibility ? false : !!form.handlePublic,
+            stock,
+            deliveryDays: freelance ? Number(form.deliveryDays) || 3 : 0,
+            revisions: freelance ? Number(form.revisions) || 1 : 0,
+          },
+        });
+        setSuccessGig(freelance);
+        setSuccessOpen(true);
+        setMsg("");
+        refreshAuth().catch(() => undefined);
+        setForm(emptyForm());
+        setListMode("one");
+      }
       await refresh();
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -295,7 +379,7 @@ export default function SellerDashboard() {
       </div>
       {msg ? <p className="okmsg">{msg}</p> : null}
 
-      <h2>New listing</h2>
+      <h2>{editingId ? "Edit listing" : "New listing"}</h2>
       {!canList ? (
         <div className="card list-form" style={{ marginBottom: 18 }}>
           <h3 style={{ marginTop: 0 }}>{t("listing.needVerifyTitle")}</h3>
@@ -307,9 +391,26 @@ export default function SellerDashboard() {
       ) : (
         <>
       <p className="sm mut">
-        This goes live immediately. Buyers pay into escrow.
+        {editingId
+          ? "Update your title, price, cover photo, and details. Changes go live right away."
+          : "This goes live immediately. Buyers pay into escrow."}
       </p>
-      <form className="card list-form" onSubmit={createListing}>
+      {editingId ? (
+        <div className="row" style={{ marginBottom: 10 }}>
+          <button
+            type="button"
+            className="btn s o"
+            onClick={() => {
+              setEditingId(null);
+              setForm(emptyForm());
+              setListMode("one");
+            }}
+          >
+            Cancel edit
+          </button>
+        </div>
+      ) : null}
+      <form className="card list-form" onSubmit={saveListing}>
         <p className="list-step">1 · What are you listing?</p>
         <div className="cat-pick" role="radiogroup" aria-label="Listing category">
           {SELL_BOARDS.map(([k, n]) => (
@@ -320,6 +421,7 @@ export default function SellerDashboard() {
               aria-checked={form.cat === k}
               className={`cat-pick-btn ${form.cat === k ? "on" : ""}`}
               onClick={() => {
+                if (editingId) return;
                 const freelance = isFreelanceCategory(k);
                 setListMode("one");
                 setForm({
@@ -623,13 +725,15 @@ export default function SellerDashboard() {
         <label>Cover image (upload or leave blank for auto)</label>
         <input
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp,image/gif"
           onChange={async (e) => {
             const f = e.target.files?.[0];
+            e.target.value = "";
             if (!f) return;
             try {
-              const dataUrl = await readImageFile(f);
+              const dataUrl = await readListingImageFile(f);
               setForm({ ...form, img: dataUrl });
+              setMsg("Cover photo ready — save the listing to publish it.");
             } catch (err) {
               setMsg(err instanceof Error ? err.message : "Upload failed");
             }
@@ -643,9 +747,10 @@ export default function SellerDashboard() {
             style={{
               marginTop: 8,
               width: "100%",
-              maxHeight: 160,
+              maxHeight: 180,
               objectFit: "cover",
-              borderRadius: 8,
+              borderRadius: 12,
+              border: "1px solid var(--line)",
             }}
           />
         ) : null}
@@ -662,8 +767,12 @@ export default function SellerDashboard() {
           value={form.desc}
           onChange={(e) => setForm({ ...form, desc: e.target.value })}
         />
-        <button className="btn" type="submit">
-          Publish listing
+        <button className="btn" type="submit" disabled={saving}>
+          {saving
+            ? "Saving…"
+            : editingId
+              ? "Save changes"
+              : "Publish listing"}
         </button>
           </>
         ) : null}
@@ -676,39 +785,44 @@ export default function SellerDashboard() {
       )}
 
       <h2 style={{ marginTop: 24 }}>Your listings</h2>
-      <div className="tbl">
-        <table>
-          <thead>
-            <tr>
-              <th>Title</th>
-              <th>Price</th>
-              <th>Stock / Sold</th>
-              <th>Status</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {listings.map((l) => {
-              const freelance =
-                isFreelanceCategory(l.cat) ||
-                l.isFreelance ||
-                l.listingType === "service";
-              return (
-              <tr key={l.id}>
-                <td>
-                  <Link href={`/listing/${l.id}`}>{l.title}</Link>
-                </td>
-                <td>{money(l.price)}</td>
-                <td>
-                  {freelance ? (
-                    <span className="sm">{l.soldCount ?? 0} sold</span>
-                  ) : (
+      <p className="sm mut" style={{ marginTop: 0 }}>
+        Same cards buyers see on the homepage — edit cover, price, and details anytime.
+      </p>
+      <div className="grid seller-mine-grid">
+        {listings.map((l) => {
+          const freelance =
+            isFreelanceCategory(l.cat) ||
+            l.isFreelance ||
+            l.listingType === "service";
+          return (
+            <div key={l.id} className="seller-mine-card">
+              <ListingCard
+                listing={{
+                  ...l,
+                  img: l.coverUrl || l.img || `/api/listings/${l.id}/cover`,
+                  seller: l.seller || {
+                    id: user.id,
+                    name: user.name,
+                    verified: user.verified,
+                    official: user.official,
+                    avatarUrl: user.avatarUrl,
+                  },
+                }}
+              />
+              <div className="seller-mine-actions">
+                <span className={`pill ${l.listed ? "g" : "w"}`}>
+                  {l.status}
+                  {l.listed ? " · live" : ""}
+                  {!freelance && (l.stock ?? 1) <= 0 ? " · sold out" : ""}
+                </span>
+                {!freelance ? (
+                  <label className="sm seller-stock-edit">
+                    Stock
                     <input
                       key={`${l.id}-${l.stock ?? 0}`}
                       type="number"
                       min={0}
                       defaultValue={l.stock ?? 1}
-                      style={{ width: 72 }}
                       aria-label={`Stock for ${l.title}`}
                       onBlur={async (e) => {
                         const stock = Number(e.target.value);
@@ -729,32 +843,31 @@ export default function SellerDashboard() {
                         }
                       }}
                     />
-                  )}
-                </td>
-                <td>
-                  <span className={`pill ${l.listed ? "g" : "w"}`}>
-                    {l.status}
-                    {l.listed ? " · live" : ""}
-                    {!freelance && (l.stock ?? 1) <= 0 ? " · sold out" : ""}
-                  </span>
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    className="btn s o"
-                    disabled={deletingId === l.id}
-                    onClick={() => deleteListing(l.id, l.title)}
-                  >
-                    {deletingId === l.id ? "…" : t("listing.delete")}
-                  </button>
-                </td>
-              </tr>
-            );
-            })}
-          </tbody>
-        </table>
-        {!listings.length ? <p className="mut">No listings yet.</p> : null}
+                  </label>
+                ) : (
+                  <span className="sm mut">{l.soldCount ?? 0} sold</span>
+                )}
+                <button
+                  type="button"
+                  className="btn s"
+                  onClick={() => startEdit(l.id)}
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  className="btn s o"
+                  disabled={deletingId === l.id}
+                  onClick={() => deleteListing(l.id, l.title)}
+                >
+                  {deletingId === l.id ? "…" : t("listing.delete")}
+                </button>
+              </div>
+            </div>
+          );
+        })}
       </div>
+      {!listings.length ? <p className="mut">No listings yet.</p> : null}
 
       <h2 style={{ marginTop: 24 }}>Created deal links</h2>
       <div className="tbl">
@@ -930,5 +1043,13 @@ export default function SellerDashboard() {
         {!orders.length ? <p className="mut">No deals yet.</p> : null}
       </div>
     </section>
+  );
+}
+
+export default function SellerDashboard() {
+  return (
+    <Suspense fallback={<p className="sec mut">Loading…</p>}>
+      <SellerDashboardInner />
+    </Suspense>
   );
 }

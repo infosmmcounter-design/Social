@@ -4,11 +4,12 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { api } from "@/lib/api";
-import { money } from "@/lib/constants";
+import { ESCROW_FEE_PCT, money, trustFromRating } from "@/lib/constants";
 import { LocaleLink as Link } from "@/components/LocaleLink";
 import { useLang } from "@/components/LanguageProvider";
 import { StartEscrowChat } from "@/components/StartEscrowChat";
 import { VerifiedTick } from "@/components/VerifiedTick";
+import { ListingCard } from "@/components/ListingCard";
 
 type Deposit = {
   id: number;
@@ -53,17 +54,25 @@ function AccountInner() {
   const [amount, setAmount] = useState("");
   const [net, setNet] = useState<"USDT_TRC20" | "USDT_BEP20">("USDT_TRC20");
   const [qr, setQr] = useState("");
-  const [walletOpen, setWalletOpen] = useState(false);
   const [depositOpen, setDepositOpen] = useState(false);
   const [sawPending, setSawPending] = useState(false);
-  const [clock, setClock] = useState(Date.now());
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [now, setNow] = useState(Date.now());
   const askedVerify = useRef(false);
   const [wallets, setWallets] = useState<WalletAddr[]>([]);
   const [panel, setPanel] = useState<
-    "notes" | "help" | "settings" | "how" | "escrow" | "fees" | "rules" | "chats" | ""
+    | "notes"
+    | "help"
+    | "settings"
+    | "how"
+    | "escrow"
+    | "fees"
+    | "rules"
+    | "chats"
+    | "verify"
+    | "listings"
+    | ""
   >("");
   const [currentPw, setCurrentPw] = useState("");
   const [backupPw, setBackupPw] = useState("");
@@ -71,6 +80,31 @@ function AccountInner() {
   const [nextPw, setNextPw] = useState("");
   const [deletePw, setDeletePw] = useState("");
   const [chats, setChats] = useState<{ id: number; source: "inquiry" | "deal"; kind: string; title: string; subject: string; preview: string }[]>([]);
+  const [myListings, setMyListings] = useState<
+    {
+      id: number;
+      title: string;
+      cat: string;
+      price: number;
+      img?: string;
+      coverUrl?: string;
+      stock?: number;
+      soldCount?: number;
+      soldOut?: boolean;
+      listingType?: string;
+      isFreelance?: boolean;
+      listed?: boolean;
+      status?: string;
+      seller?: {
+        id?: number;
+        name: string;
+        verified?: boolean;
+        official?: boolean;
+        avatarUrl?: string;
+      } | null;
+    }[]
+  >([]);
+  const [copied, setCopied] = useState<"addr" | "amt" | "">("");
 
   useEffect(() => {
     if (!user) return;
@@ -95,20 +129,27 @@ function AccountInner() {
     api<{ chats: typeof chats }>("/api/chats")
       .then((d) => setChats(d.chats || []))
       .catch(() => setChats([]));
+    if (user.role === "seller" || user.role === "admin") {
+      api<{ listings: typeof myListings }>("/api/listings?mine=1&lite=0")
+        .then((d) => setMyListings(d.listings || []))
+        .catch(() => setMyListings([]));
+    }
   }, [user, welcome]);
 
   const openDep = deposits.find((d) => d.status === "pending" && d.expectedMicro && d.address);
-  const depLeft = openDep?.expiresAt ? new Date(openDep.expiresAt).getTime() - clock : 0;
   useEffect(() => {
     if (openDep) setSawPending(true);
   }, [openDep]);
   const openDepId = openDep?.id || 0;
-
-  useEffect(() => {
-    if (!depositOpen) return;
-    const id = window.setInterval(() => setClock(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [depositOpen]);
+  const selectedWallet =
+    wallets.find((w) => w.asset === net) ||
+    wallets.find((w) => w.asset === openDep?.network) ||
+    null;
+  const showAddress = openDep?.address || selectedWallet?.address || "";
+  const netLabel =
+    (openDep?.network || net) === "USDT_BEP20"
+      ? "USDT · BNB Smart Chain (BEP20)"
+      : "USDT · Tron (TRC20)";
 
   useEffect(() => {
     if (!user || !openDepId) return;
@@ -146,20 +187,20 @@ function AccountInner() {
   }, [user?.idStatus, verifyRemain, refresh]);
 
   useEffect(() => {
-    if (!openDep?.address) {
+    if (!showAddress || !depositOpen) {
       setQr("");
       return;
     }
     let stop = false;
     import("qrcode").then((QR) =>
-      QR.toString(openDep.address || "", { type: "svg", margin: 1, width: 168 }).then((svg) => {
+      QR.toString(showAddress, { type: "svg", margin: 1, width: 176 }).then((svg) => {
         if (!stop) setQr(svg);
       })
     );
     return () => {
       stop = true;
     };
-  }, [openDep?.address]);
+  }, [showAddress, depositOpen]);
 
   async function saveAvatar(avatarUrl: string) {
     if (!user) return;
@@ -253,124 +294,176 @@ function AccountInner() {
     Math.round((Date.now() - new Date(user.joinedAt).getTime()) / 86400000)
   );
   const initial = (user.name || "?").slice(0, 1).toUpperCase();
+  const trust = trustFromRating(Number(user.rating || 0), Number(user.reviewCount || 0));
+  const isSeller = user.role === "seller" || user.role === "admin";
+  const dashHref =
+    user.role === "admin"
+      ? "/admin"
+      : user.role === "seller"
+        ? "/dashboard/seller"
+        : "/dashboard/buyer";
+  const publicHref = `/seller/${user.id}`;
+  async function submitId(file: File) {
+    if (!file.type.startsWith("image/")) {
+      setErr("Choose a photo of your ID card.");
+      return;
+    }
+    if (file.size > 2_000_000) {
+      setErr("Use a photo under 2MB.");
+      return;
+    }
+    const image = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("Could not read the photo."));
+      reader.readAsDataURL(file);
+    });
+    setErr("");
+    try {
+      const d = await api<{ user: typeof user; message?: string }>(
+        "/api/account/id",
+        { method: "POST", json: { image } }
+      );
+      setUser(d.user);
+      setNow(Date.now());
+      setMsg(d.message || "ID submitted. Verification in progress.");
+      setPanel("verify");
+    } catch (ex) {
+      setErr(ex instanceof Error ? ex.message : "Upload failed");
+    }
+  }
+
+  const menuRows: {
+    id?: typeof panel | "link";
+    href?: string;
+    label: string;
+    hint?: string;
+    accent?: string;
+  }[] = [
+    { href: dashHref, label: "My dashboard", hint: "Orders, listings, and seller tools" },
+    ...(isSeller
+      ? [
+          {
+            id: "listings" as const,
+            label: "My listings",
+            hint: myListings.length
+              ? `${myListings.length} live or draft`
+              : "Publish and edit your gigs",
+          },
+        ]
+      : []),
+    { href: "/deals", label: "My deals", hint: "Escrow rooms and status" },
+    {
+      id: "verify",
+      label: "Verification",
+      hint: user.verified
+        ? "Verified"
+        : user.idStatus === "pending"
+          ? "In progress"
+          : "Not verified",
+      accent: user.verified ? "ok" : "warn",
+    },
+    { id: "notes", label: "Notifications", hint: "Wallet and deal alerts" },
+    { href: "/chats", label: "Chats", hint: "Seller rooms and escrow support" },
+    { href: "/help", label: "Help & support", hint: "Talk to SocialsFlip escrow" },
+    ...(isSeller
+      ? [
+          {
+            href: publicHref,
+            label: "View my public profile",
+            hint: "What buyers see on your seller page",
+          },
+        ]
+      : [
+          {
+            href: "/dashboard/seller",
+            label: "Become a seller",
+            hint: "List accounts and freelance gigs",
+          },
+        ]),
+    { id: "settings", label: "Settings", hint: "Password, backup code, account" },
+  ];
 
   return (
-    <section className="sec account-page">
-      <h1 style={{ fontSize: "2rem" }}>{t("nav.account")}</h1>
+    <section className="sec account-page account-premium">
       {msg ? <p className="okmsg">{msg}</p> : null}
       {err ? <p className="err">{err}</p> : null}
 
-      <div className="account-hero">
-        <div className="account-av" aria-hidden>
-          {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : initial}
-        </div>
-        <div>
-          <strong>{user.name}</strong>
-          {user.username ? (
-            <p className="sm" style={{ margin: "2px 0 0", opacity: 0.85 }}>
-              @{user.username}
+      <header className="acc-hero">
+        <div className="acc-hero-top">
+          <label className="acc-av-wrap" title="Change photo">
+            <span className="account-av acc-av" aria-hidden>
+              {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : initial}
+            </span>
+            <span className="acc-av-cam" aria-hidden>
+              ✎
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) onPhoto(file);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          <div className="acc-hero-meta">
+            <p className="acc-kicker">
+              {user.role === "admin"
+                ? "Admin"
+                : user.role === "seller"
+                  ? t("account.seller")
+                  : t("account.buyer")}
+              {user.verified ? " · Verified" : ""}
+              {user.country ? ` · ${user.country}` : ""}
             </p>
-          ) : null}
-          {user.email ? (
-            <p className="sm" style={{ margin: "2px 0 0", opacity: 0.85 }}>
-              {user.email}
-            </p>
-          ) : null}
-          <p className="sm" style={{ margin: "2px 0 0", opacity: 0.75 }}>
-            {user.role === "admin"
-              ? "Admin"
-              : user.role === "seller"
-                ? t("account.seller")
-                : t("account.buyer")}
-            {user.verified ? " · Verified" : ""}
-            {user.country ? ` · ${user.country}` : ""}
-            {user.google ? " · Google" : ""}
-            {user.verified ? <VerifiedTick size={16} /> : null}
-          </p>
+            <h1>
+              {user.name}
+              {user.verified ? <VerifiedTick size={18} /> : null}
+            </h1>
+            {user.username ? <p className="acc-handle">@{user.username}</p> : null}
+            {user.email ? <p className="acc-email">{user.email}</p> : null}
+          </div>
         </div>
-        <div className="account-hero-actions">
-          <button type="button" className="btn s" onClick={() => setEditing((v) => !v)}>
-            {t("account.edit")}
+        <div className="acc-hero-btns">
+          <button
+            type="button"
+            className="acc-glass-btn"
+            onClick={() => setEditing((v) => !v)}
+          >
+            {editing ? "Close editor" : "Edit profile"}
           </button>
-          {user.role !== "admin" ? (
-            <Link className="btn s o" href="/dashboard/seller">
-              Sell
+          {isSeller ? (
+            <Link className="acc-glass-btn" href={publicHref}>
+              View profile
             </Link>
-          ) : null}
-          {user.role === "seller" || user.role === "admin" ? (
-            <Link className="btn s o" href={`/seller/${user.id}`}>
-              {t("account.view")}
-            </Link>
-          ) : null}
-        </div>
-      </div>
-
-      {user.role !== "admin" ? (
-        <div className="card verify-card" style={{ marginTop: 14 }}>
-          <h2 style={{ marginTop: 0 }}>Verify your profile</h2>
-          {user.verified ? (
-            <p className="sm">
-              Verified. Buyers see the mark next to your name. You can publish listings.
-            </p>
-          ) : user.idStatus === "pending" ? (
-            <>
-              <p className="sm">Verification in progress.</p>
-              <p className="verify-clock" aria-live="polite">
-                {String(Math.floor(Math.ceil(verifyRemain / 1000) / 60)).padStart(2, "0")}:
-                {String(Math.ceil(verifyRemain / 1000) % 60).padStart(2, "0")}
-              </p>
-            </>
           ) : (
-            <>
-              <p className="sm mut">
-                Submit your ID card to verify your profile. Listing is available only after verification.
-              </p>
-              <label className="btn">
-                Submit your ID card to verify your profile
-                <input
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    e.target.value = "";
-                    if (!file) return;
-                    if (!file.type.startsWith("image/")) {
-                      setErr("Choose a photo of your ID card.");
-                      return;
-                    }
-                    if (file.size > 2_000_000) {
-                      setErr("Use a photo under 2MB.");
-                      return;
-                    }
-                    const image = await new Promise<string>((resolve, reject) => {
-                      const reader = new FileReader();
-                      reader.onload = () => resolve(String(reader.result || ""));
-                      reader.onerror = () => reject(new Error("Could not read the photo."));
-                      reader.readAsDataURL(file);
-                    });
-                    setErr("");
-                    try {
-                      const d = await api<{ user: typeof user; message?: string }>(
-                        "/api/account/id",
-                        { method: "POST", json: { image } }
-                      );
-                      setUser(d.user);
-                      setNow(Date.now());
-                      setMsg(d.message || "ID submitted. Verification in progress.");
-                    } catch (ex) {
-                      setErr(ex instanceof Error ? ex.message : "Upload failed");
-                    }
-                  }}
-                />
-              </label>
-            </>
+            <Link className="acc-glass-btn" href="/dashboard/seller">
+              Start selling
+            </Link>
           )}
         </div>
-      ) : null}
+        <button
+          type="button"
+          className="acc-wallet-strip"
+          onClick={() => setDepositOpen(true)}
+        >
+          <span>
+            <b>Wallet</b>
+            <small>Add USDT · auto-credit after confirmations</small>
+          </span>
+          <em>
+            {money(balance)} <span aria-hidden>›</span>
+          </em>
+        </button>
+      </header>
 
       {editing ? (
-        <form className="card hl-card" onSubmit={saveProfile} style={{ marginTop: 14 }}>
+        <form className="card hl-card acc-edit-card" onSubmit={saveProfile}>
+          <p className="acc-kicker dark">Profile editor</p>
+          <h2 style={{ marginTop: 0 }}>Edit your public details</h2>
           <label>Profile photo or icon</label>
           <div className="emoji-row">
             {ICONS.map((emoji) => (
@@ -400,195 +493,391 @@ function AccountInner() {
           <input value={phone} onChange={(e) => setPhone(e.target.value)} />
           <label>{t("account.bio")}</label>
           <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
-          <button className="btn" type="submit" style={{ marginTop: 12 }}>
+          <button className="btn buy-go" type="submit" style={{ marginTop: 12 }}>
             {t("account.save")}
           </button>
         </form>
       ) : null}
 
-      <div className="wallet-entry">
-        <button type="button" className="wallet-open" onClick={() => setWalletOpen((v) => !v)}>
-          <span>
-            <strong>Wallet</strong>
-            <small>Open to see your balance</small>
-          </span>
-          <em>{walletOpen ? "Close" : "Open"}</em>
-        </button>
-        <button className="btn buy-go" type="button" onClick={() => setDepositOpen(true)}>
-          Deposit
-        </button>
-      </div>
-
-      {walletOpen ? (
-      <div className="card wallet-card crypto-pay">
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          <strong>{t("account.wallet")}</strong>
-          <span className="price" style={{ margin: 0 }}>
-            {money(balance)}
+      <div className="acc-trust-card">
+        <div className="acc-trust-head">
+          <div>
+            <p className="acc-kicker dark">Your trust level</p>
+            <strong className={trust.risky ? "acc-fee warn" : "acc-fee"}>
+              Escrow fee: {ESCROW_FEE_PCT}%
+            </strong>
+            <p className="sm mut" style={{ margin: "4px 0 0" }}>
+              Buyer pays listing price + {ESCROW_FEE_PCT}% on every deal.
+            </p>
+          </div>
+          <span className={`acc-trust-pill ${trust.risky ? "warn" : ""}`}>
+            {trust.label}
           </span>
         </div>
-        <p className="sm">{t("account.walletHint")}</p>
-        <button className="btn buy-go" type="button" onClick={() => setDepositOpen(true)}>
-          Deposit in Wallet
-        </button>
-        {deposits.length ? (
-          <ul className="wallet-list">
-            {deposits.slice(0, 6).map((d) => (
-              <li key={d.id}>
-                <span>{money(d.amount)}</span>
-                <span className="pill w">{d.status}</span>
-                <span className="sm mut">{d.note}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <div className="account-stats acc-stats">
+          <div>
+            <strong>{user.reviewCount || 0}</strong>
+            <span>{t("nav.deals")}</span>
+          </div>
+          <div>
+            <strong>{user.rating ? user.rating.toFixed(1) : "—"}</strong>
+            <span>{t("reviews.rating")}</span>
+          </div>
+          <div>
+            <strong>{days}</strong>
+            <span>{t("account.days")}</span>
+          </div>
+        </div>
+        <div className="acc-trust-bar" aria-hidden>
+          <span style={{ width: `${Math.min(100, trust.percent)}%` }} />
+        </div>
+        <p className="sm mut" style={{ margin: "8px 0 0" }}>
+          Next goal: keep 4.5★+ for Excellent trust.
+        </p>
+        <ul className="acc-check">
+          <li className={user.email ? "on" : ""}>
+            <span aria-hidden>{user.email ? "✓" : "○"}</span> Email on file
+          </li>
+          <li className={user.verified ? "on" : ""}>
+            <span aria-hidden>{user.verified ? "✓" : "○"}</span>{" "}
+            {user.verified
+              ? "ID verified"
+              : user.idStatus === "pending"
+                ? "ID verification in progress"
+                : "ID not verified"}
+          </li>
+        </ul>
       </div>
+
+      <nav className="acc-menu" aria-label="Account menu">
+        {menuRows.map((row) => {
+          const active = row.id && panel === row.id;
+          const inner = (
+            <>
+              <span className="acc-menu-ico" aria-hidden>
+                {row.label.slice(0, 1)}
+              </span>
+              <span className="acc-menu-text">
+                <b>{row.label}</b>
+                {row.hint ? (
+                  <small className={row.accent === "warn" ? "warn" : row.accent === "ok" ? "ok" : ""}>
+                    {row.hint}
+                  </small>
+                ) : null}
+              </span>
+              <span className="acc-menu-chev" aria-hidden>
+                ›
+              </span>
+            </>
+          );
+          if (row.href) {
+            return (
+              <Link key={row.label} className="acc-menu-row" href={row.href}>
+                {inner}
+              </Link>
+            );
+          }
+          return (
+            <button
+              key={row.label}
+              type="button"
+              className={`acc-menu-row ${active ? "on" : ""}`}
+              onClick={() =>
+                setPanel(panel === row.id ? "" : (row.id as typeof panel))
+              }
+            >
+              {inner}
+            </button>
+          );
+        })}
+      </nav>
+
+      {isSeller && (panel === "listings" || (panel === "" && myListings.length > 0)) ? (
+        <div className="account-listings acc-block">
+          <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
+            <div>
+              <p className="acc-kicker dark">Marketplace</p>
+              <h2 style={{ margin: 0 }}>Your listings</h2>
+              <p className="sm mut" style={{ margin: "4px 0 0" }}>
+                Same premium cards buyers see — edit cover and details anytime.
+              </p>
+            </div>
+            <Link className="btn s" href="/dashboard/seller">
+              Manage
+            </Link>
+          </div>
+          <div className="grid seller-mine-grid" style={{ marginTop: 12 }}>
+            {myListings.slice(0, 8).map((l) => (
+              <div key={l.id} className="seller-mine-card">
+                <ListingCard
+                  listing={{
+                    ...l,
+                    img: l.coverUrl || l.img || `/api/listings/${l.id}/cover`,
+                    seller: l.seller || {
+                      id: user.id,
+                      name: user.name,
+                      verified: user.verified,
+                      official: user.official,
+                      avatarUrl: user.avatarUrl,
+                    },
+                  }}
+                />
+                <div className="seller-mine-actions">
+                  <span className={`pill ${l.listed ? "g" : "w"}`}>
+                    {l.status || "approved"}
+                    {l.listed ? " · live" : ""}
+                  </span>
+                  <Link className="btn s" href={`/dashboard/seller?edit=${l.id}`}>
+                    Edit
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+          {!myListings.length ? (
+            <div className="acc-empty">
+              <b>No listings yet</b>
+              <p>Publish your first account or freelance gig.</p>
+              <Link className="btn buy-go" href="/dashboard/seller">
+                Create listing
+              </Link>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {(panel === "verify" || (!user.verified && user.role !== "admin" && panel === "")) &&
+      user.role !== "admin" ? (
+        <div className="card verify-card acc-block">
+          <p className="acc-kicker dark">Trust</p>
+          <h2 style={{ marginTop: 0 }}>Verify your profile</h2>
+          {user.verified ? (
+            <p className="sm">
+              Verified. Buyers see the mark next to your name. You can publish listings.
+            </p>
+          ) : user.idStatus === "pending" ? (
+            <>
+              <p className="sm">Verification in progress.</p>
+              <p className="verify-clock" aria-live="polite">
+                {String(Math.floor(Math.ceil(verifyRemain / 1000) / 60)).padStart(2, "0")}:
+                {String(Math.ceil(verifyRemain / 1000) % 60).padStart(2, "0")}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="sm mut">
+                Submit your ID card to verify your profile. Listing is available only after verification.
+              </p>
+              <label className="btn buy-go" style={{ display: "inline-flex" }}>
+                Submit ID card
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file) await submitId(file);
+                  }}
+                />
+              </label>
+            </>
+          )}
+        </div>
       ) : null}
 
       {depositOpen ? (
-        <div className="dep-modal" role="dialog" aria-label="Deposit">
-          <div className="dep-modal-card">
-            <div className="row" style={{ justifyContent: "space-between" }}>
-              <strong>Deposit USDT</strong>
+        <div className="dep-modal" role="dialog" aria-label="Add funds">
+          <div className="dep-modal-card dep-premium">
+            <div className="dep-premium-head">
               <button type="button" className="btn s o" onClick={() => setDepositOpen(false)}>
-                Back
+                ← Back
               </button>
+              <h2>Add funds</h2>
             </div>
-            <p className="sm">The payment window is 60 minutes. Send the exact amount shown.</p>
-            {openDep ? (
-              <p className="clock" aria-live="polite">
-                {depLeft <= 0
-                  ? "00:00"
-                  : `${String(Math.floor(depLeft / 60000)).padStart(2, "0")}:${String(Math.floor((depLeft / 1000) % 60)).padStart(2, "0")}`}
-              </p>
+
+            <div className="crypto-nets">
+              {(["USDT_TRC20", "USDT_BEP20"] as const).map((asset) => {
+                const w = wallets.find((x) => x.asset === asset);
+                return (
+                  <button
+                    key={asset}
+                    type="button"
+                    className={`crypto-net ${asset === "USDT_TRC20" ? "trc" : "bep"} ${net === asset ? "on" : ""}`}
+                    onClick={() => setNet(asset)}
+                    disabled={!!openDep && openDep.network !== asset}
+                  >
+                    {asset === "USDT_TRC20" ? "USDT TRC20" : "USDT BEP20"}
+                    <span className="sm">{w?.network || ""}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {showAddress ? (
+              <div className="dep-addr-card">
+                {qr ? (
+                  <div className="dep-qr-wrap">
+                    <div className="crypto-qr" dangerouslySetInnerHTML={{ __html: qr }} />
+                    <span className="sm mut">Scan with your wallet app</span>
+                  </div>
+                ) : null}
+                <h3>Deposit address</h3>
+                <div className="dep-addr-row">
+                  <code className="dep-addr">{showAddress}</code>
+                  <button
+                    type="button"
+                    className="dep-copy"
+                    aria-label="Copy address"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(showAddress);
+                      setCopied("addr");
+                      setMsg(`Copied ${netLabel} address`);
+                      window.setTimeout(() => setCopied(""), 2000);
+                    }}
+                  >
+                    {copied === "addr" ? "✓" : "⧉"}
+                  </button>
+                </div>
+                <span className="dep-net-badge">{netLabel}</span>
+              </div>
+            ) : (
+              <p className="err">That network wallet is not ready yet.</p>
+            )}
+
+            <ul className="dep-tips">
+              <li>
+                <span className="dep-tip-ico warn" aria-hidden>!</span>
+                <span>
+                  <b>Only USDT on {net === "USDT_BEP20" ? "BNB Smart Chain (BEP20)" : "Tron (TRC20)"}.</b>{" "}
+                  Another coin or network can lose the funds.
+                </span>
+              </li>
+              <li>
+                <span className="dep-tip-ico zap" aria-hidden>~</span>
+                <span>
+                  Added to your wallet automatically after network confirmations — you can close this page after sending.
+                </span>
+              </li>
+              <li>
+                <span className="dep-tip-ico lock" aria-hidden>●</span>
+                <span>
+                  We watch this address continuously. Suggested minimum about $5 per transfer.
+                </span>
+              </li>
+            </ul>
+
+            {!openDep ? (
+              <form className="dep-amount-form" onSubmit={deposit}>
+                <label>{t("account.depositAmount")}</label>
+                <p className="sm mut">Tell us how much you will send so we can match your transfer.</p>
+                <input
+                  type="number"
+                  min="1"
+                  step="0.01"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder="10"
+                  required
+                />
+                <button className="btn buy-go" type="submit" style={{ marginTop: 12 }}>
+                  Watch for my deposit
+                </button>
+              </form>
+            ) : (
+              <div className="dep-watch-card">
+                <p className="sm" style={{ margin: 0 }}>
+                  Watching for your USDT on{" "}
+                  <b>{openDep.network === "USDT_BEP20" ? "BEP20" : "TRC20"}</b>. Round amounts like $10 also match when you are the only open deposit.
+                </p>
+                <div className="dep-exact-row">
+                  <div>
+                    <span className="sm mut">Best-match amount</span>
+                    <p className="dep-exact">{exactAmount(openDep)} USDT</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn s"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(exactAmount(openDep));
+                      setCopied("amt");
+                      setMsg("Amount copied.");
+                      window.setTimeout(() => setCopied(""), 2000);
+                    }}
+                  >
+                    {copied === "amt" ? "Copied" : "Copy amount"}
+                  </button>
+                </div>
+                <p className="sm mut">
+                  {openDep.note}
+                  {openDep.confirmations ? ` · ${openDep.confirmations} confirmations` : ""}
+                </p>
+              </div>
+            )}
+
+            {sawPending && !openDep ? (
+              <p className="okmsg">Deposit received. Your wallet balance is {money(balance)}.</p>
             ) : null}
-        <p className="crypto-kicker">Deposit USDT</p>
-        <div className="crypto-nets">
-          {(["USDT_TRC20", "USDT_BEP20"] as const).map((asset) => {
-            const w = wallets.find((x) => x.asset === asset);
-            return (
-              <button
-                key={asset}
-                type="button"
-                className={`crypto-net ${asset === "USDT_TRC20" ? "trc" : "bep"} ${net === asset ? "on" : ""}`}
-                onClick={() => setNet(asset)}
-              >
-                {asset === "USDT_TRC20" ? "USDT TRC20" : "USDT BEP20"}
-                <span className="sm">{w?.network || ""}</span>
-              </button>
-            );
-          })}
-        </div>
-        {wallets.map((w) => (
-          <div key={w.asset} className="hl-line">
-            <b>{w.asset === "USDT_TRC20" ? "TRC20" : "BEP20"}</b>
-            <code>{w.address}</code>
-            <button
-              type="button"
-              className="btn s"
-              onClick={async () => {
-                await navigator.clipboard.writeText(w.address);
-                setMsg("Address copied.");
-              }}
-            >
-              Copy address
-            </button>
-          </div>
-        ))}
-        <form onSubmit={deposit}>
-          <label>{t("account.depositAmount")}</label>
-          <input
-            type="number"
-            min="1"
-            step="0.01"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="50"
-          />
-          <button className="btn" type="submit" style={{ marginTop: 12 }}>
-            {t("account.deposit")}
-          </button>
-        </form>
-        {openDep ? (
-          <div className="hl-card dep-live">
-            <p className="sm" style={{ margin: 0 }}>
-              Send this exact amount on {openDep.network === "USDT_BEP20" ? "BEP20" : "TRC20"}. A different amount stays unmatched.
+
+            <div className="dep-history">
+              <h3>Your USDT payments</h3>
+              {deposits.slice(0, 6).map((d) => (
+                <div key={d.id} className={`dep-history-row ${d.status}`}>
+                  <span className="dep-history-ico" aria-hidden>
+                    {d.status === "approved" ? "✓" : d.status === "pending" ? "…" : "!"}
+                  </span>
+                  <div>
+                    <b>
+                      {d.status === "approved" ? "+" : ""}
+                      {money(d.amount)}
+                    </b>
+                    <span className="sm mut">
+                      {new Date(d.createdAt).toLocaleString()} · {d.status}
+                      {d.network === "USDT_BEP20" ? " · BEP20" : d.network ? " · TRC20" : ""}
+                    </span>
+                  </div>
+                </div>
+              ))}
+              {!deposits.length ? <p className="sm mut">No deposits yet.</p> : null}
+            </div>
+
+            <p className="dep-support">
+              <Link href="/chats?start=escrow">Paid but not added? Contact support</Link>
             </p>
-            <p className="dep-exact">{exactAmount(openDep)} USDT</p>
-            <button
-              type="button"
-              className="btn s"
-              onClick={async () => {
-                await navigator.clipboard.writeText(exactAmount(openDep));
-                setMsg("Amount copied.");
-              }}
-            >
-              Copy amount
-            </button>
-            <code className="dep-addr">{openDep.address}</code>
-            <button
-              type="button"
-              className="btn s"
-              onClick={async () => {
-                await navigator.clipboard.writeText(openDep.address || "");
-                setMsg("Address copied.");
-              }}
-            >
-              Copy address
-            </button>
-            {qr ? <div className="crypto-qr" dangerouslySetInnerHTML={{ __html: qr }} /> : null}
-            <p className="sm">
-              {openDep.note}
-              {openDep.confirmations ? ` · ${openDep.confirmations} confirmations` : ""}
-            </p>
-          </div>
-        ) : sawPending ? (
-          <p className="okmsg">Deposit received. Your wallet balance is {money(balance)}.</p>
-        ) : null}
           </div>
         </div>
       ) : null}
 
-      <div className="account-stats">
-        <div>
-          <strong>{user.reviewCount || 0}</strong>
-          <span>{t("nav.deals")}</span>
-        </div>
-        <div>
-          <strong>{user.rating ? user.rating.toFixed(1) : "—"}</strong>
-          <span>{t("reviews.rating")}</span>
-        </div>
-        <div>
-          <strong>{days}</strong>
-          <span>{t("account.days")}</span>
+      <div className="acc-help-card">
+        <p className="acc-kicker dark">Help center</p>
+        <h2 style={{ marginTop: 0 }}>Guides</h2>
+        <div className="acc-help-list">
+          {(
+            [
+              ["how", "How to use SocialsFlip"],
+              ["escrow", "How escrow works"],
+              ["fees", "Fees & trust levels"],
+              ["rules", "Rules & safety"],
+              ["chats", "Chat previews"],
+              ["help", "Open help desk"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={`acc-help-row ${panel === id ? "on" : ""}`}
+              onClick={() => setPanel(panel === id ? "" : id)}
+            >
+              <span>{label}</span>
+              <span aria-hidden>›</span>
+            </button>
+          ))}
         </div>
       </div>
-      <div className="account-actions">
-        {(
-          [
-            ["notes", "Notifications"],
-            ["help", "Help and support"],
-            ["settings", "Settings"],
-            ["how", "How to use SocialsFlip"],
-            ["escrow", "How escrow works"],
-            ["fees", "Fee and trust"],
-            ["rules", "Rules and safety"],
-            ["chats", "Chat previews"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            className={`btn ${panel === id ? "" : "o"}`}
-            onClick={() => setPanel(panel === id ? "" : id)}
-          >
-            {label}
-          </button>
-        ))}
-        <button className="btn d account-logout" type="button" onClick={() => logout()}>
-          {t("nav.logout")}
-        </button>
-      </div>
+
+      <button className="acc-logout" type="button" onClick={() => logout()}>
+        {t("nav.logout")}
+      </button>
 
       {panel === "notes" ? (
         <div className="card hl-card" style={{ marginTop: 12 }}>
