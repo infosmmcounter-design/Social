@@ -445,7 +445,7 @@ const en: Dict = {
   "listing.yourName": "Your name",
   "listing.yourEmail": "Your email",
   "listing.transferNotes": "Transfer details / notes",
-  "listing.payWith": "Pay with (crypto only)",
+  "listing.payWith": "Pay with",
   "listing.buyNow": "Buy Now / Start Escrow Deal",
   "listing.opening": "Opening deal…",
   "listing.channelUrl": "Channel or page URL",

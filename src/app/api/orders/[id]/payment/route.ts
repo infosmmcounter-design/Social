@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { attachCryptoPayment, paymentView } from "@/lib/crypto/apply";
 import { explorerTx } from "@/lib/crypto/constants";
 import { scanCryptoPayments } from "@/lib/crypto/monitor";
+import { addSystemMessage } from "@/lib/db";
 import type { CryptoAsset } from "@/lib/types";
 
 function canSee(
@@ -58,7 +59,7 @@ export async function GET(
     explorer: view.txHash ? explorerTx(view.network, view.txHash) : null,
     qrSvg,
     lateNote:
-      "If the transfer arrives after the timer, it is a late payment. It is not marked paid. Escrow reviews it and can refund it or accept it by hand.",
+      "There is no payment countdown. Send the exact USDT amount on the selected network whenever you are ready. Escrow marks the order paid after confirmations.",
   });
 }
 
@@ -68,12 +69,86 @@ export async function POST(
 ) {
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
-  const network = String(body.network || "") as CryptoAsset;
   const email = String(body.email || "").trim().toLowerCase();
+  const user = await getCurrentUser();
+  const payWith = String(body.payWith || "");
+
+  if (payWith === "wallet") {
+    try {
+      await updateStore((data) => {
+        const order = data.orders.find((o) => o.id === Number(id));
+        if (!order) throw new Error("Order not found");
+        if (!user) throw new Error("Log in to pay with wallet balance.");
+        const isBuyer =
+          user.id === order.buyerId ||
+          order.buyerEmail.toLowerCase() === user.email.toLowerCase() ||
+          user.role === "admin";
+        if (!isBuyer) throw new Error("Only the buyer can pay this order.");
+        if (order.status !== "awaiting_payment") {
+          throw new Error("This order is no longer waiting for payment.");
+        }
+        if (order.payTxHash) throw new Error("A transfer is already linked to this order.");
+        const payer = data.users.find((u) => u.id === user.id);
+        if (!payer) throw new Error("Log in to pay with wallet balance.");
+        const bal = Number(payer.walletBalance || 0);
+        const due = Math.round(Number(order.total || 0) * 100) / 100;
+        if (bal < due) throw new Error("Not enough wallet balance. Deposit USDT first.");
+        payer.walletBalance = Math.round((bal - due) * 100) / 100;
+        for (const pay of data.cryptoPayments || []) {
+          if (
+            pay.orderId === order.id &&
+            !pay.txHash &&
+            (pay.status === "waiting" ||
+              pay.status === "detected" ||
+              pay.status === "confirming")
+          ) {
+            pay.status = "cancelled";
+            pay.reason = "Buyer paid from wallet balance";
+          }
+        }
+        order.coin = "Wallet balance";
+        order.paymentDueAt = null;
+        order.buyerMarkedPaid = true;
+        order.paymentProof = "Paid from wallet balance";
+        order.paymentInstructions = `Paid ${due.toFixed(2)} USDT from the buyer wallet. Funds are held in escrow.`;
+        order.payId = null;
+        order.payStatus = null;
+        order.payNetwork = null;
+        order.payAddress = null;
+        order.payExpectedMicro = null;
+        order.payReceivedMicro = null;
+        order.payTxHash = null;
+        order.payConfirmations = 0;
+        const hours = order.deliveryWindowHours || data.settings.deliveryWindowHours || 24;
+        order.deliveryWindowHours = hours;
+        if (!order.deliveryDueAt) {
+          order.deliveryDueAt = new Date(Date.now() + hours * 60 * 60_000).toISOString();
+        }
+        order.status = "funds_held";
+        addSystemMessage(
+          order,
+          `Paid ${due.toFixed(2)} USDT from the buyer wallet. Funds are held in escrow.`
+        );
+        addSystemMessage(
+          order,
+          order.sellerAcceptedAt
+            ? "Seller already accepted. The deal has started. Mark it delivered when the work is finished. There is no 24-hour delivery limit."
+            : `Seller has until ${new Date(order.deliveryDueAt).toLocaleString()} to accept. If there is no response, the buyer can cancel.`
+        );
+      });
+    } catch (e) {
+      return NextResponse.json(
+        { error: e instanceof Error ? e.message : "Failed" },
+        { status: 400 }
+      );
+    }
+    return NextResponse.json({ ok: true, paid: "wallet" });
+  }
+
+  const network = String(body.network || "") as CryptoAsset;
   if (network !== "USDT_TRC20" && network !== "USDT_BEP20") {
     return NextResponse.json({ error: "Choose USDT TRC20 or USDT BEP20." }, { status: 400 });
   }
-  const user = await getCurrentUser();
   try {
     await updateStore((data) => {
       const order = data.orders.find((o) => o.id === Number(id));

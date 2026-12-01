@@ -615,14 +615,14 @@ function AccountInner() {
         })}
       </nav>
 
-      {isSeller && (panel === "listings" || (panel === "" && myListings.length > 0)) ? (
+      {isSeller && panel === "listings" ? (
         <div className="account-listings acc-block">
           <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
             <div>
               <p className="acc-kicker dark">Marketplace</p>
               <h2 style={{ margin: 0 }}>Your listings</h2>
               <p className="sm mut" style={{ margin: "4px 0 0" }}>
-                Same premium cards buyers see — edit cover and details anytime.
+                Opened from Listings — keeps Logout and account tools reachable above.
               </p>
             </div>
             <Link className="btn s" href="/dashboard/seller">
@@ -720,8 +720,11 @@ function AccountInner() {
               <h2>Add funds</h2>
             </div>
 
-            <p className="dep-pick-label">Choose deposit network</p>
-            <div className="dep-net-pick" role="radiogroup" aria-label="USDT network">
+            <p className="dep-pick-label">Pick one deposit lane</p>
+            <p className="sm mut" style={{ margin: "0 0 10px" }}>
+              TRC20 and BEP20 are different doors. Open one lane, copy that address only, then send USDT on that chain.
+            </p>
+            <div className="dep-lane-pick" role="radiogroup" aria-label="USDT network">
               {(["USDT_TRC20", "USDT_BEP20"] as const).map((asset) => {
                 const w = wallets.find((x) => x.asset === asset);
                 const on = net === asset;
@@ -732,7 +735,7 @@ function AccountInner() {
                     type="button"
                     role="radio"
                     aria-checked={on}
-                    className={`dep-net-card ${bep ? "bep" : "trc"} ${on ? "on" : ""} ${w?.address ? "" : "off"}`}
+                    className={`dep-lane ${bep ? "bep" : "trc"} ${on ? "on" : ""} ${w?.address ? "" : "off"}`}
                     onClick={() => {
                       if (!w?.address) {
                         setErr(
@@ -746,39 +749,47 @@ function AccountInner() {
                       setNet(asset);
                       setMsg(
                         bep
-                          ? "BEP20 selected — copy the BNB Smart Chain address below."
-                          : "TRC20 selected — copy the Tron address below."
+                          ? "BEP20 lane open — use the BNB Smart Chain address below."
+                          : "TRC20 lane open — use the Tron address below."
                       );
                     }}
                   >
-                    <span className="dep-net-card-top">
-                      <b>{bep ? "USDT BEP20" : "USDT TRC20"}</b>
-                      {on ? <em>Selected</em> : null}
+                    <span className="dep-lane-mark" aria-hidden>
+                      {bep ? "BSC" : "TRX"}
                     </span>
-                    <span className="dep-net-card-chain">
-                      {bep ? "BNB Smart Chain (BSC)" : "Tron network"}
+                    <span className="dep-lane-body">
+                      <span className="dep-lane-title">
+                        <b>{bep ? "USDT · BEP20" : "USDT · TRC20"}</b>
+                        {on ? <em>Active lane</em> : <em className="idle">Tap to open</em>}
+                      </span>
+                      <span className="dep-lane-chain">
+                        {bep ? "BNB Smart Chain only" : "Tron network only"}
+                      </span>
+                      <code className="dep-lane-addr">
+                        {w?.address ? shortAddr(w.address) : "Address not set"}
+                      </code>
                     </span>
-                    <code className="dep-net-card-addr">
-                      {w?.address ? shortAddr(w.address) : "Address not set"}
-                    </code>
                   </button>
                 );
               })}
             </div>
 
             {showAddress ? (
-              <div className={`dep-addr-card ${isBep ? "bep" : "trc"}`}>
-                <div className={`dep-net-banner ${isBep ? "bep" : "trc"}`}>
-                  <strong>You are copying the {netShort} address</strong>
-                  <span>{netDetail}</span>
+              <div className={`dep-stage ${isBep ? "bep" : "trc"}`}>
+                <div className="dep-stage-ribbon">
+                  <span className="dep-stage-dot" aria-hidden />
+                  <div>
+                    <strong>{netShort} deposit window</strong>
+                    <span>{netDetail} · auto-credit after confirmations</span>
+                  </div>
                 </div>
                 {qr ? (
                   <div className="dep-qr-wrap">
                     <div className="crypto-qr" dangerouslySetInnerHTML={{ __html: qr }} />
-                    <span className="sm mut">Scan with your wallet · {netShort} only</span>
+                    <span className="sm mut">Scan · {netShort} USDT only</span>
                   </div>
                 ) : null}
-                <h3>{netShort} deposit address</h3>
+                <h3>Send USDT here · {netShort}</h3>
                 <div className="dep-addr-row">
                   <code className="dep-addr">{showAddress}</code>
                   <button

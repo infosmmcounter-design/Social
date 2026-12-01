@@ -41,9 +41,7 @@ export async function POST(
       order.price = totals.price;
       order.fee = totals.fee;
       order.total = totals.total;
-      order.paymentDueAt = new Date(
-        Date.now() + (order.paymentWindowMins || 60) * 60_000
-      ).toISOString();
+      order.paymentDueAt = null;
 
       for (const pay of data.cryptoPayments || []) {
         if (

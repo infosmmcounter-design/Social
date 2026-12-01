@@ -50,7 +50,6 @@ export function CryptoCheckout({
 }) {
   const [pay, setPay] = useState<Pay | null>(null);
   const [err, setErr] = useState("");
-  const [now, setNow] = useState(Date.now());
   const [copied, setCopied] = useState("");
 
   const load = useCallback(async () => {
@@ -65,16 +64,10 @@ export function CryptoCheckout({
 
   useEffect(() => {
     const t = setInterval(() => {
-      setNow(Date.now());
       load().catch(() => undefined);
     }, 8000);
     return () => clearInterval(t);
   }, [load]);
-
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
 
   async function copy(value: string, which: string) {
     try {
@@ -100,9 +93,6 @@ export function CryptoCheckout({
 
   if (!pay) return <p className="sm mut">{err || "Loading payment…"}</p>;
 
-  const skew = pay.serverNow ? now - new Date(pay.serverNow).getTime() : 0;
-  const remain = pay.expiresAt ? new Date(pay.expiresAt).getTime() - (now - skew) : 0;
-  const clock = remain <= 0 ? "00:00:00" : formatRemain(remain);
   const open = pay.status === "waiting" || pay.status === "detected" || pay.status === "confirming";
   const done = pay.status === "paid" || pay.orderStatus === "funds_held";
 
@@ -119,7 +109,7 @@ export function CryptoCheckout({
       <p className="crypto-amount">
         {pay.expected} <small>USDT</small>
       </p>
-      <p className="sm">Send this exact amount. It belongs only to this order.</p>
+      <p className="sm">Send this exact amount. It belongs only to this order. No payment countdown.</p>
 
       {isBuyer && open && !pay.txHash ? (
         <div className="crypto-nets">
@@ -153,13 +143,6 @@ export function CryptoCheckout({
             : "Send only USDT on Tron (TRC20). BEP20 / BNB Smart Chain, ERC20, or other networks will not credit this order and funds may be lost."}
         </span>
       </div>
-
-      {open ? (
-        <div className={`pay-timer ${remain <= 0 ? "expired" : ""}`}>
-          <span>{remain <= 0 ? "Payment window ended" : "Time left to pay"}</span>
-          <span className="clock">{clock}</span>
-        </div>
-      ) : null}
 
       {pay.address ? (
         <div className="crypto-grid">
@@ -212,10 +195,3 @@ export function CryptoCheckout({
   );
 }
 
-function formatRemain(ms: number) {
-  const total = Math.floor(ms / 1000);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
-}

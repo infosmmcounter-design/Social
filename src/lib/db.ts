@@ -727,6 +727,8 @@ export function normalizeStore(data: StoreData): StoreData {
           ? o.deliveredAt || o.createdAt
           : null;
     }
+    if (o.sellerPaidAt === undefined) o.sellerPaidAt = null;
+    if (o.buyerRefundedAt === undefined) o.buyerRefundedAt = null;
     if (o.offerId === undefined) o.offerId = null;
     if (!o.seen) o.seen = {};
     if (!o.qty || o.qty < 1) o.qty = 1;

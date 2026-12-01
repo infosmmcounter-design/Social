@@ -54,6 +54,8 @@ export default function OfferPage() {
   const [det, setDet] = useState("");
   const [qty, setQty] = useState(1);
   const [coin, setCoin] = useState("USDT (TRC20)");
+  const [payMethod, setPayMethod] = useState<"wallet" | "crypto">("crypto");
+  const [balance, setBalance] = useState(0);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -61,6 +63,11 @@ export default function OfferPage() {
     if (user) {
       setName(user.name);
       setEmail(user.email);
+      api<{ balance: number }>("/api/wallet")
+        .then((d) => setBalance(Number(d.balance || 0)))
+        .catch(() => setBalance(0));
+    } else {
+      setBalance(0);
     }
   }, [user]);
 
@@ -104,6 +111,10 @@ export default function OfferPage() {
       setErr(t("listing.qtyOver"));
       return;
     }
+    if (payMethod === "wallet" && (!user || balance < total)) {
+      setErr("Not enough wallet balance. Deposit USDT first or pay with crypto.");
+      return;
+    }
     setErr("");
     setBusy(true);
     try {
@@ -117,6 +128,7 @@ export default function OfferPage() {
           det,
           qty,
           coin,
+          payWith: payMethod === "wallet" ? "wallet" : "",
         },
       });
       router.push(
@@ -270,10 +282,46 @@ export default function OfferPage() {
           }
         />
         <label>Pay with</label>
-        <select value={coin} onChange={(e) => setCoin(e.target.value)}>
-          <option value="USDT (TRC20)">USDT (TRC20) — Tron</option>
-          <option value="USDT (BEP20)">USDT (BEP20) — BNB Smart Chain</option>
-        </select>
+        <div className="pay-choice" role="radiogroup" aria-label="Payment method">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={payMethod === "wallet"}
+            className={`pay-choice-card wallet ${payMethod === "wallet" ? "on" : ""}`}
+            disabled={!user || balance < total}
+            onClick={() => setPayMethod("wallet")}
+          >
+            <b>Pay from wallet</b>
+            <span>
+              {!user
+                ? "Log in to use balance"
+                : balance < total
+                  ? `Need ${money(total)} · you have ${money(balance)}`
+                  : `Balance ${money(balance)} · no crypto address`}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={payMethod === "crypto"}
+            className={`pay-choice-card crypto ${payMethod === "crypto" ? "on" : ""}`}
+            onClick={() => setPayMethod("crypto")}
+          >
+            <b>Pay with crypto</b>
+            <span>USDT on TRC20 or BEP20 · no timer</span>
+          </button>
+        </div>
+        {payMethod === "crypto" ? (
+          <>
+            <label>USDT network</label>
+            <select value={coin} onChange={(e) => setCoin(e.target.value)}>
+              <option value="USDT (TRC20)">USDT (TRC20) — Tron</option>
+              <option value="USDT (BEP20)">USDT (BEP20) — BNB Smart Chain</option>
+            </select>
+          </>
+        ) : (
+          <p className="sm mut">Wallet holds funds in escrow instantly — no USDT address shown.</p>
+        )}
 
         <div className="fee-banner">
           <p className="crypto-kicker">{feePct}% escrow fee</p>
@@ -304,10 +352,20 @@ export default function OfferPage() {
         <button
           className="btn"
           style={{ width: "100%", marginTop: 10 }}
-          disabled={busy || soldOut || qtyOver || offer.status !== "open"}
+          disabled={
+            busy ||
+            soldOut ||
+            qtyOver ||
+            offer.status !== "open" ||
+            (payMethod === "wallet" && (!user || balance < total))
+          }
           onClick={placeOrder}
         >
-          {busy ? t("listing.opening") : t("offer.payEscrow")}
+          {busy
+            ? t("listing.opening")
+            : payMethod === "wallet"
+              ? `Pay ${money(total)} from wallet`
+              : t("offer.payEscrow")}
         </button>
       </div>
     </section>

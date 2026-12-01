@@ -172,16 +172,16 @@ export async function POST(req: Request) {
         (w) => w.enabled && w.asset === asset
       );
 
-      const windowMins = data.settings.paymentWindowMins || 60;
       const holdDays = data.settings.escrowHoldDays || 7;
       const now = Date.now();
-      const paymentDueAt = new Date(now + windowMins * 60_000).toISOString();
+      // Crypto order payments are not timed — buyer can pay when ready.
+      const paymentDueAt = null;
 
       const paymentInstructions = useWallet
         ? `Paid ${totals.total.toFixed(2)} USDT from the buyer wallet. Funds are held in escrow.`
         : wallet?.address
-        ? `Send the exact USDT amount shown at checkout via ${coin} to SocialsFlip ESCROW wallet (${wallet.network}): ${wallet.address}. Do NOT pay the seller directly. Wrong network = lost funds. Pay within ${windowMins} minutes.`
-        : `Pay ${totals.total.toFixed(2)} USDT via ${coin} to SocialsFlip escrow within ${windowMins} minutes. Wallet address appears once admin configures it.`;
+        ? `Send the exact USDT amount shown at checkout via ${coin} to SocialsFlip ESCROW wallet (${wallet.network}): ${wallet.address}. Do NOT pay the seller directly. Wrong network = lost funds. No payment countdown.`
+        : `Pay ${totals.total.toFixed(2)} USDT via ${coin} to SocialsFlip escrow. Wallet address appears once admin configures it. No payment countdown.`;
 
       orderId = nextId(data);
       const order = {
@@ -202,7 +202,7 @@ export async function POST(req: Request) {
         paymentProof: "",
         buyerMarkedPaid: false,
         paymentDueAt,
-        paymentWindowMins: windowMins,
+        paymentWindowMins: 0,
         deliveryDueAt: new Date(
           now + (data.settings.deliveryWindowHours || 24) * 60 * 60_000
         ).toISOString(),

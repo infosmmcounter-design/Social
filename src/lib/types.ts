@@ -319,6 +319,10 @@ export interface Order {
   sellerAcceptedAt?: string | null;
   /** Set when the buyer says the service was received and asks escrow to pay. */
   buyerConfirmedAt?: string | null;
+  /** When escrow credited the seller wallet for this deal (price only; fee stays with platform). */
+  sellerPaidAt?: string | null;
+  /** When a wallet-paid buyer was refunded back to their balance. */
+  buyerRefundedAt?: string | null;
   /** Unit of listing stock reserved for this deal (restored if cancelled/refunded pre-delivery). */
   stockReserved: boolean;
   /** When seller shared credentials / delivered. */
