@@ -33,18 +33,20 @@ type Tab =
   | "crypto"
   | "set";
 
-type OrderBucket = "all" | "pending" | "completed" | "disputed" | "unresponded";
+type OrderBucket = "all" | "pending" | "payout" | "completed" | "disputed" | "unresponded";
 
 type AdminOrder = {
   id: number;
   title: string;
   total: number;
+  price?: number;
   status: DealStatus;
   fee: number;
   buyerName?: string;
   buyerEmail?: string;
   sellerId?: number;
   createdAt?: string;
+  sellerPaidAt?: string | null;
   msgs?: { id: number; from: string; text: string; createdAt: string }[];
 };
 
@@ -381,6 +383,7 @@ export default function AdminPage() {
   );
   const released = orders.filter((o) => o.status === "completed");
   const pendingOrders = orders.filter((o) => PENDING_STATUSES.includes(o.status));
+  const payoutOrders = orders.filter((o) => o.status === "completed" && !o.sellerPaidAt);
   const completedOrders = orders.filter((o) => o.status === "completed");
   const disputedOrders = orders.filter((o) => o.status === "disputed");
   const unrespondedOrders = orders.filter(orderNeedsAdminReply);
@@ -393,10 +396,16 @@ export default function AdminPage() {
       hint: "Payment, escrow, delivery, or release in progress",
     },
     {
+      key: "payout",
+      label: `Seller payout (${payoutOrders.length})`,
+      list: payoutOrders,
+      hint: "Deal complete — approve to credit the seller wallet (not automatic)",
+    },
+    {
       key: "completed",
       label: "Completed",
       list: completedOrders,
-      hint: "Deals finished and paid out",
+      hint: "Finished deals (check payout column / Approve seller payout)",
     },
     {
       key: "disputed",
@@ -479,22 +488,46 @@ export default function AdminPage() {
             className="btn s g"
             type="button"
             onClick={() =>
-              run("Deal complete. Seller payment released.", async () => {
-                await api(`/api/orders/${o.id}/status`, {
-                  method: "POST",
-                  json: {
-                    status: "completed",
-                    note:
-                      o.status === "credentials_shared"
-                        ? "Admin force-completed after delivery (support)"
-                        : undefined,
-                  },
-                });
-              })
+              run(
+                "Deal marked complete. Seller payout still needs Approve seller payout.",
+                async () => {
+                  await api(`/api/orders/${o.id}/status`, {
+                    method: "POST",
+                    json: {
+                      status: "completed",
+                      note:
+                        o.status === "credentials_shared"
+                          ? "Admin force-completed after delivery (support). Seller payout not credited yet."
+                          : "Admin marked deal complete. Seller payout not credited yet.",
+                    },
+                  });
+                }
+              )
             }
           >
             {o.status === "credentials_shared" ? "Force complete" : "Mark complete"}
           </button>
+        ) : null}
+        {o.status === "completed" && !o.sellerPaidAt ? (
+          <button
+            className="btn s buy-go"
+            type="button"
+            onClick={() =>
+              run("Seller wallet credited for this order.", async () => {
+                await api(`/api/orders/${o.id}/status`, {
+                  method: "POST",
+                  json: { action: "approve_payout" },
+                });
+              })
+            }
+          >
+            Approve seller payout
+          </button>
+        ) : null}
+        {o.status === "completed" && o.sellerPaidAt ? (
+          <span className="pill g" title={o.sellerPaidAt || undefined}>
+            Payout approved
+          </span>
         ) : null}
         {!closed ? (
           <>
@@ -605,6 +638,10 @@ export default function AdminPage() {
               <div className="price">
                 {money(released.reduce((a, o) => a + (o.fee || 0), 0))}
               </div>
+            </div>
+            <div className="card f admin-stat-card">
+              <div className="mut sm">Seller payouts pending</div>
+              <div className="price">{payoutOrders.length}</div>
             </div>
             <div className="card f admin-stat-card">
               <div className="mut sm">New applications</div>

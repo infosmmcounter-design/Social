@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { money } from "@/lib/constants";
 import { LocaleLink as Link } from "@/components/LocaleLink";
+import { useLang } from "@/components/LanguageProvider";
+import type { MsgKey } from "@/lib/i18n/messages";
 
 type Deposit = {
   id: number;
@@ -86,6 +88,12 @@ export function WalletHub({
   onClose: () => void;
   onBalance?: (n: number) => void;
 }) {
+  const { t } = useLang();
+  const tf = (key: MsgKey, vars: Record<string, string>) => {
+    let s = t(key);
+    for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(v);
+    return s;
+  };
   const [tab, setTab] = useState<Tab>("overview");
   const [balance, setBalance] = useState(0);
   const [pendingDeposit, setPendingDeposit] = useState(0);
@@ -244,30 +252,33 @@ export function WalletHub({
   if (!open) return null;
 
   const tabs: [Tab, string][] = [
-    ["overview", "Overview"],
-    ["progress", `In progress (${inProgress.length})`],
-    ["deposits", "Deposits"],
-    ["withdrawals", "Withdrawals"],
-    ["refunds", "Refunds"],
-    ["activity", "All activity"],
+    ["overview", t("wallet.tabOverview")],
+    ["progress", `${t("wallet.tabProgress")} (${inProgress.length})`],
+    ["deposits", t("wallet.tabDeposits")],
+    ["withdrawals", t("wallet.tabWithdrawals")],
+    ["refunds", t("wallet.tabRefunds")],
+    ["activity", t("wallet.tabActivity")],
   ];
 
   return (
-    <div className="dep-modal wal-hub-modal" role="dialog" aria-label="Wallet">
+    <div className="dep-modal wal-hub-modal" role="dialog" aria-label={t("wallet.title")}>
       <div className="dep-modal-card dep-premium wal-hub">
         <div className="dep-premium-head">
           <button type="button" className="btn s o" onClick={onClose}>
-            ← Back
+            {t("wallet.back")}
           </button>
-          <h2>Wallet</h2>
+          <h2>{t("wallet.title")}</h2>
         </div>
 
         <div className="wal-balance-card">
           <div>
-            <p className="acc-kicker dark">Available balance</p>
+            <p className="acc-kicker dark">{t("wallet.available")}</p>
             <strong className="wal-balance">{money(balance)}</strong>
             <p className="sm mut" style={{ margin: "6px 0 0" }}>
-              Watching {money(pendingDeposit)} · Held for withdrawals {money(pendingWithdraw)}
+              {tf("wallet.watchingHeld", {
+                pendingDeposit: money(pendingDeposit),
+                pendingWithdraw: money(pendingWithdraw),
+              })}
             </p>
           </div>
           <div className="wal-balance-actions">
@@ -279,7 +290,7 @@ export function WalletHub({
                 setTab("overview");
               }}
             >
-              Deposit
+              {t("wallet.deposit")}
             </button>
             <button
               type="button"
@@ -289,7 +300,7 @@ export function WalletHub({
                 setTab("overview");
               }}
             >
-              Withdraw
+              {t("wallet.withdraw")}
             </button>
           </div>
         </div>
@@ -316,8 +327,8 @@ export function WalletHub({
           <div className="wal-panel">
             {mode === "deposit" ? (
               <>
-                <p className="dep-pick-label">Deposit lane</p>
-                <div className="dep-lane-pick" role="radiogroup" aria-label="USDT network">
+                <p className="dep-pick-label">{t("wallet.depositLane")}</p>
+                <div className="dep-lane-pick" role="radiogroup" aria-label={t("wallet.networkGroup")}>
                   {(["USDT_TRC20", "USDT_BEP20"] as const).map((asset) => {
                     const w = wallets.find((x) => x.asset === asset);
                     const on = net === asset;
@@ -331,11 +342,7 @@ export function WalletHub({
                         className={`dep-lane ${bep ? "bep" : "trc"} ${on ? "on" : ""} ${w?.address ? "" : "off"}`}
                         onClick={() => {
                           if (!w?.address) {
-                            setErr(
-                              bep
-                                ? "BEP20 address is not ready yet."
-                                : "TRC20 address is not ready yet."
-                            );
+                            setErr(bep ? t("wallet.bepReady") : t("wallet.trcReady"));
                             return;
                           }
                           setErr("");
@@ -348,13 +355,13 @@ export function WalletHub({
                         <span className="dep-lane-body">
                           <span className="dep-lane-title">
                             <b>{bep ? "USDT · BEP20" : "USDT · TRC20"}</b>
-                            {on ? <em>Active</em> : <em className="idle">Open</em>}
+                            {on ? <em>{t("wallet.active")}</em> : <em className="idle">{t("wallet.open")}</em>}
                           </span>
                           <span className="dep-lane-chain">
-                            {bep ? "BNB Smart Chain only" : "Tron only"}
+                            {bep ? t("wallet.bepOnly") : t("wallet.trcOnly")}
                           </span>
                           <code className="dep-lane-addr">
-                            {w?.address ? shortAddr(w.address) : "Not set"}
+                            {w?.address ? shortAddr(w.address) : t("wallet.notSet")}
                           </code>
                         </span>
                       </button>
@@ -367,8 +374,8 @@ export function WalletHub({
                     <div className="dep-stage-ribbon">
                       <span className="dep-stage-dot" aria-hidden />
                       <div>
-                        <strong>{netShort} deposit window</strong>
-                        <span>{netDetail} · auto-credit after confirmations</span>
+                        <strong>{tf("wallet.depositWindow", { net: netShort })}</strong>
+                        <span>{tf("wallet.autoCredit", { detail: netDetail })}</span>
                       </div>
                     </div>
                     {qr ? (
@@ -376,7 +383,7 @@ export function WalletHub({
                         <div className="crypto-qr" dangerouslySetInnerHTML={{ __html: qr }} />
                       </div>
                     ) : null}
-                    <h3>Send USDT here · {netShort}</h3>
+                    <h3>{tf("wallet.sendHere", { net: netShort })}</h3>
                     <div className="dep-addr-row">
                       <code className="dep-addr">{showAddress}</code>
                       <button
@@ -397,7 +404,7 @@ export function WalletHub({
 
                 {!openDep ? (
                   <form className="dep-amount-form" onSubmit={startDeposit}>
-                    <label>Amount to deposit (USDT)</label>
+                    <label>{t("wallet.amountDeposit")}</label>
                     <input
                       type="number"
                       min="1"
@@ -407,13 +414,13 @@ export function WalletHub({
                       required
                     />
                     <button className="btn buy-go" type="submit" disabled={busy} style={{ marginTop: 12 }}>
-                      {busy ? "…" : `Watch ${netShort} deposit`}
+                      {busy ? "…" : tf("wallet.watchDeposit", { net: netShort })}
                     </button>
                   </form>
                 ) : (
                   <div className={`dep-watch-card ${isBep ? "bep" : "trc"}`}>
                     <p className="sm" style={{ margin: 0 }}>
-                      Watching {netShort}. Best-match amount:
+                      {tf("wallet.watchingNet", { net: netShort })}
                     </p>
                     <div className="dep-exact-row">
                       <p className="dep-exact">{exactAmount(openDep)} USDT</p>
@@ -426,23 +433,22 @@ export function WalletHub({
                           window.setTimeout(() => setCopied(""), 2000);
                         }}
                       >
-                        {copied === "amt" ? "Copied" : "Copy amount"}
+                        {copied === "amt" ? t("wallet.copied") : t("wallet.copyAmount")}
                       </button>
                     </div>
                     <p className="sm mut">
                       {openDep.note}
-                      {openDep.confirmations ? ` · ${openDep.confirmations} confirmations` : ""}
+                      {openDep.confirmations
+                        ? ` · ${openDep.confirmations} ${t("wallet.confirmations")}`
+                        : ""}
                     </p>
                   </div>
                 )}
               </>
             ) : (
               <form className="dep-amount-form" onSubmit={startWithdraw}>
-                <p className="sm mut">
-                  Withdrawals hold your balance immediately, then escrow sends USDT to your address.
-                  Status shows under Withdrawals / In progress.
-                </p>
-                <label>Network</label>
+                <p className="sm mut">{t("wallet.withdrawHint")}</p>
+                <label>{t("wallet.network")}</label>
                 <div className="pay-choice" style={{ marginTop: 0 }}>
                   <button
                     type="button"
@@ -461,7 +467,7 @@ export function WalletHub({
                     <span>BNB Smart Chain</span>
                   </button>
                 </div>
-                <label>Amount (USDT)</label>
+                <label>{t("wallet.amountUsdt")}</label>
                 <input
                   type="number"
                   min="1"
@@ -470,7 +476,7 @@ export function WalletHub({
                   onChange={(e) => setWdAmount(e.target.value)}
                   required
                 />
-                <label>Your {netShort} address</label>
+                <label>{tf("wallet.yourAddress", { net: netShort })}</label>
                 <input
                   value={wdAddress}
                   onChange={(e) => setWdAddress(e.target.value)}
@@ -478,7 +484,11 @@ export function WalletHub({
                   required
                 />
                 <button className="btn buy-go" type="submit" disabled={busy} style={{ marginTop: 12 }}>
-                  {busy ? "…" : `Request ${money(Number(wdAmount) || 0)} withdrawal`}
+                  {busy
+                    ? "…"
+                    : tf("wallet.requestWithdraw", {
+                        amount: money(Number(wdAmount) || 0),
+                      })}
                 </button>
               </form>
             )}
@@ -488,7 +498,7 @@ export function WalletHub({
         {tab === "progress" ? (
           <div className="wal-panel">
             {!inProgress.length ? (
-              <p className="sm mut">Nothing in progress. Deposits, withdrawals, and escrow holds appear here.</p>
+              <p className="sm mut">{t("wallet.progressEmpty")}</p>
             ) : (
               inProgress.map((row) => (
                 <div key={row.id} className="wal-row">
@@ -514,7 +524,7 @@ export function WalletHub({
         {tab === "deposits" ? (
           <div className="wal-panel">
             {!deposits.length ? (
-              <p className="sm mut">No deposits yet.</p>
+              <p className="sm mut">{t("wallet.depositsEmpty")}</p>
             ) : (
               deposits.map((d) => (
                 <div key={d.id} className="wal-row">
@@ -542,7 +552,7 @@ export function WalletHub({
         {tab === "withdrawals" ? (
           <div className="wal-panel">
             {!withdrawals.length ? (
-              <p className="sm mut">No withdrawals yet.</p>
+              <p className="sm mut">{t("wallet.withdrawalsEmpty")}</p>
             ) : (
               withdrawals.map((w) => (
                 <div key={w.id} className="wal-row">
@@ -565,7 +575,7 @@ export function WalletHub({
                         disabled={busy}
                         onClick={() => cancelWithdraw(w.id)}
                       >
-                        Cancel
+                        {t("wallet.cancel")}
                       </button>
                     ) : null}
                   </div>
@@ -578,7 +588,7 @@ export function WalletHub({
         {tab === "refunds" ? (
           <div className="wal-panel">
             {!refunds.length ? (
-              <p className="sm mut">No refunds or returns yet.</p>
+              <p className="sm mut">{t("wallet.refundsEmpty")}</p>
             ) : (
               refunds.map((r) => (
                 <div key={r.id} className="wal-row">
@@ -605,10 +615,7 @@ export function WalletHub({
         {tab === "activity" ? (
           <div className="wal-panel">
             {!ledger.length ? (
-              <p className="sm mut">
-                Activity appears as money moves — deposits, withdrawals, escrow holds, payouts, and
-                refunds.
-              </p>
+              <p className="sm mut">{t("wallet.activityEmpty")}</p>
             ) : (
               ledger.map((e) => (
                 <div key={e.id} className="wal-row">
@@ -640,7 +647,7 @@ export function WalletHub({
         ) : null}
 
         <p className="dep-support">
-          <Link href="/chats?start=escrow">Need help with a payment? Contact escrow</Link>
+          <Link href="/chats?start=escrow">{t("wallet.needHelp")}</Link>
         </p>
       </div>
     </div>

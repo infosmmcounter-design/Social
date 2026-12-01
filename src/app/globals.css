@@ -4634,3 +4634,194 @@ html[data-theme="dark"] .acc-logout {
   background: rgba(161, 40, 28, 0.15);
   border-color: rgba(161, 40, 28, 0.4);
 }
+
+/* Notification bell + inbox (buyers & sellers) */
+.notif-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.notif-bell-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--s);
+  color: var(--ink);
+  cursor: pointer;
+}
+.notif-bell-btn:hover {
+  background: var(--s2);
+}
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #c0392b;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.notif-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(360px, 92vw);
+  max-height: min(70vh, 520px);
+  overflow: auto;
+  background: var(--s);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  z-index: 80;
+  padding: 12px;
+}
+.notif-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.notif-prefs {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 12px;
+  background: var(--s2);
+}
+.notif-prefs-label {
+  margin: 0 0 4px;
+  font-weight: 800;
+  font-size: 0.92rem;
+}
+.notif-pref-row {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.notif-pref-row > button {
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--s);
+  color: var(--ink);
+  padding: 10px 12px;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+}
+.notif-pref-row > button b {
+  font-size: 0.9rem;
+}
+.notif-pref-row > button span {
+  font-size: 0.78rem;
+  color: var(--mut);
+  line-height: 1.35;
+}
+.notif-pref-row > button.on {
+  border-color: #2a6f4e;
+  box-shadow: inset 0 0 0 1px #2a6f4e;
+}
+.notif-sound {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 0.86rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.notif-sound input:disabled + span {
+  color: var(--mut);
+}
+.notif-empty {
+  margin: 8px 2px 4px;
+}
+.notif-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.notif-list li a,
+.notif-plain {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 10px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+}
+.notif-list li.unread a,
+.notif-list li.unread .notif-plain {
+  background: rgba(42, 111, 78, 0.08);
+  border-color: rgba(42, 111, 78, 0.2);
+}
+.notif-list li a:hover,
+.notif-plain:hover {
+  background: var(--s2);
+}
+.notif-list b {
+  font-size: 0.9rem;
+}
+.notif-list span {
+  font-size: 0.82rem;
+  color: var(--mut);
+  line-height: 1.35;
+}
+.notif-list small {
+  font-size: 0.72rem;
+  color: var(--mut);
+}
+.notif-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 120;
+  width: min(360px, calc(100vw - 24px));
+  background: var(--s);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+.notif-toast-body {
+  display: grid;
+  gap: 4px;
+}
+.notif-toast-body span {
+  color: var(--mut);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+.notif-toast-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 640px) {
+  .notif-panel {
+    right: -40px;
+  }
+}

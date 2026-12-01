@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { updateStore, readStore, addSystemMessage } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import type { MessageRole } from "@/lib/types";
+import { pushNotification } from "@/lib/notifications";
 
 export async function POST(
   req: Request,
@@ -51,6 +52,41 @@ export async function POST(
       if (!from) throw new Error("Forbidden");
 
       addSystemMessage(order, text, from);
+
+      const preview = text.length > 90 ? `${text.slice(0, 87)}…` : text;
+      const href = `/deal/${order.id}`;
+      if (from === "buyer") {
+        pushNotification(data, order.sellerId, {
+          kind: "deal_message",
+          title: `New message · deal #${order.id}`,
+          body: preview,
+          href,
+        });
+      } else if (from === "seller") {
+        if (order.buyerId) {
+          pushNotification(data, order.buyerId, {
+            kind: "deal_message",
+            title: `New message · deal #${order.id}`,
+            body: preview,
+            href,
+          });
+        }
+      } else if (from === "admin") {
+        pushNotification(data, order.sellerId, {
+          kind: "deal_message",
+          title: `Escrow message · deal #${order.id}`,
+          body: preview,
+          href,
+        });
+        if (order.buyerId) {
+          pushNotification(data, order.buyerId, {
+            kind: "deal_message",
+            title: `Escrow message · deal #${order.id}`,
+            body: preview,
+            href,
+          });
+        }
+      }
     });
   } catch (e) {
     return NextResponse.json(

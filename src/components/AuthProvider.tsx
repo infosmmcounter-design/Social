@@ -26,6 +26,8 @@ export type AuthUser = {
   google?: boolean;
   idStatus?: "none" | "pending" | "verified";
   idVerifyAt?: string;
+  notifyOnlineStyle?: "onscreen" | "inbox_only";
+  notifySound?: boolean;
   rating: number;
   reviewCount: number;
   dummy: boolean;

@@ -677,6 +677,89 @@ function AccountInner() {
       {panel === "settings" ? (
         <div className="card hl-card" style={{ marginTop: 12 }}>
           <h3>Settings</h3>
+          <div className="notif-prefs" style={{ marginBottom: 18 }}>
+            <p className="notif-prefs-label">{t("notif.prefsTitle")}</p>
+            <p className="sm mut">{t("notif.prefsHint")}</p>
+            <div className="notif-pref-row" role="radiogroup" aria-label={t("notif.prefsTitle")}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={(user.notifyOnlineStyle || "onscreen") === "onscreen"}
+                className={(user.notifyOnlineStyle || "onscreen") === "onscreen" ? "on" : ""}
+                onClick={async () => {
+                  try {
+                    const d = await api<{ user: typeof user }>("/api/notifications", {
+                      method: "POST",
+                      json: {
+                        action: "prefs",
+                        notifyOnlineStyle: "onscreen",
+                        notifySound: user.notifySound !== false,
+                      },
+                    });
+                    if (d.user) setUser(d.user);
+                    setMsg(t("account.saved"));
+                  } catch (ex) {
+                    setErr(ex instanceof Error ? ex.message : "Failed");
+                  }
+                }}
+              >
+                <b>{t("notif.styleOnscreen")}</b>
+                <span>{t("notif.styleOnscreenHint")}</span>
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={user.notifyOnlineStyle === "inbox_only"}
+                className={user.notifyOnlineStyle === "inbox_only" ? "on" : ""}
+                onClick={async () => {
+                  try {
+                    const d = await api<{ user: typeof user }>("/api/notifications", {
+                      method: "POST",
+                      json: {
+                        action: "prefs",
+                        notifyOnlineStyle: "inbox_only",
+                        notifySound: false,
+                      },
+                    });
+                    if (d.user) setUser(d.user);
+                    setMsg(t("account.saved"));
+                  } catch (ex) {
+                    setErr(ex instanceof Error ? ex.message : "Failed");
+                  }
+                }}
+              >
+                <b>{t("notif.styleInbox")}</b>
+                <span>{t("notif.styleInboxHint")}</span>
+              </button>
+            </div>
+            <label className="notif-sound">
+              <input
+                type="checkbox"
+                checked={
+                  user.notifySound !== false &&
+                  (user.notifyOnlineStyle || "onscreen") === "onscreen"
+                }
+                disabled={user.notifyOnlineStyle === "inbox_only"}
+                onChange={async (e) => {
+                  try {
+                    const d = await api<{ user: typeof user }>("/api/notifications", {
+                      method: "POST",
+                      json: {
+                        action: "prefs",
+                        notifyOnlineStyle: user.notifyOnlineStyle || "onscreen",
+                        notifySound: e.target.checked,
+                      },
+                    });
+                    if (d.user) setUser(d.user);
+                    setMsg(t("account.saved"));
+                  } catch (ex) {
+                    setErr(ex instanceof Error ? ex.message : "Failed");
+                  }
+                }}
+              />
+              <span>{t("notif.soundToggle")}</span>
+            </label>
+          </div>
           <form
             onSubmit={async (e) => {
               e.preventDefault();

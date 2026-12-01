@@ -70,10 +70,11 @@ export default function DealsPage() {
   if (loading || !loaded) return <p className="sec mut">{t("common.loading")}</p>;
 
   function nextStep(status: DealStatus) {
-    if (status === "awaiting_payment") return "Pay in the deal room";
-    if (status === "funds_held") return "Waiting for delivery";
-    if (status === "credentials_shared") return "Tap I received it";
-    if (status === "release_requested") return "Leave a review";
+    if (status === "awaiting_payment") return t("deals.stepPay");
+    if (status === "funds_held") return t("deals.stepWaitDelivery");
+    if (status === "credentials_shared") return t("deals.stepConfirm");
+    if (status === "release_requested") return t("deals.stepConfirm");
+    if (status === "completed") return t("deals.stepReview");
     return "";
   }
 
@@ -172,7 +173,9 @@ export default function DealsPage() {
                       <td className="sm">{nextStep(o.status)}</td>
                       <td>
                         <Link className="btn s o" href={`/deal/${o.id}?email=${encodeURIComponent(email || user?.email || o.buyerEmail)}`}>
-                          {o.status === "credentials_shared" ? "I received it" : t("deal.chat")}
+                          {o.status === "credentials_shared" || o.status === "release_requested"
+                            ? t("deal.iReceivedIt")
+                            : t("deal.chat")}
                         </Link>
                       </td>
                     </tr>

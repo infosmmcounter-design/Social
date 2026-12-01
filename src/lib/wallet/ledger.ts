@@ -154,12 +154,17 @@ export function buildWalletActivity(data: StoreData, userId: number) {
         (o) =>
           o.sellerId === userId &&
           !o.sellerPaidAt &&
-          ["funds_held", "credentials_shared", "release_requested"].includes(o.status)
+          ["funds_held", "credentials_shared", "release_requested", "completed"].includes(
+            o.status
+          )
       )
       .map((o) => ({
         id: `earn-${o.id}`,
         kind: "seller_pending" as const,
-        title: `Pending payout · deal #${o.id}`,
+        title:
+          o.status === "completed"
+            ? `Awaiting admin payout · deal #${o.id}`
+            : `Pending payout · deal #${o.id}`,
         amount: Math.abs(o.price),
         status: "pending_payout",
         createdAt: o.createdAt,
