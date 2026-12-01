@@ -127,14 +127,18 @@ export function ListingCard({ listing, feePct }: Props) {
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   return (
-    <article className="card lc">
-      <Link className="lc-link" href={`/listing/${listing.id}`}>
+    <article className={`card lc${soldOut ? " sold-out" : ""}`}>
+      <Link
+        className="lc-link"
+        href={`/listing/${listing.id}`}
+        aria-label={`${listing.title} — ${catName}`}
+      >
         <div className="im">
           {listing.img || listing.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={coverSrc(listing)}
-              alt={`${listing.title} — ${catName} for sale on SocialsFlip`}
+              alt=""
               title={listing.title}
             />
           ) : (
@@ -148,64 +152,55 @@ export function ListingCard({ listing, feePct }: Props) {
             </span>
           ) : null}
         </div>
+
         <div className="bd2">
           <span className="pill" style={{ display: "inline-flex", gap: 5, alignItems: "center" }}>
             <CatIcon cat={listing.cat} size={14} />
             {catName}
           </span>
           <h3>{listing.title}</h3>
-          <div className="lc-seller-row">
-            <span className="lc-seller-av" aria-hidden>
-              {avatarSrc && !avatarFailed ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={avatarSrc}
-                  alt=""
-                  width={36}
-                  height={36}
-                  loading="lazy"
-                  decoding="async"
-                  onError={() => setAvatarFailed(true)}
-                />
-              ) : (
-                <span>{sellerInitial(sellerName)}</span>
-              )}
-            </span>
-            <div className="lc-seller-meta">
-              <p className="sm mut lc-seller" title={rawSellerName}>
-                {sellerName}
-                {s?.verified ? <VerifiedTick size={12} /> : null}
-              </p>
-              {showRating ? (
-                <p className="lc-seller-rating" title={t("reviews.rating")}>
-                  <RatingStar size={12} />
-                  <span className="lc-rating-score">
-                    {rating > 0 ? rating.toFixed(1) : "—"}
-                  </span>
-                  {reviewCount > 0 ? (
-                    <span className="lc-rating-count">({reviewCount})</span>
-                  ) : null}
-                </p>
-              ) : null}
-            </div>
-          </div>
           <div className="price">{money(listing.price)}</div>
           <p className="fee-note">
             + {fee}% {t("common.escrowFee")}
           </p>
         </div>
-      </Link>
-      <div className="lc-foot">
-        {soldOut ? (
-          <span className="btn buy-go" aria-disabled>
-            {t("common.soldOut")}
+
+        <div className="lc-seller-row">
+          <span className="lc-seller-av" aria-hidden>
+            {avatarSrc && !avatarFailed ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={avatarSrc}
+                alt=""
+                width={36}
+                height={36}
+                loading="lazy"
+                decoding="async"
+                onError={() => setAvatarFailed(true)}
+              />
+            ) : (
+              <span>{sellerInitial(sellerName)}</span>
+            )}
           </span>
-        ) : (
-          <Link className="btn buy-go" href={`/listing/${listing.id}`}>
-            {t("common.buy")}
-          </Link>
-        )}
-      </div>
+          <div className="lc-seller-meta">
+            <p className="sm mut lc-seller" title={rawSellerName}>
+              {sellerName}
+              {s?.verified ? <VerifiedTick size={12} /> : null}
+            </p>
+            {showRating ? (
+              <p className="lc-seller-rating" title={t("reviews.rating")}>
+                <RatingStar size={12} />
+                <span className="lc-rating-score">
+                  {rating > 0 ? rating.toFixed(1) : "—"}
+                </span>
+                {reviewCount > 0 ? (
+                  <span className="lc-rating-count">({reviewCount})</span>
+                ) : null}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </Link>
     </article>
   );
 }
