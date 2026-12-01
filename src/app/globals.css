@@ -146,37 +146,6 @@ nav.sf-nav {
 .nav-login {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
 }
-.nav-utils {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-.theme-toggle {
-  min-height: 36px;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--s);
-  color: var(--ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  flex-shrink: 0;
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-.theme-toggle-text {
-  white-space: nowrap;
-}
-.theme-toggle:hover {
-  border-color: var(--a);
-  color: #8a6a10;
-}
 .chat-dock {
   position: fixed;
   right: 16px;
@@ -915,16 +884,7 @@ html[data-theme="dark"] .emoji-row button {
   background: var(--s2);
   color: var(--ink);
 }
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0b0d12;
-  --s: #151922;
-  --s2: #1e2430;
-  --line: #2e3646;
-  --ink: #f2f4f8;
-  --mut: #a8b0c0;
-  --shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
-}
+/* Dark theme removed — light only. */
 .nav-chip {
   display: inline-flex;
   align-items: center;
@@ -1332,15 +1292,24 @@ a.btn.buy-go:disabled {
   letter-spacing: 0.04em;
   cursor: pointer;
 }
+.nav-actions .lang-switch {
+  position: relative;
+  flex-shrink: 0;
+  margin-inline-start: 2px;
+}
 .lang-menu {
   position: absolute;
   top: calc(100% + 6px);
+  right: 0;
+  left: auto;
   inset-inline-end: 0;
-  z-index: 40;
+  inset-inline-start: auto;
+  z-index: 50;
   margin: 0;
   padding: 6px;
   list-style: none;
   min-width: 190px;
+  max-width: min(240px, calc(100vw - 16px));
   background: #fff;
   color: #1a1408;
   border: 1px solid var(--line);
@@ -2850,15 +2819,40 @@ html[data-theme="dark"] .backup-code {
   position: absolute;
   left: 10px;
   top: 10px;
-  background: #1f8a4c;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(180deg, #2f9e5b 0%, #187a42 55%, #0f5f32 100%);
   color: #fff;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 4px 8px;
-  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  border: 1px solid #f0d36a;
+  box-shadow:
+    0 6px 14px rgba(15, 95, 50, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+}
+.stock-badge::before {
+  content: "";
+  width: 3px;
+  align-self: stretch;
+  min-height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe9a0, #e2b93d 55%, #b8860b);
+  box-shadow: 0 0 0 1px rgba(184, 134, 11, 0.25);
 }
 .stock-badge.sold {
-  background: rgba(180, 35, 24, 0.9);
+  background: linear-gradient(180deg, #d95448 0%, #b53128 60%, #8f221c 100%);
+  border-color: #f0b4ae;
+  box-shadow:
+    0 6px 14px rgba(143, 34, 28, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.stock-badge.sold::before {
+  background: linear-gradient(180deg, #ffe0dc, #f0b4ae);
 }
 .stock-banner {
   display: flex;
@@ -4927,20 +4921,14 @@ html[data-theme="dark"] .acc-logout {
   flex-wrap: wrap;
 }
 @media (max-width: 720px) {
-  .nav-utils {
-    order: 2;
-    width: 100%;
-    justify-content: center;
-    padding: 2px 0 0;
-  }
-  .nav-actions {
-    order: 3;
-  }
-  .theme-toggle-text {
-    font-size: 0.72rem;
-  }
   .lang-switch.compact .lang-switch-label {
     display: none;
+  }
+  .lang-menu {
+    right: 0;
+    left: auto;
+    inset-inline-end: 0;
+    inset-inline-start: auto;
   }
   .notif-backdrop {
     display: block;
@@ -4960,10 +4948,5 @@ html[data-theme="dark"] .acc-logout {
   }
   .notif-toast {
     bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-  }
-}
-@media (max-width: 640px) {
-  .theme-toggle {
-    padding: 6px 8px;
   }
 }

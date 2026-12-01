@@ -3,7 +3,6 @@
 import { useAuth } from "./AuthProvider";
 import { BrandLogo } from "./BrandLogo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { ThemeToggle } from "./ThemeToggle";
 import { NotificationBell } from "./NotificationBell";
 import { useLang } from "./LanguageProvider";
 import { LocaleLink as Link } from "./LocaleLink";
@@ -19,11 +18,7 @@ export function StoreHeader() {
         <nav className="sf-nav">
           <BrandLogo size={38} />
           <span className="sp" />
-          <div className="nav-utils" aria-label={t("nav.siteControls")}>
-            <LanguageSwitcher compact />
-            <ThemeToggle />
-            <NotificationBell />
-          </div>
+          <NotificationBell />
           <div className="nav-actions">
             <Link className="nav-chip nav-chip-deal" href="/create-deal">
               {t("nav.createDeal")}
@@ -42,6 +37,7 @@ export function StoreHeader() {
                 </Link>
               </>
             )}
+            <LanguageSwitcher compact />
           </div>
         </nav>
       </div>

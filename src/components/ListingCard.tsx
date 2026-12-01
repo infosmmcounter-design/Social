@@ -95,7 +95,9 @@ export function ListingCard({ listing, feePct }: Props) {
           )}
           {!freelance ? (
             <span className={`stock-badge ${soldOut ? "sold" : ""}`}>
-              {soldOut ? t("common.soldOut") : t("common.available")}
+              {soldOut
+                ? t("common.soldOut")
+                : `${listing.stock ?? 1} ${t("common.available")}`}
             </span>
           ) : null}
         </div>
