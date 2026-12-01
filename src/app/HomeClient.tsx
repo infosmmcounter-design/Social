@@ -10,7 +10,7 @@ import { LocaleLink as Link } from "@/components/LocaleLink";
 import { api } from "@/lib/api";
 import { stars } from "@/lib/constants";
 import { CATEGORIES } from "@/lib/types";
-import { CATEGORY_BLURBS } from "@/lib/category-blurbs";
+import { CATEGORY_BLURB_KEYS } from "@/lib/category-blurbs";
 import { CategoryFilters, type MonetizedFilter } from "@/components/CategoryFilters";
 import { filtersForCategory } from "@/lib/category-filters";
 import { compareListings } from "@/lib/listing-rank";
@@ -213,7 +213,7 @@ export function HomeClient({
   }, [listings, cat, q, sort, monetized, minPrice, maxPrice, minFollowers]);
 
   const activeBlurb = cat
-    ? CATEGORY_BLURBS[cat as keyof typeof CATEGORY_BLURBS]
+    ? t(CATEGORY_BLURB_KEYS[cat as keyof typeof CATEGORY_BLURB_KEYS])
     : null;
 
   return (
@@ -514,7 +514,7 @@ function LiveCategoryRail({
                 aria-label={b.label}
                 title={
                   b.key
-                    ? CATEGORY_BLURBS[b.key as keyof typeof CATEGORY_BLURBS]
+                    ? t(CATEGORY_BLURB_KEYS[b.key as keyof typeof CATEGORY_BLURB_KEYS])
                     : undefined
                 }
                 onClick={() => {
@@ -545,8 +545,9 @@ function listingsTotal(counts: Record<string, number>) {
 }
 
 function EscrowBand() {
+  const { t } = useLang();
   return (
-    <section className="escrow-band" aria-label="Protected by USDT Escrow">
+    <section className="escrow-band" aria-label={t("home.escrowBandAria")}>
       <div className="escrow-band-inner">
         <div className="escrow-shield" aria-hidden>
           <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
@@ -564,11 +565,8 @@ function EscrowBand() {
           </svg>
         </div>
         <div className="escrow-band-copy">
-          <h2>Protected by Escrow</h2>
-          <p>
-            Chat first, pay USDT into escrow, then confirm delivery. Funds stay held
-            until you say you received it.
-          </p>
+          <h2>{t("home.escrowBandTitle")}</h2>
+          <p>{t("home.escrowBandBody")}</p>
         </div>
         <div className="usdt-coin usdt-coin-live" aria-hidden>
           <span>₮</span>

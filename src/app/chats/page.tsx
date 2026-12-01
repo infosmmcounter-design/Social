@@ -24,20 +24,20 @@ type Row = {
   buyerEmail: string;
 };
 
-function kindLabel(kind: Row["kind"]) {
-  if (kind === "escrow") return "Escrow";
-  if (kind === "deal") return "Deal room";
-  return "Seller";
+function kindLabel(kind: Row["kind"], tr: (k: import("@/lib/i18n/messages").MsgKey) => string) {
+  if (kind === "escrow") return tr("chats.escrow");
+  if (kind === "deal") return tr("chats.dealRoom");
+  return tr("chats.seller");
 }
 
-function whenLabel(iso: string) {
-  const t = Date.parse(iso);
-  if (!Number.isFinite(t)) return "";
-  const diff = Date.now() - t;
-  if (diff < 60_000) return "Just now";
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;
-  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;
-  return new Date(t).toLocaleDateString(undefined, {
+function whenLabel(iso: string, justNow: string) {
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return "";
+  const diff = Date.now() - ts;
+  if (diff < 60_000) return justNow;
+  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m`;
+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h`;
+  return new Date(ts).toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
   });
@@ -45,7 +45,7 @@ function whenLabel(iso: string) {
 
 function EscrowStartForm() {
   const { user } = useAuth();
-  const { locale } = useLang();
+  const { t, locale } = useLang();
   const router = useRouter();
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || readGuestEmail());
@@ -76,22 +76,19 @@ function EscrowStartForm() {
         )
       );
     } catch (ex) {
-      setErr(ex instanceof Error ? ex.message : "Could not open the chat");
+      setErr(ex instanceof Error ? ex.message : t("chats.openFailed"));
       setBusy(false);
     }
   }
 
   return (
     <form className="chat-premium-card" id="escrow-start" onSubmit={start}>
-      <p className="chat-kicker">Protected support</p>
-      <h2 style={{ marginTop: 0 }}>Open escrow chat</h2>
-      <p className="sm mut">
-        Private room with SocialsFlip escrow only — sellers never join this
-        thread.
-      </p>
-      <label>Your name</label>
+      <p className="chat-kicker">{t("chats.protectedSupport")}</p>
+      <h2 style={{ marginTop: 0 }}>{t("chats.openEscrowTitle")}</h2>
+      <p className="sm mut">{t("chats.openEscrowBlurb")}</p>
+      <label>{t("chats.yourName")}</label>
       <input value={name} onChange={(e) => setName(e.target.value)} required />
-      <label>Your email</label>
+      <label>{t("chats.yourEmail")}</label>
       <input
         type="email"
         value={email}
@@ -106,7 +103,7 @@ function EscrowStartForm() {
         type="submit"
         disabled={busy}
       >
-        {busy ? "Opening…" : "Start escrow chat"}
+        {busy ? t("chats.opening") : t("chats.startEscrow")}
       </button>
     </form>
   );
@@ -135,7 +132,7 @@ function ChatsInner() {
       const d = await api<{ chats: Row[] }>(`/api/chats${q}`);
       setRows(d.chats || []);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Could not load chats");
+      setErr(e instanceof Error ? e.message : t("chats.loadFailed"));
       setRows([]);
     } finally {
       setBusy(false);
@@ -206,17 +203,17 @@ function ChatsInner() {
             <b>
               {r.kind === "escrow" ? t("chat.withEscrow") : r.title}
             </b>
-            <time>{whenLabel(r.updatedAt)}</time>
+            <time>{whenLabel(r.updatedAt, t("chats.justNow"))}</time>
           </div>
-          <span className="chat-premium-kind">{kindLabel(r.kind)}</span>
+          <span className="chat-premium-kind">{kindLabel(r.kind, t)}</span>
           {r.kind !== "escrow" && r.subject ? (
             <small>{r.subject}</small>
           ) : null}
-          <p>{r.preview || "No messages yet — open to say hello."}</p>
+          <p>{r.preview || t("chats.noMessages")}</p>
         </div>
         <div className="chat-premium-meta">
           {r.unread > 0 ? <span className="chat-unread">{r.unread}</span> : null}
-          <span className="chat-open">Open</span>
+          <span className="chat-open">{t("chats.open")}</span>
         </div>
       </Link>
     ));
@@ -225,24 +222,21 @@ function ChatsInner() {
   return (
     <section className="sec chat-sections chat-premium-page">
       <header className="chat-premium-hero">
-        <p className="chat-kicker">Inbox</p>
+        <p className="chat-kicker">{t("chats.inbox")}</p>
         <h1>{t("nav.chats")}</h1>
-        <p>
-          Full-page rooms for sellers, deal escrow, and SocialsFlip support —
-          clear, private, and always on hand.
-        </p>
+        <p>{t("chats.heroBlurb")}</p>
         <div className="chat-premium-stats">
           <div>
             <strong>{rows.length}</strong>
-            <span>Conversations</span>
+            <span>{t("chats.conversations")}</span>
           </div>
           <div>
             <strong>{unreadTotal}</strong>
-            <span>Unread</span>
+            <span>{t("chats.unread")}</span>
           </div>
           <div>
             <strong>{escrowRows.length || (user ? 1 : 0)}</strong>
-            <span>Escrow</span>
+            <span>{t("chats.escrow")}</span>
           </div>
         </div>
       </header>
@@ -257,12 +251,10 @@ function ChatsInner() {
             load(email);
           }}
         >
-          <p className="chat-kicker">Guest access</p>
-          <h2 style={{ marginTop: 0 }}>Find my chats</h2>
-          <p className="sm mut">
-            Use the email you typed when you started a chat or a deal.
-          </p>
-          <label>Email</label>
+          <p className="chat-kicker">{t("chats.guestAccess")}</p>
+          <h2 style={{ marginTop: 0 }}>{t("chats.findTitle")}</h2>
+          <p className="sm mut">{t("chats.findBlurb")}</p>
+          <label>{t("common.email")}</label>
           <input
             type="email"
             value={email}
@@ -271,29 +263,29 @@ function ChatsInner() {
             required
           />
           <button className="btn" style={{ marginTop: 12 }} type="submit" disabled={busy}>
-            {busy ? "Looking…" : "Find my chats"}
+            {busy ? t("chats.looking") : t("chats.findCta")}
           </button>
         </form>
       ) : null}
 
       {err ? <p className="err">{err}</p> : null}
-      {!ready || busy ? <p className="mut">Loading chats…</p> : null}
+      {!ready || busy ? <p className="mut">{t("chats.loadingList")}</p> : null}
 
       <div className="chat-premium-block">
         <div className="chat-premium-block-head">
           <div>
-            <h2>Seller & deal chats</h2>
-            <p className="sm mut">Pre-deal questions and active escrow rooms.</p>
+            <h2>{t("chats.sellerDealTitle")}</h2>
+            <p className="sm mut">{t("chats.sellerDealBlurb")}</p>
           </div>
         </div>
         <div className="chat-premium-list">
           {list(sellerRows)}
           {ready && !busy && !sellerRows.length ? (
             <div className="chat-premium-empty">
-              <b>No seller chats yet</b>
-              <p>Open a listing and tap Chat with Seller to start a private room.</p>
+              <b>{t("chats.noSellerYet")}</b>
+              <p>{t("chats.noSellerHint")}</p>
               <Link className="btn s" href="/">
-                Browse listings
+                {t("chats.browseListings")}
               </Link>
             </div>
           ) : null}
@@ -303,10 +295,8 @@ function ChatsInner() {
       <div className="chat-premium-block escrow">
         <div className="chat-premium-block-head">
           <div>
-            <h2>Escrow support</h2>
-            <p className="sm mut">
-              Always available for buyers and sellers — no seller in the room.
-            </p>
+            <h2>{t("chats.escrowSupport")}</h2>
+            <p className="sm mut">{t("chats.escrowSupportBlurb")}</p>
           </div>
         </div>
         <div className="chat-premium-list">
@@ -320,11 +310,8 @@ function ChatsInner() {
                 <div className="chat-premium-top">
                   <b>{t("chat.withEscrow")}</b>
                 </div>
-                <span className="chat-premium-kind">Protected</span>
-                <p>
-                  Talk with SocialsFlip escrow about payments, delivery, or
-                  disputes. Sellers never see this thread.
-                </p>
+                <span className="chat-premium-kind">{t("chats.protected")}</span>
+                <p>{t("chats.escrowStandout")}</p>
               </div>
               <div className="chat-premium-meta">
                 <StartEscrowChat />
@@ -338,8 +325,9 @@ function ChatsInner() {
 }
 
 export default function ChatsPage() {
+  const { t } = useLang();
   return (
-    <Suspense fallback={<p className="sec mut">Loading chats…</p>}>
+    <Suspense fallback={<p className="sec mut">{t("chats.loadingList")}</p>}>
       <ChatsInner />
     </Suspense>
   );

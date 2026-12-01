@@ -4,32 +4,14 @@ import { useLang } from "@/components/LanguageProvider";
 import { LocaleLink as Link } from "@/components/LocaleLink";
 import { StartEscrowChat } from "@/components/StartEscrowChat";
 
-const FAQS: { q: string; a: string }[] = [
-  {
-    q: "How does escrow work?",
-    a: "You pay USDT (TRC20 or BEP20) into SocialsFlip escrow — never directly to the seller. Funds stay held until delivery is confirmed in the 3-way deal chat (buyer, seller, admin).",
-  },
-  {
-    q: "How do I buy a freelance gig?",
-    a: "Open Browse → Freelance Services (same chip row as YouTube, Facebook, TikTok…). Pick a gig, start escrow, pay, then share your brief in chat. Delivery days and revisions are listed on each gig.",
-  },
-  {
-    q: "How do buyer reviews work?",
-    a: "After a deal is completed, the buyer can rate and review the seller. Reviews are public on the listing and seller profile, shown in the language the buyer selected when writing them.",
-  },
-  {
-    q: "Wrong network / payment issues",
-    a: "Only USDT on TRC20 (Tron) or BEP20 (BNB Smart Chain) is accepted. Sending on the wrong network can lose funds. Open Chat with Escrow below or email support if something looks wrong.",
-  },
-  {
-    q: "Seller did not deliver",
-    a: "The seller has 24 hours to accept the deal. If there is no response, cancel or claim a refund in the deal room. Delivery itself is marked when the work is finished. Escrow completes the deal after you confirm receipt.",
-  },
-  {
-    q: "How do I become a seller?",
-    a: "Use Sell / Apply, pick a category board (including Freelance Services), and submit your first listing. Admin approves sellers at their discretion.",
-  },
-];
+const FAQ_KEYS = [
+  ["help.faq1q", "help.faq1a"],
+  ["help.faq2q", "help.faq2a"],
+  ["help.faq3q", "help.faq3a"],
+  ["help.faq4q", "help.faq4a"],
+  ["help.faq5q", "help.faq5a"],
+  ["help.faq6q", "help.faq6a"],
+] as const;
 
 export default function HelpPage() {
   const { t } = useLang();
@@ -76,11 +58,11 @@ export default function HelpPage() {
       </div>
 
       <h2 style={{ marginTop: 28 }}>{t("help.faq")}</h2>
-      {FAQS.map((f) => (
-        <div className="card hl-card" key={f.q} style={{ marginBottom: 10 }}>
-          <strong>{f.q}</strong>
+      {FAQ_KEYS.map(([q, a]) => (
+        <div className="card hl-card" key={q} style={{ marginBottom: 10 }}>
+          <strong>{t(q)}</strong>
           <p className="sm" style={{ margin: "8px 0 0" }}>
-            {f.a}
+            {t(a)}
           </p>
         </div>
       ))}

@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { api } from "@/lib/api";
 import { money } from "@/lib/constants";
-import { DEAL_STATUS_LABEL, type DealStatus } from "@/lib/types";
+import { type DealStatus } from "@/lib/types";
+import { dealStatusKey } from "@/lib/i18n/deal-status";
 import { LocaleLink as Link } from "@/components/LocaleLink";
 import { useLang } from "@/components/LanguageProvider";
 import { readGuestEmail, saveGuestEmail } from "@/lib/guest-email";
@@ -97,7 +98,7 @@ export default function DealsPage() {
           }}
         >
           <p>{t("deals.login")}</p>
-          <label>Or find deals with your checkout email</label>
+          <label>{t("deals.login")}</label>
           <input
             type="email"
             value={email}
@@ -168,7 +169,7 @@ export default function DealsPage() {
                       <td>{o.title}</td>
                       <td>{money(o.total)}</td>
                       <td>
-                        <span className="pill w">{DEAL_STATUS_LABEL[o.status]}</span>
+                        <span className="pill w">{t(dealStatusKey(o.status))}</span>
                       </td>
                       <td className="sm">{nextStep(o.status)}</td>
                       <td>

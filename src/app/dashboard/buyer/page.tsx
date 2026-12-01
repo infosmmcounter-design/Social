@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { api } from "@/lib/api";
 import { money } from "@/lib/constants";
-import { DEAL_STATUS_LABEL, type DealStatus } from "@/lib/types";
+import { type DealStatus } from "@/lib/types";
+import { dealStatusKey } from "@/lib/i18n/deal-status";
 import { LocaleLink as Link } from "@/components/LocaleLink";
 import { StartEscrowChat } from "@/components/StartEscrowChat";
 import { useLang } from "@/components/LanguageProvider";
@@ -13,7 +14,7 @@ import { withLocalePrefix } from "@/lib/i18n/locale-path";
 
 export default function BuyerDashboard() {
   const { user, loading } = useAuth();
-  const { locale } = useLang();
+  const { t, locale } = useLang();
   const router = useRouter();
   const [orders, setOrders] = useState<
     { id: number; title: string; total: number; status: DealStatus }[]
@@ -65,7 +66,7 @@ export default function BuyerDashboard() {
                 <td>{o.title}</td>
                 <td>{money(o.total)}</td>
                 <td>
-                  <span className="pill w">{DEAL_STATUS_LABEL[o.status]}</span>
+                  <span className="pill w">{t(dealStatusKey(o.status))}</span>
                 </td>
                 <td>
                   <Link className="btn s o" href={`/deal/${o.id}`}>
