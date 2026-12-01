@@ -1176,6 +1176,10 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .lc-seller-row {
   display: flex;
@@ -2824,29 +2828,38 @@ html[data-theme="dark"] .backup-code {
 }
 .stock-badge {
   position: absolute;
-  left: 10px;
-  top: 10px;
+  right: 6px;
+  top: 6px;
+  left: auto;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
+  max-width: min(46%, 7.5rem);
   background: linear-gradient(180deg, #2f9e5b 0%, #187a42 55%, #0f5f32 100%);
   color: #fff;
-  font-size: 0.74rem;
+  font-size: 0.58rem;
   font-weight: 800;
+  line-height: 1.15;
   letter-spacing: 0.01em;
-  padding: 5px 10px 5px 8px;
+  padding: 2px 6px 2px 5px;
   border-radius: 999px;
   border: 1px solid #f0d36a;
   box-shadow:
-    0 6px 14px rgba(15, 95, 50, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+    0 2px 6px rgba(15, 95, 50, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .stock-badge::before {
   content: "";
-  width: 3px;
+  width: 2px;
   align-self: stretch;
-  min-height: 12px;
+  min-height: 8px;
+  flex-shrink: 0;
   border-radius: 999px;
   background: linear-gradient(180deg, #ffe9a0, #e2b93d 55%, #b8860b);
   box-shadow: 0 0 0 1px rgba(184, 134, 11, 0.25);
@@ -2855,8 +2868,8 @@ html[data-theme="dark"] .backup-code {
   background: linear-gradient(180deg, #d95448 0%, #b53128 60%, #8f221c 100%);
   border-color: #f0b4ae;
   box-shadow:
-    0 6px 14px rgba(143, 34, 28, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    0 2px 6px rgba(143, 34, 28, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 .stock-badge.sold::before {
   background: linear-gradient(180deg, #ffe0dc, #f0b4ae);
