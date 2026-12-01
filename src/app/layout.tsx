@@ -109,7 +109,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(localStorage.getItem('sf_theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}",
+              "try{localStorage.removeItem('sf_theme');document.documentElement.removeAttribute('data-theme');}catch(e){}",
           }}
         />
         <script

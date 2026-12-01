@@ -166,7 +166,7 @@ export default function OfferPage() {
             ? `${sold} ${t("freelance.sold")}`
             : soldOut
               ? t("common.soldOut")
-              : t("common.available")}
+              : `${listing?.stock ?? offer.stock} ${t("common.available")}`}
         </span>
       </div>
 

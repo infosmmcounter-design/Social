@@ -254,7 +254,9 @@ export default function ListingDetailPage() {
       {!freelance ? (
         <div className={`stock-banner ${soldOut ? "sold" : ""}`}>
           <strong>
-            {soldOut ? t("common.soldOut") : t("common.available")}
+            {soldOut
+              ? t("common.soldOut")
+              : `${l.stock ?? 1} ${t("common.available")}`}
           </strong>
           <span>
             {(l.stock ?? 1) <= 1 && !soldOut
