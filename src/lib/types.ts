@@ -142,6 +142,13 @@ export interface User {
   idSubmittedAt?: string;
   /** When the profile should flip to verified. Set 5 minutes after ID submit. */
   idVerifyAt?: string;
+  /**
+   * How activity alerts behave while browsing.
+   * onscreen = toast + optional chime; inbox_only = quiet bell inbox only.
+   */
+  notifyOnlineStyle?: "onscreen" | "inbox_only";
+  /** Soft chime when a new notification arrives (only while onscreen style is on). */
+  notifySound?: boolean;
 }
 
 export type CryptoPayStatus =
@@ -374,8 +381,10 @@ export interface Order {
   sellerAcceptedAt?: string | null;
   /** Set when the buyer says the service was received and asks escrow to pay. */
   buyerConfirmedAt?: string | null;
-  /** When escrow credited the seller wallet for this deal (price only; fee stays with platform). */
+  /** When admin approved and credited the seller wallet (price only; fee stays with platform). */
   sellerPaidAt?: string | null;
+  /** When admin approved seller payout (same moment as sellerPaidAt in normal flow). */
+  sellerPayoutApprovedAt?: string | null;
   /** When a wallet-paid buyer was refunded back to their balance. */
   buyerRefundedAt?: string | null;
   /** Unit of listing stock reserved for this deal (restored if cancelled/refunded pre-delivery). */
@@ -483,6 +492,18 @@ export interface DealOffer {
   createdAt: string;
 }
 
+/** In-app activity notification for buyers and sellers. */
+export interface AppNotification {
+  id: number;
+  userId: number;
+  kind: string;
+  title: string;
+  body: string;
+  href?: string;
+  read: boolean;
+  createdAt: string;
+}
+
 export interface StoreData {
   fee: number;
   settings: PlatformSettings;
@@ -499,6 +520,7 @@ export interface StoreData {
   walletDeposits?: WalletDeposit[];
   walletWithdrawals?: WalletWithdrawal[];
   walletLedger?: WalletLedgerEntry[];
+  notifications?: AppNotification[];
   cryptoPayments?: CryptoPayment[];
   unmatchedTxs?: UnmatchedTx[];
   cryptoTxLocks?: CryptoTxLock[];
@@ -541,7 +563,7 @@ export const DEAL_STATUS_LABEL: Record<DealStatus, string> = {
   awaiting_payment: "Awaiting Payment",
   funds_held: "Funds Held in Escrow",
   credentials_shared: "Delivered to Buyer",
-  release_requested: "Buyer Received — Pay Seller",
+  release_requested: "Buyer Received",
   completed: "Deal Complete",
   disputed: "Disputed",
   cancelled: "Cancelled",

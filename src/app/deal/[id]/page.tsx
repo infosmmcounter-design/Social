@@ -39,6 +39,7 @@ type Order = {
   buyerId: number | null;
   payStatus?: string | null;
   payTxHash?: string | null;
+  sellerPaidAt?: string | null;
 };
 
 function formatRemain(ms: number) {
@@ -414,8 +415,16 @@ function DealInner() {
 
       {order.status === "release_requested" ? (
         <div className="hl-card deal-hold">
-          Buyer confirmed: I have received the service. Pay the seller. Escrow can now mark the deal complete.
+          Buyer confirmed receipt. Complete the deal, then an admin approves the seller payout.
         </div>
+      ) : null}
+
+      {order.status === "completed" && !order.sellerPaidAt ? (
+        <div className="hl-card deal-hold">{t("deal.completePayoutPending")}</div>
+      ) : null}
+
+      {order.status === "completed" && order.sellerPaidAt ? (
+        <div className="hl-card deal-hold">{t("deal.completePayoutDone")}</div>
       ) : null}
 
       {(isSeller || isAdmin) && order.status === "awaiting_payment" && !order.payTxHash ? (
@@ -665,14 +674,13 @@ function DealInner() {
         )}
       </div>
 
-      {isBuyer && order.status === "credentials_shared" ? (
+      {isBuyer &&
+      (order.status === "credentials_shared" || order.status === "release_requested") ? (
         <div className="receive-card">
-          <h3 style={{ marginTop: 0 }}>This order was marked delivered</h3>
-          <p className="sm">
-            Tap below when you have it. Your review opens next, and escrow can release the seller payment.
-          </p>
-          <button className="btn buy-go" type="button" onClick={() => setStatus("release_requested")}>
-            I received it
+          <h3 style={{ marginTop: 0 }}>{t("deal.deliveredTitle")}</h3>
+          <p className="sm">{t("deal.deliveredHint")}</p>
+          <button className="btn buy-go" type="button" onClick={() => setStatus("completed")}>
+            {t("deal.iReceivedIt")}
           </button>
         </div>
       ) : null}

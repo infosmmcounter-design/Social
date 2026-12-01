@@ -496,6 +496,12 @@ export function publicUser(
           : "none"
       : undefined,
     idVerifyAt: self ? u.idVerifyAt || "" : undefined,
+    notifyOnlineStyle: self
+      ? u.notifyOnlineStyle === "inbox_only"
+        ? "inbox_only"
+        : "onscreen"
+      : undefined,
+    notifySound: self ? u.notifySound !== false : undefined,
     paymentMethods: includePayMethods
       ? (u.paymentMethods || []).filter((m) => m.enabled)
       : undefined,
@@ -548,6 +554,7 @@ export function normalizeStore(data: StoreData): StoreData {
   if (!data.walletDeposits) data.walletDeposits = [];
   if (!data.walletWithdrawals) data.walletWithdrawals = [];
   if (!data.walletLedger) data.walletLedger = [];
+  if (!data.notifications) data.notifications = [];
   if (!data.cryptoPayments) data.cryptoPayments = [];
   if (!data.unmatchedTxs) data.unmatchedTxs = [];
   if (!data.cryptoTxLocks) data.cryptoTxLocks = [];
@@ -560,6 +567,10 @@ export function normalizeStore(data: StoreData): StoreData {
     if (typeof u.completedDeals !== "number") u.completedDeals = 0;
     if (!u.blockedUserIds) u.blockedUserIds = [];
     if (!u.blockedEmails) u.blockedEmails = [];
+    if (u.notifyOnlineStyle !== "onscreen" && u.notifyOnlineStyle !== "inbox_only") {
+      u.notifyOnlineStyle = "onscreen";
+    }
+    if (u.notifySound === undefined) u.notifySound = true;
   }
   const taken = new Set<string>();
   for (const u of data.users) {
@@ -730,6 +741,9 @@ export function normalizeStore(data: StoreData): StoreData {
           : null;
     }
     if (o.sellerPaidAt === undefined) o.sellerPaidAt = null;
+    if (o.sellerPayoutApprovedAt === undefined) {
+      o.sellerPayoutApprovedAt = o.sellerPaidAt || null;
+    }
     if (o.buyerRefundedAt === undefined) o.buyerRefundedAt = null;
     if (o.offerId === undefined) o.offerId = null;
     if (!o.seen) o.seen = {};
