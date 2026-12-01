@@ -604,7 +604,11 @@ export type MsgKey =
   | "chats.escrowStandout"
   | "chats.noMessages"
   | "chats.open"
-  | "chats.loadFailed";
+  | "chats.loadFailed"
+  | "nav.themeLight"
+  | "nav.themeDark"
+  | "nav.siteControls"
+  | "common.buy";
 
 type Dict = Record<MsgKey, string>;
 
@@ -782,7 +786,7 @@ const en: Dict = {
   "freelance.sold": "sold",
   "freelance.purchased": "Purchased by customers",
   "freelance.soldTimes": "times sold",
-  "common.available": "available",
+  "common.available": "Available",
   "common.soldOut": "Sold out",
   "common.loading": "Loading…",
   "common.verified": "Verified",
@@ -899,7 +903,7 @@ const en: Dict = {
   "notif.styleOnscreenHint": "Show a short toast when something happens on the site.",
   "notif.styleInbox": "Inbox only",
   "notif.styleInboxHint": "Quiet mode — new items only appear in the notification bell.",
-  "notif.soundToggle": "Play a soft chime with on-screen alerts",
+  "notif.soundToggle": "Play a soft chime for new alerts",
   "deal.deliveredTitle": "This order was marked delivered",
   "deal.deliveredHint": "Tap below when you have it. The deal completes right away. Seller payout waits for admin approval.",
   "deal.iReceivedIt": "I received it",
@@ -1211,7 +1215,11 @@ const en: Dict = {
   "chats.escrowStandout": "Talk with SocialsFlip escrow about payments, delivery, or disputes. Sellers never see this thread.",
   "chats.noMessages": "No messages yet — open to say hello.",
   "chats.open": "Open",
-  "chats.loadFailed": "Could not load chats"
+  "chats.loadFailed": "Could not load chats",
+  "nav.themeLight": "Light mode",
+  "nav.themeDark": "Dark mode",
+  "nav.siteControls": "Site controls",
+  "common.buy": "Buy"
 };
 
 const ko: Dict = {
@@ -1388,7 +1396,7 @@ const ko: Dict = {
   "freelance.sold": "판매완료",
   "freelance.purchased": "고객이 구매함",
   "freelance.soldTimes": "판매 횟수",
-  "common.available": "재고",
+  "common.available": "구매 가능",
   "common.soldOut": "품절",
   "common.loading": "로딩 중…",
   "common.verified": "인증됨",
@@ -1505,7 +1513,7 @@ const ko: Dict = {
   "notif.styleOnscreenHint": "새 활동이 있으면 짧은 토스트를 표시합니다.",
   "notif.styleInbox": "받은편지함만",
   "notif.styleInboxHint": "조용 모드 — 새 항목은 알림 벨에만 표시됩니다.",
-  "notif.soundToggle": "화면 알림과 함께 짧은 알림음 재생",
+  "notif.soundToggle": "새 알림에 짧은 알림음 재생",
   "deal.deliveredTitle": "판매자가 배송 완료로 표시했습니다",
   "deal.deliveredHint": "받았으면 아래를 누르세요. 거래가 바로 완료됩니다. 판매자 정산은 관리자 승인 후입니다.",
   "deal.iReceivedIt": "받았습니다",
@@ -1817,7 +1825,11 @@ const ko: Dict = {
   "chats.escrowStandout": "결제, 전달, 분쟁에 대해 SocialsFlip 에스크로와 대화하세요. 판매자는 이 스레드를 볼 수 없습니다.",
   "chats.noMessages": "아직 메시지가 없습니다 — 열어 인사해 보세요.",
   "chats.open": "열기",
-  "chats.loadFailed": "채팅을 불러올 수 없습니다"
+  "chats.loadFailed": "채팅을 불러올 수 없습니다",
+  "nav.themeLight": "라이트 모드",
+  "nav.themeDark": "다크 모드",
+  "nav.siteControls": "사이트 제어",
+  "common.buy": "구매"
 };
 
 const ar: Dict = {
@@ -2111,7 +2123,7 @@ const ar: Dict = {
   "notif.styleOnscreenHint": "اعرض تنبيهاً قصيراً عند حدوث نشاط.",
   "notif.styleInbox": "الصندوق فقط",
   "notif.styleInboxHint": "وضع هادئ — العناصر الجديدة تظهر في جرس الإشعارات فقط.",
-  "notif.soundToggle": "تشغيل نغمة خفيفة مع التنبيهات على الشاشة",
+  "notif.soundToggle": "تشغيل نغمة خفيفة مع التنبيهات الجديدة",
   "deal.deliveredTitle": "تم تعليم الطلب كمُسلَّم",
   "deal.deliveredHint": "اضغط أدناه عند الاستلام. تكتمل الصفقة فوراً. صرف البائع ينتظر موافقة المشرف.",
   "deal.iReceivedIt": "استلمتُه",
@@ -2423,7 +2435,11 @@ const ar: Dict = {
   "chats.escrowStandout": "تحدث مع إسكرو SocialsFlip عن الدفع أو التسليم أو النزاعات. البائعون لا يرون هذا الموضوع.",
   "chats.noMessages": "لا رسائل بعد — افتح للترحيب.",
   "chats.open": "فتح",
-  "chats.loadFailed": "تعذر تحميل المحادثات"
+  "chats.loadFailed": "تعذر تحميل المحادثات",
+  "nav.themeLight": "الوضع الفاتح",
+  "nav.themeDark": "الوضع الداكن",
+  "nav.siteControls": "عناصر التحكم",
+  "common.buy": "اشترِ"
 };
 
 const zh: Dict = {
@@ -2717,7 +2733,7 @@ const zh: Dict = {
   "notif.styleOnscreenHint": "有新动态时显示简短提示。",
   "notif.styleInbox": "仅收件箱",
   "notif.styleInboxHint": "安静模式 — 新项目只出现在通知铃中。",
-  "notif.soundToggle": "屏幕提醒时播放轻柔提示音",
+  "notif.soundToggle": "新提醒时播放轻柔提示音",
   "deal.deliveredTitle": "卖家已标记交付",
   "deal.deliveredHint": "收到后点击下方。交易会立即完成。卖家结算需管理员批准。",
   "deal.iReceivedIt": "我已收到",
@@ -3029,7 +3045,11 @@ const zh: Dict = {
   "chats.escrowStandout": "与 SocialsFlip 托管沟通付款、交付或纠纷。卖家看不到此会话。",
   "chats.noMessages": "暂无消息 — 打开打个招呼。",
   "chats.open": "打开",
-  "chats.loadFailed": "无法加载聊天"
+  "chats.loadFailed": "无法加载聊天",
+  "nav.themeLight": "浅色模式",
+  "nav.themeDark": "深色模式",
+  "nav.siteControls": "站点控件",
+  "common.buy": "购买"
 };
 
 const ja: Dict = {
@@ -3206,7 +3226,7 @@ const ja: Dict = {
   "freelance.sold": "募集終了",
   "freelance.purchased": "お客さまが購入",
   "freelance.soldTimes": "販売回数",
-  "common.available": "在庫あり",
+  "common.available": "販売中",
   "common.soldOut": "売り切れ",
   "common.loading": "読み込み中…",
   "common.verified": "確認済み",
@@ -3323,7 +3343,7 @@ const ja: Dict = {
   "notif.styleOnscreenHint": "動きがあれば短いトーストを表示します。",
   "notif.styleInbox": "受信箱のみ",
   "notif.styleInboxHint": "静音モード — 新しい項目は通知ベルにだけ表示されます。",
-  "notif.soundToggle": "画面通知と一緒にやさしいチャイムを鳴らす",
+  "notif.soundToggle": "新しい通知で短いチャイムを再生",
   "deal.deliveredTitle": "注文が納品済みになりました",
   "deal.deliveredHint": "受け取ったら下をタップ。取引はすぐ完了します。出品者への支払いは管理者承認待ちです。",
   "deal.iReceivedIt": "受け取りました",
@@ -3635,7 +3655,11 @@ const ja: Dict = {
   "chats.escrowStandout": "支払い・引き渡し・紛争についてSocialsFlipエスクローと話してください。出品者はこのスレッドを見られません。",
   "chats.noMessages": "まだメッセージはありません — 開いて挨拶しましょう。",
   "chats.open": "開く",
-  "chats.loadFailed": "チャットを読み込めませんでした"
+  "chats.loadFailed": "チャットを読み込めませんでした",
+  "nav.themeLight": "ライトモード",
+  "nav.themeDark": "ダークモード",
+  "nav.siteControls": "サイト操作",
+  "common.buy": "購入"
 };
 
 const ru: Dict = {
@@ -3812,7 +3836,7 @@ const ru: Dict = {
   "freelance.sold": "продано",
   "freelance.purchased": "Приобретено клиентами",
   "freelance.soldTimes": "Количество продаж:",
-  "common.available": "в наличии",
+  "common.available": "В наличии",
   "common.soldOut": "Нет в наличии",
   "common.loading": "Загрузка…",
   "common.verified": "Проверено",
@@ -3929,7 +3953,7 @@ const ru: Dict = {
   "notif.styleOnscreenHint": "Короткий тост при новой активности на сайте.",
   "notif.styleInbox": "Только входящие",
   "notif.styleInboxHint": "Тихий режим — новые пункты только в колокольчике.",
-  "notif.soundToggle": "Тихий сигнал вместе с экранными оповещениями",
+  "notif.soundToggle": "Короткий звук при новых уведомлениях",
   "deal.deliveredTitle": "Заказ отмечен как доставленный",
   "deal.deliveredHint": "Нажмите ниже, когда получите. Сделка завершится сразу. Выплата продавцу — после одобрения админа.",
   "deal.iReceivedIt": "Я получил(а)",
@@ -4241,7 +4265,11 @@ const ru: Dict = {
   "chats.escrowStandout": "Обсудите с эскроу SocialsFlip оплату, доставку или споры. Продавцы не видят эту ветку.",
   "chats.noMessages": "Сообщений пока нет — откройте, чтобы поздороваться.",
   "chats.open": "Открыть",
-  "chats.loadFailed": "Не удалось загрузить чаты"
+  "chats.loadFailed": "Не удалось загрузить чаты",
+  "nav.themeLight": "Светлая тема",
+  "nav.themeDark": "Тёмная тема",
+  "nav.siteControls": "Управление сайтом",
+  "common.buy": "Купить"
 };
 
 const fil: Dict = {
@@ -4418,7 +4446,7 @@ const fil: Dict = {
   "freelance.sold": "nabenta",
   "freelance.purchased": "Binili ng mga customer",
   "freelance.soldTimes": "beses na nabenta",
-  "common.available": "available",
+  "common.available": "Available",
   "common.soldOut": "Naubos na",
   "common.loading": "Naglo-load…",
   "common.verified": "Na-verify",
@@ -4535,7 +4563,7 @@ const fil: Dict = {
   "notif.styleOnscreenHint": "Magpakita ng maikling toast kapag may nangyari sa site.",
   "notif.styleInbox": "Inbox lang",
   "notif.styleInboxHint": "Quiet mode — sa notification bell lang lalabas ang bago.",
-  "notif.soundToggle": "Magpatugtog ng malumanay na chime kasama ang on-screen alerts",
+  "notif.soundToggle": "Magpatugtog ng mahinang chime sa mga bagong alert",
   "deal.deliveredTitle": "Na-mark na delivered ang order",
   "deal.deliveredHint": "I-tap sa ibaba kapag natanggap mo na. Agad magiging complete ang deal. Ang payout ng seller ay naghihintay ng admin approval.",
   "deal.iReceivedIt": "Natanggap ko na",
@@ -4847,7 +4875,11 @@ const fil: Dict = {
   "chats.escrowStandout": "Makipag-usap sa SocialsFlip escrow tungkol sa bayad, delivery, o dispute. Hindi nakikita ng mga seller ang thread na ito.",
   "chats.noMessages": "Wala pang mensahe — buksan para mag-hello.",
   "chats.open": "Buksan",
-  "chats.loadFailed": "Hindi ma-load ang mga chat"
+  "chats.loadFailed": "Hindi ma-load ang mga chat",
+  "nav.themeLight": "Light mode",
+  "nav.themeDark": "Dark mode",
+  "nav.siteControls": "Mga control ng site",
+  "common.buy": "Bumili"
 };
 
 const de: Dict = {
@@ -5024,7 +5056,7 @@ const de: Dict = {
   "freelance.sold": "verkauft",
   "freelance.purchased": "Von Kunden gekauft",
   "freelance.soldTimes": "mal verkauft",
-  "common.available": "verfügbar",
+  "common.available": "Verfügbar",
   "common.soldOut": "Ausverkauft",
   "common.loading": "Lädt…",
   "common.verified": "Verifiziert",
@@ -5141,7 +5173,7 @@ const de: Dict = {
   "notif.styleOnscreenHint": "Kurzer Toast bei neuer Aktivität auf der Seite.",
   "notif.styleInbox": "Nur Posteingang",
   "notif.styleInboxHint": "Ruhemodus — neue Einträge nur in der Benachrichtigungsglocke.",
-  "notif.soundToggle": "Leisen Ton bei Bildschirm-Hinweisen abspielen",
+  "notif.soundToggle": "Kurzen Ton bei neuen Benachrichtigungen abspielen",
   "deal.deliveredTitle": "Bestellung als geliefert markiert",
   "deal.deliveredHint": "Tippen Sie unten, wenn Sie es haben. Der Deal wird sofort abgeschlossen. Die Verkäuferauszahlung wartet auf Admin-Freigabe.",
   "deal.iReceivedIt": "Ich habe es erhalten",
@@ -5453,7 +5485,11 @@ const de: Dict = {
   "chats.escrowStandout": "Sprechen Sie mit SocialsFlip-Escrow über Zahlung, Lieferung oder Streitfälle. Verkäufer sehen diesen Thread nicht.",
   "chats.noMessages": "Noch keine Nachrichten — öffnen und Hallo sagen.",
   "chats.open": "Öffnen",
-  "chats.loadFailed": "Chats konnten nicht geladen werden"
+  "chats.loadFailed": "Chats konnten nicht geladen werden",
+  "nav.themeLight": "Hellmodus",
+  "nav.themeDark": "Dunkelmodus",
+  "nav.siteControls": "Seiteneinstellungen",
+  "common.buy": "Kaufen"
 };
 
 const fr: Dict = {
@@ -5630,7 +5666,7 @@ const fr: Dict = {
   "freelance.sold": "vendu",
   "freelance.purchased": "Acheté par des clients",
   "freelance.soldTimes": "fois vendu",
-  "common.available": "disponible",
+  "common.available": "Disponible",
   "common.soldOut": "Épuisé",
   "common.loading": "Chargement…",
   "common.verified": "Vérifié",
@@ -5747,7 +5783,7 @@ const fr: Dict = {
   "notif.styleOnscreenHint": "Afficher un court toast quand quelque chose se passe.",
   "notif.styleInbox": "Boîte seule",
   "notif.styleInboxHint": "Mode silencieux — les nouveautés apparaissent seulement dans la cloche.",
-  "notif.soundToggle": "Jouer une douce sonnerie avec les alertes à l’écran",
+  "notif.soundToggle": "Jouer une note douce pour les nouvelles alertes",
   "deal.deliveredTitle": "Commande marquée comme livrée",
   "deal.deliveredHint": "Appuyez ci-dessous quand vous l’avez. Le deal se termine tout de suite. Le paiement vendeur attend l’approbation admin.",
   "deal.iReceivedIt": "Je l’ai reçu",
@@ -6059,7 +6095,11 @@ const fr: Dict = {
   "chats.escrowStandout": "Parlez avec l’escrow SocialsFlip des paiements, de la livraison ou des litiges. Les vendeurs ne voient pas ce fil.",
   "chats.noMessages": "Pas encore de messages — ouvrez pour dire bonjour.",
   "chats.open": "Ouvrir",
-  "chats.loadFailed": "Impossible de charger les chats"
+  "chats.loadFailed": "Impossible de charger les chats",
+  "nav.themeLight": "Mode clair",
+  "nav.themeDark": "Mode sombre",
+  "nav.siteControls": "Contrôles du site",
+  "common.buy": "Acheter"
 };
 
 const es: Dict = {
@@ -6236,7 +6276,7 @@ const es: Dict = {
   "freelance.sold": "vendido",
   "freelance.purchased": "Comprado por clientes",
   "freelance.soldTimes": "veces vendido",
-  "common.available": "disponible",
+  "common.available": "Disponible",
   "common.soldOut": "Agotado",
   "common.loading": "Cargando…",
   "common.verified": "Verificado",
@@ -6353,7 +6393,7 @@ const es: Dict = {
   "notif.styleOnscreenHint": "Muestra un aviso breve cuando ocurre algo en el sitio.",
   "notif.styleInbox": "Solo bandeja",
   "notif.styleInboxHint": "Modo silencioso — lo nuevo solo aparece en la campana.",
-  "notif.soundToggle": "Reproducir un tono suave con las alertas en pantalla",
+  "notif.soundToggle": "Reproducir un tono suave en alertas nuevas",
   "deal.deliveredTitle": "El pedido se marcó como entregado",
   "deal.deliveredHint": "Toca abajo cuando lo tengas. El trato se completa al instante. El pago al vendedor espera aprobación del admin.",
   "deal.iReceivedIt": "Lo recibí",
@@ -6665,7 +6705,11 @@ const es: Dict = {
   "chats.escrowStandout": "Habla con el escrow de SocialsFlip sobre pagos, entrega o disputas. Los vendedores no ven este hilo.",
   "chats.noMessages": "Aún no hay mensajes — abre para saludar.",
   "chats.open": "Abrir",
-  "chats.loadFailed": "No se pudieron cargar los chats"
+  "chats.loadFailed": "No se pudieron cargar los chats",
+  "nav.themeLight": "Modo claro",
+  "nav.themeDark": "Modo oscuro",
+  "nav.siteControls": "Controles del sitio",
+  "common.buy": "Comprar"
 };
 
 const TABLE: Record<LocaleCode, Dict> = {

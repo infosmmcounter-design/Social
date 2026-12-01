@@ -19,9 +19,11 @@ export function StoreHeader() {
         <nav className="sf-nav">
           <BrandLogo size={38} />
           <span className="sp" />
-          <ThemeToggle />
-          <LanguageSwitcher compact />
-          <NotificationBell />
+          <div className="nav-utils" aria-label={t("nav.siteControls")}>
+            <LanguageSwitcher compact />
+            <ThemeToggle />
+            <NotificationBell />
+          </div>
           <div className="nav-actions">
             <Link className="nav-chip nav-chip-deal" href="/create-deal">
               {t("nav.createDeal")}

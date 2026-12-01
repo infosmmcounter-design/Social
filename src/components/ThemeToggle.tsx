@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLang } from "./LanguageProvider";
 
 type Theme = "light" | "dark";
 
@@ -14,6 +15,7 @@ function applyTheme(theme: Theme) {
 }
 
 export function ThemeToggle() {
+  const { t } = useLang();
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
@@ -30,22 +32,23 @@ export function ThemeToggle() {
   }
 
   const dark = theme === "dark";
+  const label = dark ? t("nav.themeLight") : t("nav.themeDark");
 
   return (
     <button
       type="button"
       className="theme-toggle"
       aria-pressed={dark}
-      aria-label={dark ? "Light mode" : "Dark mode"}
-      title={dark ? "Light mode" : "Dark mode"}
+      aria-label={label}
+      title={label}
       onClick={toggle}
     >
       {dark ? (
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
           <path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z" fill="currentColor" />
         </svg>
       ) : (
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
           <circle cx="12" cy="12" r="4" fill="currentColor" />
           <path
             d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
@@ -56,6 +59,7 @@ export function ThemeToggle() {
           />
         </svg>
       )}
+      <span className="theme-toggle-text">{label}</span>
     </button>
   );
 }

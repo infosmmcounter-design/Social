@@ -172,7 +172,7 @@
   "freelance.sold": "판매완료",
   "freelance.purchased": "고객이 구매함",
   "freelance.soldTimes": "판매 횟수",
-  "common.available": "재고",
+  "common.available": "구매 가능",
   "common.soldOut": "품절",
   "common.loading": "로딩 중…",
   "common.verified": "인증됨",
@@ -289,7 +289,7 @@
   "notif.styleOnscreenHint": "새 활동이 있으면 짧은 토스트를 표시합니다.",
   "notif.styleInbox": "받은편지함만",
   "notif.styleInboxHint": "조용 모드 — 새 항목은 알림 벨에만 표시됩니다.",
-  "notif.soundToggle": "화면 알림과 함께 짧은 알림음 재생",
+  "notif.soundToggle": "새 알림에 짧은 알림음 재생",
   "deal.deliveredTitle": "판매자가 배송 완료로 표시했습니다",
   "deal.deliveredHint": "받았으면 아래를 누르세요. 거래가 바로 완료됩니다. 판매자 정산은 관리자 승인 후입니다.",
   "deal.iReceivedIt": "받았습니다",
@@ -601,5 +601,9 @@
   "chats.escrowStandout": "결제, 전달, 분쟁에 대해 SocialsFlip 에스크로와 대화하세요. 판매자는 이 스레드를 볼 수 없습니다.",
   "chats.noMessages": "아직 메시지가 없습니다 — 열어 인사해 보세요.",
   "chats.open": "열기",
-  "chats.loadFailed": "채팅을 불러올 수 없습니다"
+  "chats.loadFailed": "채팅을 불러올 수 없습니다",
+  "nav.themeLight": "라이트 모드",
+  "nav.themeDark": "다크 모드",
+  "nav.siteControls": "사이트 제어",
+  "common.buy": "구매"
 }

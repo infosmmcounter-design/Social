@@ -172,7 +172,7 @@
   "freelance.sold": "nabenta",
   "freelance.purchased": "Binili ng mga customer",
   "freelance.soldTimes": "beses na nabenta",
-  "common.available": "available",
+  "common.available": "Available",
   "common.soldOut": "Naubos na",
   "common.loading": "Naglo-load…",
   "common.verified": "Na-verify",
@@ -289,7 +289,7 @@
   "notif.styleOnscreenHint": "Magpakita ng maikling toast kapag may nangyari sa site.",
   "notif.styleInbox": "Inbox lang",
   "notif.styleInboxHint": "Quiet mode — sa notification bell lang lalabas ang bago.",
-  "notif.soundToggle": "Magpatugtog ng malumanay na chime kasama ang on-screen alerts",
+  "notif.soundToggle": "Magpatugtog ng mahinang chime sa mga bagong alert",
   "deal.deliveredTitle": "Na-mark na delivered ang order",
   "deal.deliveredHint": "I-tap sa ibaba kapag natanggap mo na. Agad magiging complete ang deal. Ang payout ng seller ay naghihintay ng admin approval.",
   "deal.iReceivedIt": "Natanggap ko na",
@@ -601,5 +601,9 @@
   "chats.escrowStandout": "Makipag-usap sa SocialsFlip escrow tungkol sa bayad, delivery, o dispute. Hindi nakikita ng mga seller ang thread na ito.",
   "chats.noMessages": "Wala pang mensahe — buksan para mag-hello.",
   "chats.open": "Buksan",
-  "chats.loadFailed": "Hindi ma-load ang mga chat"
+  "chats.loadFailed": "Hindi ma-load ang mga chat",
+  "nav.themeLight": "Light mode",
+  "nav.themeDark": "Dark mode",
+  "nav.siteControls": "Mga control ng site",
+  "common.buy": "Bumili"
 }

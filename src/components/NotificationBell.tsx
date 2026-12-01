@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/components/AuthProvider";
 import { useLang } from "@/components/LanguageProvider";
 import { LocaleLink as Link } from "@/components/LocaleLink";
-import { playNotifyChime } from "@/lib/notify-sound";
+import { playNotifyChime, unlockNotifyAudio } from "@/lib/notify-sound";
 
 type Notif = {
   id: number;
@@ -24,6 +24,8 @@ type Prefs = {
 
 type Toast = { id: number; title: string; body: string; href?: string };
 
+const POLL_MS = 8000;
+
 export function NotificationBell() {
   const { user, setUser } = useAuth();
   const { t } = useLang();
@@ -39,7 +41,6 @@ export function NotificationBell() {
   const box = useRef<HTMLDivElement>(null);
   const seenIds = useRef<Set<number>>(new Set());
   const primed = useRef(false);
-
   const load = useCallback(async () => {
     if (!user) return;
     try {
@@ -62,15 +63,19 @@ export function NotificationBell() {
       } else {
         const fresh = list.filter((n) => !seenIds.current.has(n.id) && !n.read);
         for (const n of list) seenIds.current.add(n.id);
-        if (fresh.length && nextPrefs.notifyOnlineStyle === "onscreen") {
+        if (fresh.length) {
           const latest = fresh[0];
-          setToast({
-            id: latest.id,
-            title: latest.title,
-            body: latest.body,
-            href: latest.href,
-          });
-          if (nextPrefs.notifySound) playNotifyChime();
+          if (nextPrefs.notifyOnlineStyle === "onscreen") {
+            setToast({
+              id: latest.id,
+              title: latest.title,
+              body: latest.body,
+              href: latest.href,
+            });
+          }
+          if (nextPrefs.notifySound) {
+            playNotifyChime();
+          }
         }
       }
 
@@ -91,7 +96,7 @@ export function NotificationBell() {
       return;
     }
     load();
-    const id = window.setInterval(() => load(), 20000);
+    const id = window.setInterval(() => load(), POLL_MS);
     return () => window.clearInterval(id);
   }, [user, load]);
 
@@ -106,9 +111,27 @@ export function NotificationBell() {
     function onDoc(e: MouseEvent) {
       if (!box.current?.contains(e.target as Node)) setOpen(false);
     }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
     document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open]);
+
+  useEffect(() => {
+    if (!user) return;
+    const unlock = () => unlockNotifyAudio();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, [user]);
 
   if (!user) return null;
 
@@ -139,7 +162,8 @@ export function NotificationBell() {
       );
       if (d.prefs) setPrefs(d.prefs);
       if (d.user) setUser(d.user);
-      if (next.notifyOnlineStyle === "onscreen" && next.notifySound) {
+      if (next.notifySound) {
+        unlockNotifyAudio();
         playNotifyChime();
       }
     } catch {
@@ -150,13 +174,14 @@ export function NotificationBell() {
   }
 
   return (
-    <div className="notif-bell" ref={box}>
+    <div className={`notif-bell ${open ? "open" : ""}`} ref={box}>
       <button
         type="button"
         className="notif-bell-btn"
         aria-label={t("notif.title")}
         aria-expanded={open}
         onClick={() => {
+          unlockNotifyAudio();
           setOpen((v) => !v);
           if (!open) load();
         }}
@@ -195,96 +220,114 @@ export function NotificationBell() {
       ) : null}
 
       {open ? (
-        <div className="notif-panel" role="dialog" aria-label={t("notif.title")}>
-          <div className="notif-panel-head">
-            <strong>{t("notif.title")}</strong>
-            {unread > 0 ? (
-              <button type="button" className="btn s o" onClick={() => markAll()}>
-                {t("notif.markAll")}
-              </button>
-            ) : null}
-          </div>
-
-          <div className="notif-prefs">
-            <p className="notif-prefs-label">{t("notif.prefsTitle")}</p>
-            <p className="sm mut">{t("notif.prefsHint")}</p>
-            <div className="notif-pref-row" role="radiogroup" aria-label={t("notif.prefsTitle")}>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={prefs.notifyOnlineStyle === "onscreen"}
-                className={prefs.notifyOnlineStyle === "onscreen" ? "on" : ""}
-                disabled={prefsBusy}
-                onClick={() =>
-                  savePrefs({ ...prefs, notifyOnlineStyle: "onscreen" })
-                }
-              >
-                <b>{t("notif.styleOnscreen")}</b>
-                <span>{t("notif.styleOnscreenHint")}</span>
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={prefs.notifyOnlineStyle === "inbox_only"}
-                className={prefs.notifyOnlineStyle === "inbox_only" ? "on" : ""}
-                disabled={prefsBusy}
-                onClick={() =>
-                  savePrefs({ ...prefs, notifyOnlineStyle: "inbox_only" })
-                }
-              >
-                <b>{t("notif.styleInbox")}</b>
-                <span>{t("notif.styleInboxHint")}</span>
-              </button>
+        <>
+          <button
+            type="button"
+            className="notif-backdrop"
+            aria-label={t("notif.dismiss")}
+            onClick={() => setOpen(false)}
+          />
+          <div className="notif-panel" role="dialog" aria-label={t("notif.title")}>
+            <div className="notif-panel-head">
+              <strong>{t("notif.title")}</strong>
+              <div className="notif-panel-head-actions">
+                {unread > 0 ? (
+                  <button type="button" className="btn s o" onClick={() => markAll()}>
+                    {t("notif.markAll")}
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="notif-close"
+                  aria-label={t("notif.dismiss")}
+                  onClick={() => setOpen(false)}
+                >
+                  ×
+                </button>
+              </div>
             </div>
-            <label className="notif-sound">
-              <input
-                type="checkbox"
-                checked={prefs.notifySound && prefs.notifyOnlineStyle === "onscreen"}
-                disabled={prefsBusy || prefs.notifyOnlineStyle === "inbox_only"}
-                onChange={(e) =>
-                  savePrefs({ ...prefs, notifySound: e.target.checked })
-                }
-              />
-              <span>{t("notif.soundToggle")}</span>
-            </label>
-          </div>
 
-          {!items.length ? (
-            <p className="sm mut notif-empty">{t("notif.empty")}</p>
-          ) : (
-            <ul className="notif-list">
-              {items.map((n) => (
-                <li key={n.id} className={n.read ? "" : "unread"}>
-                  {n.href ? (
-                    <Link
-                      href={n.href}
-                      onClick={() => {
-                        if (!n.read) markOne(n.id);
-                        setOpen(false);
-                      }}
-                    >
-                      <b>{n.title}</b>
-                      <span>{n.body}</span>
-                      <small>{new Date(n.createdAt).toLocaleString()}</small>
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      className="notif-plain"
-                      onClick={() => {
-                        if (!n.read) markOne(n.id);
-                      }}
-                    >
-                      <b>{n.title}</b>
-                      <span>{n.body}</span>
-                      <small>{new Date(n.createdAt).toLocaleString()}</small>
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+            <div className="notif-prefs">
+              <p className="notif-prefs-label">{t("notif.prefsTitle")}</p>
+              <p className="sm mut">{t("notif.prefsHint")}</p>
+              <div className="notif-pref-row" role="radiogroup" aria-label={t("notif.prefsTitle")}>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={prefs.notifyOnlineStyle === "onscreen"}
+                  className={prefs.notifyOnlineStyle === "onscreen" ? "on" : ""}
+                  disabled={prefsBusy}
+                  onClick={() =>
+                    savePrefs({ ...prefs, notifyOnlineStyle: "onscreen" })
+                  }
+                >
+                  <b>{t("notif.styleOnscreen")}</b>
+                  <span>{t("notif.styleOnscreenHint")}</span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={prefs.notifyOnlineStyle === "inbox_only"}
+                  className={prefs.notifyOnlineStyle === "inbox_only" ? "on" : ""}
+                  disabled={prefsBusy}
+                  onClick={() =>
+                    savePrefs({ ...prefs, notifyOnlineStyle: "inbox_only" })
+                  }
+                >
+                  <b>{t("notif.styleInbox")}</b>
+                  <span>{t("notif.styleInboxHint")}</span>
+                </button>
+              </div>
+              <label className="notif-sound">
+                <input
+                  type="checkbox"
+                  checked={prefs.notifySound}
+                  disabled={prefsBusy}
+                  onChange={(e) =>
+                    savePrefs({ ...prefs, notifySound: e.target.checked })
+                  }
+                />
+                <span>{t("notif.soundToggle")}</span>
+              </label>
+            </div>
+
+            {!items.length ? (
+              <p className="sm mut notif-empty">{t("notif.empty")}</p>
+            ) : (
+              <ul className="notif-list">
+                {items.map((n) => (
+                  <li key={n.id} className={n.read ? "" : "unread"}>
+                    {n.href ? (
+                      <Link
+                        href={n.href}
+                        onClick={() => {
+                          if (!n.read) markOne(n.id);
+                          setOpen(false);
+                        }}
+                      >
+                        <b>{n.title}</b>
+                        <span>{n.body}</span>
+                        <small>{new Date(n.createdAt).toLocaleString()}</small>
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        className="notif-plain"
+                        onClick={() => {
+                          if (!n.read) markOne(n.id);
+                        }}
+                      >
+                        <b>{n.title}</b>
+                        <span>{n.body}</span>
+                        <small>{new Date(n.createdAt).toLocaleString()}</small>
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
       ) : null}
     </div>
   );

@@ -289,7 +289,7 @@
   "notif.styleOnscreenHint": "اعرض تنبيهاً قصيراً عند حدوث نشاط.",
   "notif.styleInbox": "الصندوق فقط",
   "notif.styleInboxHint": "وضع هادئ — العناصر الجديدة تظهر في جرس الإشعارات فقط.",
-  "notif.soundToggle": "تشغيل نغمة خفيفة مع التنبيهات على الشاشة",
+  "notif.soundToggle": "تشغيل نغمة خفيفة مع التنبيهات الجديدة",
   "deal.deliveredTitle": "تم تعليم الطلب كمُسلَّم",
   "deal.deliveredHint": "اضغط أدناه عند الاستلام. تكتمل الصفقة فوراً. صرف البائع ينتظر موافقة المشرف.",
   "deal.iReceivedIt": "استلمتُه",
@@ -601,5 +601,9 @@
   "chats.escrowStandout": "تحدث مع إسكرو SocialsFlip عن الدفع أو التسليم أو النزاعات. البائعون لا يرون هذا الموضوع.",
   "chats.noMessages": "لا رسائل بعد — افتح للترحيب.",
   "chats.open": "فتح",
-  "chats.loadFailed": "تعذر تحميل المحادثات"
+  "chats.loadFailed": "تعذر تحميل المحادثات",
+  "nav.themeLight": "الوضع الفاتح",
+  "nav.themeDark": "الوضع الداكن",
+  "nav.siteControls": "عناصر التحكم",
+  "common.buy": "اشترِ"
 }
