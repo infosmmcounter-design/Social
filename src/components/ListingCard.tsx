@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CatIcon } from "./Icons";
 import { VerifiedTick } from "./VerifiedTick";
 import { useLang } from "./LanguageProvider";
@@ -60,6 +61,19 @@ function sellerInitial(name: string) {
   return ch ? ch.toUpperCase() : "?";
 }
 
+function sellerAvatarSrc(seller: NonNullable<Props["listing"]["seller"]>) {
+  const raw = (seller.avatarUrl || "").trim();
+  if (!raw) {
+    if (seller.id) return `/api/sellers/${seller.id}/avatar`;
+    return "";
+  }
+  if (raw.startsWith("data:image/") && !raw.startsWith("data:image/svg") && seller.id) {
+    // Prefer the feed-safe API URL if a bulky data URL somehow landed in the card.
+    return `/api/sellers/${seller.id}/avatar`;
+  }
+  return raw;
+}
+
 export function ListingCard({ listing, feePct }: Props) {
   const { t } = useLang();
   const catKey = `cat.${listing.cat}` as MsgKey;
@@ -78,6 +92,8 @@ export function ListingCard({ listing, feePct }: Props) {
   const rating = typeof s?.rating === "number" ? s.rating : 0;
   const reviewCount = typeof s?.reviewCount === "number" ? s.reviewCount : 0;
   const showRating = rating > 0 || reviewCount > 0;
+  const avatarSrc = s ? sellerAvatarSrc(s) : "";
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   return (
     <article className="card lc">
@@ -109,9 +125,17 @@ export function ListingCard({ listing, feePct }: Props) {
           <h3>{listing.title}</h3>
           <div className="lc-seller-row">
             <span className="lc-seller-av" aria-hidden>
-              {s?.avatarUrl ? (
+              {avatarSrc && !avatarFailed ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={s.avatarUrl} alt="" />
+                <img
+                  src={avatarSrc}
+                  alt=""
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => setAvatarFailed(true)}
+                />
               ) : (
                 <span>{sellerInitial(sellerName)}</span>
               )}
