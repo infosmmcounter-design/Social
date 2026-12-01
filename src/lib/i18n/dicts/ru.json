@@ -605,5 +605,6 @@
   "nav.themeLight": "Светлая тема",
   "nav.themeDark": "Тёмная тема",
   "nav.siteControls": "Управление сайтом",
-  "common.buy": "Купить"
+  "common.buy": "Купить",
+  "listing.loadMore": "Показать ещё"
 }

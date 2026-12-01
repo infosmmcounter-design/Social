@@ -163,6 +163,7 @@ export async function POST(req: Request) {
     "instagram",
     "tiktok",
     "facebook",
+    "x",
     "freelance",
     "ai",
     "other",

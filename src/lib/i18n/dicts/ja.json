@@ -605,5 +605,6 @@
   "nav.themeLight": "ライトモード",
   "nav.themeDark": "ダークモード",
   "nav.siteControls": "サイト操作",
-  "common.buy": "購入"
+  "common.buy": "購入",
+  "listing.loadMore": "もっと見る"
 }
