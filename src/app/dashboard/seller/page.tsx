@@ -8,12 +8,12 @@ import { money } from "@/lib/constants";
 import { CatIcon } from "@/components/Icons";
 import { ListingCard } from "@/components/ListingCard";
 import {
-  DEAL_STATUS_LABEL,
-  FREELANCE_GIG_IDEAS,
+    FREELANCE_GIG_IDEAS,
   isFreelanceCategory,
   type Category,
   type DealStatus,
 } from "@/lib/types";
+import { dealStatusKey } from "@/lib/i18n/deal-status";
 import {
   sellFormForCategory,
   showsMonetized,
@@ -1050,7 +1050,7 @@ function SellerDashboardInner() {
               <tr key={o.id}>
                 <td>{o.id}</td>
                 <td>{o.title}</td>
-                <td>{DEAL_STATUS_LABEL[o.status]}</td>
+                <td>{t(dealStatusKey(o.status))}</td>
                 <td>
                   <Link className="btn s o" href={`/deal/${o.id}`}>
                     Chat

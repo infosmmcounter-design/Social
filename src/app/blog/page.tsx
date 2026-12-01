@@ -53,7 +53,7 @@ export default async function BlogPage({
             <p className="mut sm">{p.body.slice(0, 110)}...</p>
           </Link>
         ))}
-        {!posts.length ? <p className="mut">No posts yet.</p> : null}
+        {!posts.length ? <p className="mut">{t(locale, "blog.empty")}</p> : null}
       </div>
     </section>
   );

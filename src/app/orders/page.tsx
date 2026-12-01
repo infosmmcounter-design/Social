@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { money } from "@/lib/constants";
-import { DEAL_STATUS_LABEL, type DealStatus } from "@/lib/types";
+import { type DealStatus } from "@/lib/types";
+import { dealStatusKey } from "@/lib/i18n/deal-status";
 import { useAuth } from "@/components/AuthProvider";
 import { useLang } from "@/components/LanguageProvider";
 import { LocaleLink as Link } from "@/components/LocaleLink";
@@ -102,7 +103,7 @@ export default function OrdersPage() {
                     <td>{o.title}</td>
                     <td>{money(o.total)}</td>
                     <td>
-                      <span className="pill w">{DEAL_STATUS_LABEL[o.status]}</span>
+                      <span className="pill w">{t(dealStatusKey(o.status))}</span>
                     </td>
                     <td>
                       <Link className="btn s o" href={`/deal/${o.id}`}>

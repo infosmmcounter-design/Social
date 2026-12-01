@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { CryptoAsset, CryptoPayStatus } from "@/lib/types";
+import { useLang } from "@/components/LanguageProvider";
+import type { MsgKey } from "@/lib/i18n/messages";
 
 type Pay = {
   orderId: number;
@@ -24,18 +26,25 @@ type Pay = {
   lateNote: string;
 };
 
-const LABEL: Record<CryptoPayStatus, string> = {
-  waiting: "Waiting for Payment",
-  detected: "Payment Detected",
-  confirming: "Confirming Transaction",
-  paid: "Paid",
-  expired: "Expired",
-  underpaid: "Underpaid",
-  overpaid: "Overpaid",
-  late: "Late payment — needs review",
-  needs_review: "Needs review",
-  cancelled: "Cancelled",
+const STATUS_KEY: Record<CryptoPayStatus, MsgKey> = {
+  waiting: "crypto.waiting",
+  detected: "crypto.detected",
+  confirming: "crypto.confirming",
+  paid: "crypto.paid",
+  expired: "crypto.expired",
+  underpaid: "crypto.underpaid",
+  overpaid: "crypto.overpaid",
+  late: "crypto.late",
+  needs_review: "crypto.needsReview",
+  cancelled: "crypto.cancelled",
 };
+
+function fill(template: string, vars: Record<string, string | number>) {
+  return Object.entries(vars).reduce(
+    (s, [k, v]) => s.replaceAll(`{${k}}`, String(v)),
+    template
+  );
+}
 
 export function CryptoCheckout({
   orderId,
@@ -48,6 +57,7 @@ export function CryptoCheckout({
   isBuyer: boolean;
   total?: number;
 }) {
+  const { t } = useLang();
   const [pay, setPay] = useState<Pay | null>(null);
   const [err, setErr] = useState("");
   const [copied, setCopied] = useState("");
@@ -59,14 +69,14 @@ export function CryptoCheckout({
   }, [orderId, email, total]);
 
   useEffect(() => {
-    load().catch((e) => setErr(e instanceof Error ? e.message : "Failed"));
-  }, [load]);
+    load().catch((e) => setErr(e instanceof Error ? e.message : t("crypto.failed")));
+  }, [load, t]);
 
   useEffect(() => {
-    const t = setInterval(() => {
+    const timer = setInterval(() => {
       load().catch(() => undefined);
     }, 8000);
-    return () => clearInterval(t);
+    return () => clearInterval(timer);
   }, [load]);
 
   async function copy(value: string, which: string) {
@@ -87,11 +97,11 @@ export function CryptoCheckout({
       });
       await load();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Failed");
+      setErr(e instanceof Error ? e.message : t("crypto.failed"));
     }
   }
 
-  if (!pay) return <p className="sm mut">{err || "Loading payment…"}</p>;
+  if (!pay) return <p className="sm mut">{err || t("crypto.loading")}</p>;
 
   const open = pay.status === "waiting" || pay.status === "detected" || pay.status === "confirming";
   const done = pay.status === "paid" || pay.orderStatus === "funds_held";
@@ -100,16 +110,18 @@ export function CryptoCheckout({
     <div className="crypto-pay">
       <div className="crypto-pay-head">
         <div>
-          <p className="crypto-kicker">Order #{pay.orderId}</p>
-          <h3>Pay with USDT</h3>
+          <p className="crypto-kicker">
+            {fill(t("crypto.order"), { id: pay.orderId })}
+          </p>
+          <h3>{t("crypto.payWith")}</h3>
         </div>
-        <span className={`pay-pill ${pay.status}`}>{LABEL[pay.status]}</span>
+        <span className={`pay-pill ${pay.status}`}>{t(STATUS_KEY[pay.status])}</span>
       </div>
 
       <p className="crypto-amount">
         {pay.expected} <small>USDT</small>
       </p>
-      <p className="sm">Send this exact amount. It belongs only to this order. No payment countdown.</p>
+      <p className="sm">{t("crypto.exactHint")}</p>
 
       {isBuyer && open && !pay.txHash ? (
         <div className="crypto-nets">
@@ -136,11 +148,9 @@ export function CryptoCheckout({
         className={`crypto-net crypto-net-warn ${pay.network === "USDT_BEP20" ? "bep" : "trc"}`}
         role="alert"
       >
-        <strong>Network check — {pay.networkLabel}</strong>
+        <strong>{fill(t("crypto.networkCheck"), { net: pay.networkLabel })}</strong>
         <span>
-          {pay.network === "USDT_BEP20"
-            ? "Send only USDT on BNB Smart Chain (BEP20). TRC20 / Tron, ERC20, or other networks will not credit this order and funds may be lost."
-            : "Send only USDT on Tron (TRC20). BEP20 / BNB Smart Chain, ERC20, or other networks will not credit this order and funds may be lost."}
+          {pay.network === "USDT_BEP20" ? t("crypto.warnBep") : t("crypto.warnTrc")}
         </span>
       </div>
 
@@ -148,25 +158,25 @@ export function CryptoCheckout({
         <div className="crypto-grid">
           <div className="crypto-qr" dangerouslySetInnerHTML={{ __html: pay.qrSvg }} />
           <div>
-            <label>Receiving address</label>
+            <label>{t("crypto.receivingAddress")}</label>
             <code>{pay.address}</code>
             <div className="row" style={{ marginTop: 8 }}>
               <button className="btn s" type="button" onClick={() => copy(pay.address, "address")}>
-                {copied === "address" ? "Copied" : "Copy address"}
+                {copied === "address" ? t("crypto.copied") : t("crypto.copyAddress")}
               </button>
               <button className="btn s o" type="button" onClick={() => copy(pay.expected, "amount")}>
-                {copied === "amount" ? "Copied" : "Copy amount"}
+                {copied === "amount" ? t("crypto.copied") : t("crypto.copyAmount")}
               </button>
             </div>
           </div>
         </div>
       ) : (
-        <p className="err">Escrow wallet is not configured yet.</p>
+        <p className="err">{t("crypto.notConfigured")}</p>
       )}
 
       {pay.txHash ? (
         <p className="sm">
-          Transaction:{" "}
+          {t("crypto.transaction")}{" "}
           {pay.explorer ? (
             <a href={pay.explorer} target="_blank" rel="noreferrer">
               {pay.txHash.slice(0, 10)}…{pay.txHash.slice(-8)}
@@ -175,23 +185,25 @@ export function CryptoCheckout({
             pay.txHash
           )}
           <br />
-          Confirmations: {pay.confirmations} / {pay.requiredConfirmations}
-          {pay.received ? ` · Received ${pay.received} USDT` : ""}
+          {fill(t("crypto.confirmationsOf"), {
+            n: pay.confirmations,
+            req: pay.requiredConfirmations,
+          })}
+          {pay.received
+            ? ` · ${fill(t("crypto.receivedAmt"), { amt: pay.received })}`
+            : ""}
         </p>
       ) : (
         <p className="sm mut">
-          Status updates on its own. You do not need to upload a screenshot.
-          {pay.network === "USDT_TRC20"
-            ? " TRON usually finalizes in about a minute."
-            : " BNB Smart Chain usually finalizes in about a minute."}
+          {t("crypto.statusAuto")}
+          {pay.network === "USDT_TRC20" ? ` ${t("crypto.tronFast")}` : ` ${t("crypto.bnbFast")}`}
         </p>
       )}
 
-      {done ? <p className="okmsg">Payment confirmed. Funds are held in escrow.</p> : null}
+      {done ? <p className="okmsg">{t("crypto.confirmedHeld")}</p> : null}
       {pay.reason ? <p className="sm">{pay.reason}</p> : null}
       <p className="sm mut">{pay.lateNote}</p>
       {err ? <p className="err">{err}</p> : null}
     </div>
   );
 }
-

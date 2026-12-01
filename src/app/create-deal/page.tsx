@@ -72,26 +72,26 @@ export default function CreateDealPage() {
   return (
     <section className="sec create-deal-page">
       <div className="deal-hero">
-        <p className="deal-hero-kicker">Off-platform buyer · Escrow protected</p>
+        <p className="deal-hero-kicker">{t("createDeal.kicker")}</p>
         <h1>{t("createDeal.title")}</h1>
         <p className="deal-hero-lead">{t("createDeal.sub")}</p>
         <ul className="deal-steps-mini">
-          <li>Fill in the offer details</li>
-          <li>Get a unique escrow payment link</li>
-          <li>Send it to your buyer (WhatsApp, email, Telegram…)</li>
-          <li>Buyer pays USDT into escrow — funds stay held until delivery</li>
+          <li>{t("createDeal.step1")}</li>
+          <li>{t("createDeal.step2")}</li>
+          <li>{t("createDeal.step3")}</li>
+          <li>{t("createDeal.step4")}</li>
         </ul>
       </div>
 
       <div className="card hl-card create-deal-form">
         {!user ? (
           <>
-            <label>Your name (deal creator)</label>
+            <label>{t("createDeal.yourName")}</label>
             <input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
-            <label>Your email</label>
+            <label>{t("createDeal.yourEmail")}</label>
             <input
               type="email"
               value={form.email}
@@ -154,7 +154,7 @@ export default function CreateDealPage() {
             </label>
           </>
         ) : null}
-        <label>Description</label>
+        <label>{t("createDeal.description")}</label>
         <textarea
           rows={4}
           value={form.desc}
@@ -185,7 +185,7 @@ export default function CreateDealPage() {
         />
         {!freelance ? (
           <>
-            <label>Stock</label>
+            <label>{t("createDeal.stock")}</label>
             <input
               type="number"
               min={1}

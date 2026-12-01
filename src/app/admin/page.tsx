@@ -7,11 +7,11 @@ import { api } from "@/lib/api";
 import { money } from "@/lib/constants";
 import {
   CATEGORIES,
-  DEAL_STATUS_LABEL,
-  isFreelanceCategory,
+    isFreelanceCategory,
   type CryptoWallet,
   type DealStatus,
 } from "@/lib/types";
+import { dealStatusKey } from "@/lib/i18n/deal-status";
 import { LocaleLink as Link } from "@/components/LocaleLink";
 import { useLang } from "@/components/LanguageProvider";
 import { withLocalePrefix } from "@/lib/i18n/locale-path";
@@ -251,7 +251,7 @@ export default function AdminPage() {
   }
 
   const [err, setErr] = useState("");
-  const { locale } = useLang();
+  const { t, locale } = useLang();
 
   useEffect(() => {
     if (!loading && (!user || user.role !== "admin"))
@@ -371,9 +371,9 @@ export default function AdminPage() {
     refreshWallets().catch((e) => setErr(e instanceof Error ? e.message : "Failed"));
   }, [tab, user]);
 
-  if (loading || !user) return <p className="sec mut">Loading admin…</p>;
+  if (loading || !user) return <p className="sec mut">{t("admin.loading")}</p>;
   if (user.role !== "admin") {
-    return <p className="sec mut">Redirecting to login…</p>;
+    return <p className="sec mut">{t("admin.redirectLogin")}</p>;
   }
 
   const held = orders.filter((o) =>
@@ -391,37 +391,37 @@ export default function AdminPage() {
   const orderBuckets: { key: OrderBucket; label: string; list: AdminOrder[]; hint: string }[] = [
     {
       key: "pending",
-      label: "Pending",
+      label: t("admin.bucketPending"),
       list: pendingOrders,
       hint: "Payment, escrow, delivery, or release in progress",
     },
     {
       key: "payout",
-      label: `Seller payout (${payoutOrders.length})`,
+      label: `${t("admin.bucketPayout")} (${payoutOrders.length})`,
       list: payoutOrders,
       hint: "Deal complete — approve to credit the seller wallet (not automatic)",
     },
     {
       key: "completed",
-      label: "Completed",
+      label: t("admin.bucketCompleted"),
       list: completedOrders,
       hint: "Finished deals (check payout column / Approve seller payout)",
     },
     {
       key: "disputed",
-      label: "Disputes",
+      label: t("admin.bucketDisputed"),
       list: disputedOrders,
       hint: "Buyer/seller opened a dispute",
     },
     {
       key: "unresponded",
-      label: "Needs admin reply",
+      label: t("admin.bucketUnresponded"),
       list: unrespondedOrders,
       hint: "Last chat message is not from admin, or dispute/release waiting",
     },
     {
       key: "all",
-      label: "All orders",
+      label: t("admin.bucketAll"),
       list: orders,
       hint: "Every order in the system",
     },
@@ -431,20 +431,20 @@ export default function AdminPage() {
     orderBuckets.find((b) => b.key === orderBucket)?.list ?? orders;
 
   const tabs: [Tab, string][] = [
-    ["dash", "Dashboard"],
-    ["orders", `Orders${unrespondedOrders.length ? ` (${unrespondedOrders.length})` : ""}`],
-    ["apps", "Applications"],
-    ["sellers", "Sellers"],
-    ["people", "People & wallets"],
-    ["listings", "Listings"],
-    ["crypto", "Crypto payments"],
-    ["created", "Created deals"],
-    ["chats", "Seller chats"],
-    ["dummy", "Dummy sellers"],
-    ["requests", "Private requests"],
-    ["reviews", "Reviews"],
-    ["blog", "Blog"],
-    ["set", "Settings"],
+    ["dash", t("admin.tabDash")],
+    ["orders", `${t("admin.tabOrders")}${unrespondedOrders.length ? ` (${unrespondedOrders.length})` : ""}`],
+    ["apps", t("admin.tabApps")],
+    ["sellers", t("admin.tabSellers")],
+    ["people", t("admin.tabPeople")],
+    ["listings", t("admin.tabListings")],
+    ["crypto", t("admin.tabCrypto")],
+    ["created", t("admin.tabCreated")],
+    ["chats", t("admin.tabChats")],
+    ["dummy", t("admin.tabDummy")],
+    ["requests", t("admin.tabRequests")],
+    ["reviews", t("admin.tabReviews")],
+    ["blog", t("admin.tabBlog")],
+    ["set", t("admin.tabSet")],
   ];
 
   function renderOrderActions(o: AdminOrder) {
@@ -464,7 +464,7 @@ export default function AdminPage() {
               })
             }
           >
-            Hold funds
+            {t("admin.holdFunds")}
           </button>
         ) : null}
         {o.status === "funds_held" ? (
@@ -480,7 +480,7 @@ export default function AdminPage() {
               })
             }
           >
-            Delivered to buyer
+            {t("admin.delivered")}
           </button>
         ) : null}
         {o.status === "release_requested" || o.status === "credentials_shared" ? (
@@ -505,7 +505,7 @@ export default function AdminPage() {
               )
             }
           >
-            {o.status === "credentials_shared" ? "Force complete" : "Mark complete"}
+            {o.status === "credentials_shared" ? t("admin.forceComplete") : t("admin.markComplete")}
           </button>
         ) : null}
         {o.status === "completed" && !o.sellerPaidAt ? (
@@ -521,12 +521,12 @@ export default function AdminPage() {
               })
             }
           >
-            Approve seller payout
+            {t("admin.approvePayout")}
           </button>
         ) : null}
         {o.status === "completed" && o.sellerPaidAt ? (
           <span className="pill g" title={o.sellerPaidAt || undefined}>
-            Payout approved
+            {t("admin.payoutApproved")}
           </span>
         ) : null}
         {!closed ? (
@@ -589,7 +589,7 @@ export default function AdminPage() {
       <div className="admin-top">
         <div>
           <p className="admin-kicker">SocialsFlip control room</p>
-          <h1 className="admin-title">Admin panel</h1>
+          <h1 className="admin-title">{t("admin.title")}</h1>
           <p className="sm admin-lead">
             Escrow moderation, order queues, approvals, wallets, and seller tools — grouped for faster work.
           </p>
@@ -628,33 +628,33 @@ export default function AdminPage() {
         <>
           <div className="grid admin-stat-grid">
             <div className="card f admin-stat-card">
-              <div className="mut sm">Active escrow volume</div>
+              <div className="mut sm">{t("admin.activeEscrow")}</div>
               <div className="price">
                 {money(held.reduce((a, o) => a + o.total, 0))}
               </div>
             </div>
             <div className="card f admin-stat-card">
-              <div className="mut sm">Fee revenue (completed)</div>
+              <div className="mut sm">{t("admin.feeRevenue")}</div>
               <div className="price">
                 {money(released.reduce((a, o) => a + (o.fee || 0), 0))}
               </div>
             </div>
             <div className="card f admin-stat-card">
-              <div className="mut sm">Seller payouts pending</div>
+              <div className="mut sm">{t("admin.payoutsPending")}</div>
               <div className="price">{payoutOrders.length}</div>
             </div>
             <div className="card f admin-stat-card">
-              <div className="mut sm">New applications</div>
+              <div className="mut sm">{t("admin.newApps")}</div>
               <div className="price">{apps.filter((a) => a.status === "new").length}</div>
             </div>
             <div className="card f admin-stat-card">
-              <div className="mut sm">Live listings</div>
+              <div className="mut sm">{t("admin.liveListings")}</div>
               <div className="price">
                 {listings.filter((l) => l.listed).length}
               </div>
             </div>
           </div>
-          <h2 className="admin-section-title">Order queues</h2>
+          <h2 className="admin-section-title">{t("admin.orderQueues")}</h2>
           <p className="sm mut admin-section-lead">
             Jump straight into pending, completed, disputed, or admin-unanswered deals.
           </p>
@@ -1812,7 +1812,7 @@ export default function AdminPage() {
                                 : "w"
                           }`}
                         >
-                          {DEAL_STATUS_LABEL[o.status]}
+                          {t(dealStatusKey(o.status))}
                         </span>
                       </td>
                       <td>

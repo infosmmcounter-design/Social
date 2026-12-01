@@ -4,7 +4,8 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useParams, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { money } from "@/lib/constants";
-import { DEAL_STATUS_LABEL, type DealStatus } from "@/lib/types";
+import { type DealStatus } from "@/lib/types";
+import { dealStatusKey } from "@/lib/i18n/deal-status";
 import { useAuth } from "@/components/AuthProvider";
 import { useLang } from "@/components/LanguageProvider";
 import { LocaleLink as Link } from "@/components/LocaleLink";
@@ -195,7 +196,7 @@ function DealInner() {
         json: { status, action, email: emailQ || order?.buyerEmail },
       });
       await load();
-      setMsg(action === "accept" ? "Seller accepted the deal." : `Status → ${DEAL_STATUS_LABEL[status]}`);
+      setMsg(action === "accept" ? "Seller accepted the deal." : `Status → ${t(dealStatusKey(status))}`);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Failed");
     }
@@ -312,7 +313,7 @@ function DealInner() {
         Deal #{order.id}: {order.title}
       </h1>
       <p className="sm mut">
-        Status: <b>{DEAL_STATUS_LABEL[order.status]}</b> · Qty {order.qty || 1} ·{" "}
+        Status: <b>{t(dealStatusKey(order.status))}</b> · Qty {order.qty || 1} ·{" "}
         {order.coin}
       </p>
       <div className="hl-card deal-hold">
@@ -339,11 +340,11 @@ function DealInner() {
       <div className="steps">
         {steps.map((s) => (
           <span key={s} className={order.status === s ? "on" : ""}>
-            {DEAL_STATUS_LABEL[s]}
+            {t(dealStatusKey(s))}
           </span>
         ))}
         {order.status === "disputed" ? (
-          <span className="on">{DEAL_STATUS_LABEL.disputed}</span>
+          <span className="on">{t(dealStatusKey("disputed"))}</span>
         ) : null}
       </div>
 

@@ -112,8 +112,8 @@ function AccountInner() {
       setEditing(true);
       setMsg(
         user.google
-          ? "Welcome. Your name and username were created from Google. Edit anything below, then save."
-          : "Welcome. Your profile is ready. Edit your name or details below anytime."
+          ? t("account.welcomeGoogle")
+          : t("account.welcomeReady")
       );
     }
     api<{ balance: number; deposits: Deposit[] }>("/api/wallet")
@@ -163,7 +163,7 @@ function AccountInner() {
         json: { name: name || user.name, country, bio, phone, avatarUrl },
       });
       setUser(d.user);
-      setMsg("Profile photo saved.");
+      setMsg(t("account.photoSaved"));
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Failed");
     }
@@ -236,11 +236,11 @@ function AccountInner() {
   const publicHref = `/seller/${user.id}`;
   async function submitId(file: File) {
     if (!file.type.startsWith("image/")) {
-      setErr("Choose a photo of your ID card.");
+      setErr(t("account.idChoosePhoto"));
       return;
     }
     if (file.size > 2_000_000) {
-      setErr("Use a photo under 2MB.");
+      setErr(t("account.idUnder2mb"));
       return;
     }
     const image = await new Promise<string>((resolve, reject) => {
@@ -257,7 +257,7 @@ function AccountInner() {
       );
       setUser(d.user);
       setNow(Date.now());
-      setMsg(d.message || "ID submitted. Verification in progress.");
+      setMsg(d.message || t("account.idSubmitted"));
       setPanel("verify");
     } catch (ex) {
       setErr(ex instanceof Error ? ex.message : "Upload failed");
@@ -271,48 +271,48 @@ function AccountInner() {
     hint?: string;
     accent?: string;
   }[] = [
-    { href: dashHref, label: "My dashboard", hint: "Orders, listings, and seller tools" },
+    { href: dashHref, label: t("account.menuDashboard"), hint: t("account.menuDashboardHint") },
     ...(isSeller
       ? [
           {
             id: "listings" as const,
-            label: "My listings",
+            label: t("account.menuListings"),
             hint: myListings.length
-              ? `${myListings.length} live or draft`
-              : "Publish and edit your gigs",
+              ? t("account.menuListingsLive").replace("{n}", String(myListings.length))
+              : t("account.menuListingsHint"),
           },
         ]
       : []),
-    { href: "/deals", label: "My deals", hint: "Escrow rooms and status" },
+    { href: "/deals", label: t("account.menuDeals"), hint: t("account.menuDealsHint") },
     {
       id: "verify",
-      label: "Verification",
+      label: t("account.menuVerify"),
       hint: user.verified
-        ? "Verified"
+        ? t("account.menuVerifyOk")
         : user.idStatus === "pending"
-          ? "In progress"
-          : "Not verified",
+          ? t("account.menuVerifyPending")
+          : t("account.menuVerifyNone"),
       accent: user.verified ? "ok" : "warn",
     },
-    { id: "notes", label: "Notifications", hint: "Wallet and deal alerts" },
-    { href: "/chats", label: "Chats", hint: "Seller rooms and escrow support" },
-    { href: "/help", label: "Help & support", hint: "Talk to SocialsFlip escrow" },
+    { id: "notes", label: t("account.menuNotif"), hint: t("account.menuNotifHint") },
+    { href: "/chats", label: t("account.menuChats"), hint: t("account.menuChatsHint") },
+    { href: "/help", label: t("account.menuHelp"), hint: t("account.menuHelpHint") },
     ...(isSeller
       ? [
           {
             href: publicHref,
-            label: "View my public profile",
-            hint: "What buyers see on your seller page",
+            label: t("account.menuPublic"),
+            hint: t("account.menuPublicHint"),
           },
         ]
       : [
           {
             href: "/dashboard/seller",
-            label: "Become a seller",
-            hint: "List accounts and freelance gigs",
+            label: t("account.menuBecomeSeller"),
+            hint: t("account.menuBecomeSellerHint"),
           },
         ]),
-    { id: "settings", label: "Settings", hint: "Password, backup code, account" },
+    { id: "settings", label: t("account.menuSettings"), hint: t("account.menuSettingsHint") },
   ];
 
   return (
@@ -322,7 +322,7 @@ function AccountInner() {
 
       <header className="acc-hero">
         <div className="acc-hero-top">
-          <label className="acc-av-wrap" title="Change photo">
+          <label className="acc-av-wrap" title={t("account.changePhoto")}>
             <span className="account-av acc-av" aria-hidden>
               {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : initial}
             </span>
@@ -347,7 +347,7 @@ function AccountInner() {
                 : user.role === "seller"
                   ? t("account.seller")
                   : t("account.buyer")}
-              {user.verified ? " · Verified" : ""}
+              {user.verified ? ` · ${t("account.verified")}` : ""}
               {user.country ? ` · ${user.country}` : ""}
             </p>
             <h1>
@@ -364,15 +364,15 @@ function AccountInner() {
             className="acc-glass-btn"
             onClick={() => setEditing((v) => !v)}
           >
-            {editing ? "Close editor" : "Edit profile"}
+            {editing ? t("account.closeEditor") : t("account.editProfile")}
           </button>
           {isSeller ? (
             <Link className="acc-glass-btn" href={publicHref}>
-              View profile
+              {t("account.viewProfile")}
             </Link>
           ) : (
             <Link className="acc-glass-btn" href="/dashboard/seller">
-              Start selling
+              {t("account.startSelling")}
             </Link>
           )}
         </div>
@@ -382,8 +382,8 @@ function AccountInner() {
           onClick={() => setDepositOpen(true)}
         >
           <span>
-            <b>Wallet</b>
-            <small>Deposit · withdraw · history · auto-credit</small>
+            <b>{t("wallet.title")}</b>
+            <small>{t("account.walletStrip")}</small>
           </span>
           <em>
             {money(balance)} <span aria-hidden>›</span>
@@ -393,9 +393,9 @@ function AccountInner() {
 
       {editing ? (
         <form className="card hl-card acc-edit-card" onSubmit={saveProfile}>
-          <p className="acc-kicker dark">Profile editor</p>
-          <h2 style={{ marginTop: 0 }}>Edit your public details</h2>
-          <label>Profile photo or icon</label>
+          <p className="acc-kicker dark">{t("account.profileEditor")}</p>
+          <h2 style={{ marginTop: 0 }}>{t("account.editPublic")}</h2>
+          <label>{t("account.photoOrIcon")}</label>
           <div className="emoji-row">
             {ICONS.map((emoji) => (
               <button key={emoji} type="button" onClick={() => saveAvatar(iconAvatar(emoji))}>
@@ -472,15 +472,15 @@ function AccountInner() {
           <li className={user.verified ? "on" : ""}>
             <span aria-hidden>{user.verified ? "✓" : "○"}</span>{" "}
             {user.verified
-              ? "ID verified"
+              ? t("account.idVerified")
               : user.idStatus === "pending"
-                ? "ID verification in progress"
-                : "ID not verified"}
+                ? t("account.idPending")
+                : t("account.idNone")}
           </li>
         </ul>
       </div>
 
-      <nav className="acc-menu" aria-label="Account menu">
+      <nav className="acc-menu" aria-label={t("account.menuAria")}>
         {menuRows.map((row) => {
           const active = row.id && panel === row.id;
           const inner = (
@@ -630,12 +630,12 @@ function AccountInner() {
         <div className="acc-help-list">
           {(
             [
-              ["how", "How to use SocialsFlip"],
-              ["escrow", "How escrow works"],
-              ["fees", "Fees & trust levels"],
-              ["rules", "Rules & safety"],
-              ["chats", "Chat previews"],
-              ["help", "Open help desk"],
+              ["how", t("account.guideHow")],
+              ["escrow", t("account.guideEscrow")],
+              ["fees", t("account.guideFees")],
+              ["rules", t("account.guideRules")],
+              ["chats", t("account.guideChats")],
+              ["help", t("account.guideHelp")],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -778,11 +778,11 @@ function AccountInner() {
               }
             }}
           >
-            <label>Current password</label>
+            <label>{t("account.currentPassword")}</label>
             <input type="password" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} />
-            <label>New password</label>
+            <label>{t("account.newPassword")}</label>
             <input type="password" value={nextPw} onChange={(e) => setNextPw(e.target.value)} />
-            <button className="btn" type="submit" style={{ marginTop: 10 }}>Update password</button>
+            <button className="btn" type="submit" style={{ marginTop: 10 }}>{t("account.updatePassword")}</button>
           </form>
           <form
             style={{ marginTop: 16 }}
@@ -798,7 +798,7 @@ function AccountInner() {
                 });
                 setFreshCode(d.backupCode);
                 setBackupPw("");
-                setMsg("New backup code ready. The old code no longer works.");
+                setMsg(t("account.backupReady"));
               } catch (ex) {
                 setErr(ex instanceof Error ? ex.message : "Failed");
               }
@@ -810,7 +810,7 @@ function AccountInner() {
               type="password"
               value={backupPw}
               onChange={(e) => setBackupPw(e.target.value)}
-              placeholder="Current password"
+              placeholder={t("account.currentPassword")}
             />
             <button className="btn o" type="submit" style={{ marginTop: 10 }}>
               {t("auth.newBackup")}
@@ -823,7 +823,7 @@ function AccountInner() {
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              if (!confirm("Delete this account?")) return;
+              if (!confirm(t("account.deleteConfirm"))) return;
               setErr("");
               try {
                 await api("/api/account/delete", {
@@ -836,9 +836,9 @@ function AccountInner() {
               }
             }}
           >
-            <label>Delete account</label>
-            <input type="password" value={deletePw} onChange={(e) => setDeletePw(e.target.value)} placeholder="Password" />
-            <button className="btn d" type="submit" style={{ marginTop: 10 }}>Delete account</button>
+            <label>{t("account.deleteAccount")}</label>
+            <input type="password" value={deletePw} onChange={(e) => setDeletePw(e.target.value)} placeholder={t("account.password")} />
+            <button className="btn d" type="submit" style={{ marginTop: 10 }}>{t("account.deleteAccount")}</button>
           </form>
         </div>
       ) : null}
