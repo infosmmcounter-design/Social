@@ -11,6 +11,13 @@ import {
   type CryptoWallet,
   type StoreData,
 } from "@/lib/types";
+import {
+  buildWalletActivity,
+  createWithdrawal,
+  creditUser,
+  ensureWalletCollections,
+  roundUsd,
+} from "@/lib/wallet/ledger";
 
 /** Always expose TRC20 + BEP20 for deposits (saved address, else platform default). */
 function depositWallets(store: StoreData): CryptoWallet[] {
@@ -50,34 +57,104 @@ export async function GET() {
   }
   let store = await readStore();
   const waiting = (store.walletDeposits || []).some(
-    (d) => d.userId === auth.user!.id && d.status === "pending" && d.expectedMicro
+    (d) => d.userId === auth.user!.id && d.status === "pending"
   );
   if (waiting) {
     try {
-      await scanCryptoPayments();
+      await scanCryptoPayments({ force: true, lookbackMs: 48 * 60 * 60 * 1000 });
       store = await readStore();
     } catch {
       /* show the last saved balance if a chain read fails */
     }
   }
-  const me = store.users.find((u) => u.id === auth.user!.id);
-  const deposits = (store.walletDeposits || [])
-    .filter((d) => d.userId === auth.user!.id)
-    .sort((a, b) => b.id - a.id);
+  const activity = buildWalletActivity(store, auth.user.id);
   return NextResponse.json({
-    balance: Number(me?.walletBalance || 0),
-    deposits,
+    balance: activity.balance,
+    available: activity.available,
+    pendingDeposit: activity.pendingDeposit,
+    pendingWithdraw: activity.pendingWithdraw,
+    deposits: activity.deposits,
+    withdrawals: activity.withdrawals,
+    ledger: activity.ledger,
+    inProgress: activity.inProgress,
+    refunds: activity.refunds,
+    canceled: activity.canceled,
     wallets: depositWallets(store),
   });
 }
 
-/** Ask admin to credit the personal wallet after a USDT transfer. */
+/** Deposit watch, withdraw request, or cancel a pending withdrawal. */
 export async function POST(req: Request) {
   const auth = await requireUser(["buyer", "seller", "admin"]);
   if (auth.error || !auth.user) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
   const body = await req.json();
+  const action = String(body.action || "deposit");
+
+  if (action === "withdraw") {
+    try {
+      let row = null as ReturnType<typeof createWithdrawal> | null;
+      await updateStore((data) => {
+        row = createWithdrawal(
+          data,
+          auth.user!.id,
+          Number(body.amount),
+          body.network as CryptoAsset,
+          String(body.address || "")
+        );
+      });
+      return NextResponse.json({
+        ok: true,
+        withdrawal: row,
+        message:
+          "Withdrawal requested. Escrow will send USDT to your address. Balance is held until paid or canceled.",
+      });
+    } catch (e) {
+      return NextResponse.json(
+        { error: e instanceof Error ? e.message : "Failed" },
+        { status: 400 }
+      );
+    }
+  }
+
+  if (action === "cancel_withdraw") {
+    try {
+      await updateStore((data) => {
+        ensureWalletCollections(data);
+        const wd = (data.walletWithdrawals || []).find(
+          (w) => w.id === Number(body.withdrawalId) && w.userId === auth.user!.id
+        );
+        if (!wd) throw new Error("Withdrawal not found.");
+        if (wd.status !== "pending") {
+          throw new Error("Only pending withdrawals can be canceled.");
+        }
+        wd.status = "canceled";
+        wd.updatedAt = new Date().toISOString();
+        wd.note = "Canceled by user";
+        creditUser(data, auth.user!.id, wd.amount, "withdrawal_cancel", {
+          status: "canceled",
+          note: `Withdrawal #${wd.id} canceled — balance restored`,
+          withdrawalId: wd.id,
+          network: wd.network,
+          address: wd.address,
+        });
+        const led = (data.walletLedger || []).find((e) => e.id === wd.ledgerId);
+        if (led) {
+          led.status = "canceled";
+          led.updatedAt = new Date().toISOString();
+        }
+      });
+    } catch (e) {
+      return NextResponse.json(
+        { error: e instanceof Error ? e.message : "Failed" },
+        { status: 400 }
+      );
+    }
+    return NextResponse.json({ ok: true, message: "Withdrawal canceled. Balance restored." });
+  }
+
+  // Default: start a deposit watch
   const amount = Number(body.amount);
   const network = String(body.network || "") as CryptoAsset;
   if (!Number.isFinite(amount) || amount <= 0 || amount > 100000) {
@@ -105,9 +182,9 @@ export async function POST(req: Request) {
       } else {
         data.settings.cryptoWallets.push({ ...wallet, enabled: true });
       }
-      if (!data.walletDeposits) data.walletDeposits = [];
+      ensureWalletCollections(data);
       // Drop other-network pending watches so the user can freely switch TRC20 ↔ BEP20.
-      for (const d of data.walletDeposits) {
+      for (const d of data.walletDeposits!) {
         if (
           d.userId === auth.user!.id &&
           d.status === "pending" &&
@@ -123,10 +200,10 @@ export async function POST(req: Request) {
       const now = Date.now();
       const expiresAt = new Date(now + 7 * 86_400_000).toISOString();
       const id = nextId(data);
-      data.walletDeposits.push({
+      data.walletDeposits!.push({
         id,
         userId: auth.user!.id,
-        amount,
+        amount: roundUsd(amount),
         note: `Watching ${network === "USDT_BEP20" ? "BEP20" : "TRC20"} — balance updates after confirmations`,
         status: "pending",
         createdAt: new Date(now).toISOString(),
@@ -136,6 +213,7 @@ export async function POST(req: Request) {
         txHash: null,
         expiresAt,
         confirmations: 0,
+        ledgerId: null,
       });
       created = {
         id,
@@ -150,6 +228,12 @@ export async function POST(req: Request) {
       { error: e instanceof Error ? e.message : "Failed" },
       { status: 400 }
     );
+  }
+  // Kick a scan so a transfer already on-chain can clear quickly.
+  try {
+    await scanCryptoPayments({ force: true, lookbackMs: 48 * 60 * 60 * 1000 });
+  } catch {
+    /* user can refresh; cron / next GET will retry */
   }
   return NextResponse.json({
     ok: true,

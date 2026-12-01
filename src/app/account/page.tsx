@@ -10,6 +10,7 @@ import { useLang } from "@/components/LanguageProvider";
 import { StartEscrowChat } from "@/components/StartEscrowChat";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { ListingCard } from "@/components/ListingCard";
+import { WalletHub } from "@/components/WalletHub";
 
 type Deposit = {
   id: number;
@@ -32,13 +33,6 @@ function iconAvatar(emoji: string) {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-function exactAmount(d: Deposit) {
-  if (!d.expectedMicro) return d.amount.toFixed(2);
-  return (Number(d.expectedMicro) / 1_000_000).toFixed(6);
-}
-
-type WalletAddr = { asset: string; network: string; address: string; label?: string };
-
 function AccountInner() {
   const { user, loading, refresh, setUser, logout } = useAuth();
   const { t } = useLang();
@@ -51,16 +45,11 @@ function AccountInner() {
   const [editing, setEditing] = useState(false);
   const [balance, setBalance] = useState(0);
   const [deposits, setDeposits] = useState<Deposit[]>([]);
-  const [amount, setAmount] = useState("");
-  const [net, setNet] = useState<"USDT_TRC20" | "USDT_BEP20">("USDT_TRC20");
-  const [qr, setQr] = useState("");
   const [depositOpen, setDepositOpen] = useState(false);
-  const [sawPending, setSawPending] = useState(false);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [now, setNow] = useState(Date.now());
   const askedVerify = useRef(false);
-  const [wallets, setWallets] = useState<WalletAddr[]>([]);
   const [panel, setPanel] = useState<
     | "notes"
     | "help"
@@ -104,7 +93,6 @@ function AccountInner() {
       } | null;
     }[]
   >([]);
-  const [copied, setCopied] = useState<"addr" | "amt" | "">("");
   const [feePct, setFeePct] = useState(ESCROW_FEE_PCT);
 
   useEffect(() => {
@@ -128,11 +116,10 @@ function AccountInner() {
           : "Welcome. Your profile is ready. Edit your name or details below anytime."
       );
     }
-    api<{ balance: number; deposits: Deposit[]; wallets?: WalletAddr[] }>("/api/wallet")
+    api<{ balance: number; deposits: Deposit[] }>("/api/wallet")
       .then((d) => {
         setBalance(d.balance);
         setDeposits(d.deposits || []);
-        setWallets(d.wallets || []);
       })
       .catch(() => undefined);
     api<{ chats: typeof chats }>("/api/chats")
@@ -144,49 +131,6 @@ function AccountInner() {
         .catch(() => setMyListings([]));
     }
   }, [user, welcome]);
-
-  // Only treat a pending deposit as "locking" the UI for the selected network —
-  // users can freely switch TRC20 ↔ BEP20 and copy the other address.
-  const openDep = deposits.find(
-    (d) =>
-      d.status === "pending" &&
-      d.expectedMicro &&
-      d.address &&
-      (!d.network || d.network === net)
-  );
-  useEffect(() => {
-    if (openDep) setSawPending(true);
-  }, [openDep]);
-  const openDepId = openDep?.id || 0;
-  const selectedWallet = wallets.find((w) => w.asset === net) || null;
-  const showAddress = openDep?.address || selectedWallet?.address || "";
-  const activeNet = (openDep?.network || net) as "USDT_TRC20" | "USDT_BEP20";
-  const isBep = activeNet === "USDT_BEP20";
-  const netShort = isBep ? "BEP20" : "TRC20";
-  const netLabel = isBep
-    ? "USDT · BNB Smart Chain (BEP20)"
-    : "USDT · Tron (TRC20)";
-  const netDetail = isBep ? "BNB Smart Chain · BSC / BEP20" : "Tron · TRC20";
-
-  function shortAddr(addr: string) {
-    const a = (addr || "").trim();
-    if (a.length < 16) return a;
-    return `${a.slice(0, 8)}…${a.slice(-6)}`;
-  }
-
-  useEffect(() => {
-    if (!user || !openDepId) return;
-    const id = window.setInterval(() => {
-      api<{ balance: number; deposits: Deposit[]; wallets?: WalletAddr[] }>("/api/wallet")
-        .then((d) => {
-          setBalance(d.balance);
-          setDeposits(d.deposits || []);
-          setWallets(d.wallets || []);
-        })
-        .catch(() => undefined);
-    }, 8000);
-    return () => window.clearInterval(id);
-  }, [user, openDepId]);
 
   useEffect(() => {
     if (user?.idStatus !== "pending") return;
@@ -208,22 +152,6 @@ function AccountInner() {
     askedVerify.current = true;
     refresh();
   }, [user?.idStatus, verifyRemain, refresh]);
-
-  useEffect(() => {
-    if (!showAddress || !depositOpen) {
-      setQr("");
-      return;
-    }
-    let stop = false;
-    import("qrcode").then((QR) =>
-      QR.toString(showAddress, { type: "svg", margin: 1, width: 176 }).then((svg) => {
-        if (!stop) setQr(svg);
-      })
-    );
-    return () => {
-      stop = true;
-    };
-  }, [showAddress, depositOpen]);
 
   async function saveAvatar(avatarUrl: string) {
     if (!user) return;
@@ -268,26 +196,6 @@ function AccountInner() {
       await refresh();
       setEditing(false);
       setMsg(t("account.saved"));
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Failed");
-    }
-  }
-
-  async function deposit(e: React.FormEvent) {
-    e.preventDefault();
-    setErr("");
-    setMsg("");
-    try {
-      const d = await api<{ message: string }>("/api/wallet", {
-        method: "POST",
-        json: { amount: Number(amount), network: net },
-      });
-      setMsg(d.message);
-      setAmount("");
-      const w = await api<{ balance: number; deposits: Deposit[]; wallets?: WalletAddr[] }>("/api/wallet");
-      setWallets(w.wallets || []);
-      setBalance(w.balance);
-      setDeposits(w.deposits || []);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Failed");
     }
@@ -475,7 +383,7 @@ function AccountInner() {
         >
           <span>
             <b>Wallet</b>
-            <small>Add USDT · auto-credit after confirmations</small>
+            <small>Deposit · withdraw · history · auto-credit</small>
           </span>
           <em>
             {money(balance)} <span aria-hidden>›</span>
@@ -710,224 +618,11 @@ function AccountInner() {
         </div>
       ) : null}
 
-      {depositOpen ? (
-        <div className="dep-modal" role="dialog" aria-label="Add funds">
-          <div className="dep-modal-card dep-premium">
-            <div className="dep-premium-head">
-              <button type="button" className="btn s o" onClick={() => setDepositOpen(false)}>
-                ← Back
-              </button>
-              <h2>Add funds</h2>
-            </div>
-
-            <p className="dep-pick-label">Pick one deposit lane</p>
-            <p className="sm mut" style={{ margin: "0 0 10px" }}>
-              TRC20 and BEP20 are different doors. Open one lane, copy that address only, then send USDT on that chain.
-            </p>
-            <div className="dep-lane-pick" role="radiogroup" aria-label="USDT network">
-              {(["USDT_TRC20", "USDT_BEP20"] as const).map((asset) => {
-                const w = wallets.find((x) => x.asset === asset);
-                const on = net === asset;
-                const bep = asset === "USDT_BEP20";
-                return (
-                  <button
-                    key={asset}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    className={`dep-lane ${bep ? "bep" : "trc"} ${on ? "on" : ""} ${w?.address ? "" : "off"}`}
-                    onClick={() => {
-                      if (!w?.address) {
-                        setErr(
-                          bep
-                            ? "BEP20 address is not ready yet. Contact escrow."
-                            : "TRC20 address is not ready yet. Contact escrow."
-                        );
-                        return;
-                      }
-                      setErr("");
-                      setNet(asset);
-                      setMsg(
-                        bep
-                          ? "BEP20 lane open — use the BNB Smart Chain address below."
-                          : "TRC20 lane open — use the Tron address below."
-                      );
-                    }}
-                  >
-                    <span className="dep-lane-mark" aria-hidden>
-                      {bep ? "BSC" : "TRX"}
-                    </span>
-                    <span className="dep-lane-body">
-                      <span className="dep-lane-title">
-                        <b>{bep ? "USDT · BEP20" : "USDT · TRC20"}</b>
-                        {on ? <em>Active lane</em> : <em className="idle">Tap to open</em>}
-                      </span>
-                      <span className="dep-lane-chain">
-                        {bep ? "BNB Smart Chain only" : "Tron network only"}
-                      </span>
-                      <code className="dep-lane-addr">
-                        {w?.address ? shortAddr(w.address) : "Address not set"}
-                      </code>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {showAddress ? (
-              <div className={`dep-stage ${isBep ? "bep" : "trc"}`}>
-                <div className="dep-stage-ribbon">
-                  <span className="dep-stage-dot" aria-hidden />
-                  <div>
-                    <strong>{netShort} deposit window</strong>
-                    <span>{netDetail} · auto-credit after confirmations</span>
-                  </div>
-                </div>
-                {qr ? (
-                  <div className="dep-qr-wrap">
-                    <div className="crypto-qr" dangerouslySetInnerHTML={{ __html: qr }} />
-                    <span className="sm mut">Scan · {netShort} USDT only</span>
-                  </div>
-                ) : null}
-                <h3>Send USDT here · {netShort}</h3>
-                <div className="dep-addr-row">
-                  <code className="dep-addr">{showAddress}</code>
-                  <button
-                    type="button"
-                    className={`dep-copy ${isBep ? "bep" : "trc"}`}
-                    aria-label={`Copy ${netShort} address`}
-                    onClick={async () => {
-                      await navigator.clipboard.writeText(showAddress);
-                      setCopied("addr");
-                      setMsg(`Copied ${netShort} address`);
-                      window.setTimeout(() => setCopied(""), 2000);
-                    }}
-                  >
-                    {copied === "addr" ? "✓" : "⧉"}
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  className={`dep-copy-full ${isBep ? "bep" : "trc"}`}
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(showAddress);
-                    setCopied("addr");
-                    setMsg(`Copied ${netShort} address`);
-                    window.setTimeout(() => setCopied(""), 2000);
-                  }}
-                >
-                  {copied === "addr" ? `Copied ${netShort} address` : `Copy ${netShort} address`}
-                </button>
-                <span className={`dep-net-badge ${isBep ? "bep" : "trc"}`}>{netLabel}</span>
-              </div>
-            ) : (
-              <p className="err">
-                {isBep ? "BEP20" : "TRC20"} wallet is not ready yet. Try the other network or contact escrow.
-              </p>
-            )}
-
-            <ul className="dep-tips">
-              <li>
-                <span className="dep-tip-ico warn" aria-hidden>!</span>
-                <span>
-                  <b>Only USDT on {netDetail}.</b> Sending on the wrong network (or another coin) can lose the funds.
-                </span>
-              </li>
-              <li>
-                <span className="dep-tip-ico zap" aria-hidden>~</span>
-                <span>
-                  Balance updates automatically after network confirmations — you can close this page after sending.
-                </span>
-              </li>
-              <li>
-                <span className="dep-tip-ico lock" aria-hidden>●</span>
-                <span>
-                  Tap TRC20 or BEP20 above anytime. The address and copy button always match the selected network.
-                </span>
-              </li>
-            </ul>
-
-            {!openDep ? (
-              <form className="dep-amount-form" onSubmit={deposit}>
-                <label>{t("account.depositAmount")}</label>
-                <p className="sm mut">
-                  Amount you will send on <b>{netShort}</b> so we can match your transfer.
-                </p>
-                <input
-                  type="number"
-                  min="1"
-                  step="0.01"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  placeholder="10"
-                  required
-                />
-                <button className="btn buy-go" type="submit" style={{ marginTop: 12 }}>
-                  Watch {netShort} deposit
-                </button>
-              </form>
-            ) : (
-              <div className={`dep-watch-card ${isBep ? "bep" : "trc"}`}>
-                <p className="sm" style={{ margin: 0 }}>
-                  Watching for your USDT on <b>{netShort}</b>. Round amounts like $10 also match when you are the only open deposit on this network.
-                </p>
-                <div className="dep-exact-row">
-                  <div>
-                    <span className="sm mut">Best-match amount · {netShort}</span>
-                    <p className="dep-exact">{exactAmount(openDep)} USDT</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn s"
-                    onClick={async () => {
-                      await navigator.clipboard.writeText(exactAmount(openDep));
-                      setCopied("amt");
-                      setMsg("Amount copied.");
-                      window.setTimeout(() => setCopied(""), 2000);
-                    }}
-                  >
-                    {copied === "amt" ? "Copied" : "Copy amount"}
-                  </button>
-                </div>
-                <p className="sm mut">
-                  {openDep.note}
-                  {openDep.confirmations ? ` · ${openDep.confirmations} confirmations` : ""}
-                </p>
-              </div>
-            )}
-
-            {sawPending && !openDep ? (
-              <p className="okmsg">Deposit received. Your wallet balance is {money(balance)}.</p>
-            ) : null}
-
-            <div className="dep-history">
-              <h3>Your USDT payments</h3>
-              {deposits.slice(0, 6).map((d) => (
-                <div key={d.id} className={`dep-history-row ${d.status}`}>
-                  <span className="dep-history-ico" aria-hidden>
-                    {d.status === "approved" ? "✓" : d.status === "pending" ? "…" : "!"}
-                  </span>
-                  <div>
-                    <b>
-                      {d.status === "approved" ? "+" : ""}
-                      {money(d.amount)}
-                    </b>
-                    <span className="sm mut">
-                      {new Date(d.createdAt).toLocaleString()} · {d.status}
-                      {d.network === "USDT_BEP20" ? " · BEP20" : d.network ? " · TRC20" : ""}
-                    </span>
-                  </div>
-                </div>
-              ))}
-              {!deposits.length ? <p className="sm mut">No deposits yet.</p> : null}
-            </div>
-
-            <p className="dep-support">
-              <Link href="/chats?start=escrow">Paid but not added? Contact support</Link>
-            </p>
-          </div>
-        </div>
-      ) : null}
+      <WalletHub
+        open={depositOpen}
+        onClose={() => setDepositOpen(false)}
+        onBalance={(n) => setBalance(n)}
+      />
 
       <div className="acc-help-card">
         <p className="acc-kicker dark">Help center</p>

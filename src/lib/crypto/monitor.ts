@@ -37,6 +37,13 @@ async function run(lookbackMs: number) {
     set.add(p.address);
     addresses.set(p.network, set);
   }
+  // Pending wallet deposits share escrow addresses — keep them in the scan set.
+  for (const d of store.walletDeposits || []) {
+    if (d.status !== "pending" || !d.address || !d.network) continue;
+    const set = addresses.get(d.network) || new Set<string>();
+    set.add(d.address);
+    addresses.set(d.network, set);
+  }
 
   const transfers: ChainTransfer[] = [];
   const errors: string[] = [];
