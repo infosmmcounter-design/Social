@@ -75,8 +75,13 @@ function DealInner() {
   const [now, setNow] = useState(Date.now());
   const [serviceDeal, setServiceDeal] = useState(false);
   const [showPay, setShowPay] = useState(false);
+  const [payMode, setPayMode] = useState<"pick" | "wallet" | "crypto">("pick");
+  const [walletBusy, setWalletBusy] = useState(false);
+  const [walletBal, setWalletBal] = useState<number | null>(null);
   const [priceDraft, setPriceDraft] = useState("");
   const [priceBusy, setPriceBusy] = useState(false);
+  const [reviewedSeller, setReviewedSeller] = useState(false);
+  const [reviewedBuyer, setReviewedBuyer] = useState(false);
   const seenFor = useRef(0);
 
   const load = useCallback(async () => {
@@ -103,6 +108,16 @@ function DealInner() {
   useEffect(() => {
     load().catch((e) => setErr(e instanceof Error ? e.message : "Failed"));
   }, [load]);
+
+  useEffect(() => {
+    if (!user) {
+      setWalletBal(null);
+      return;
+    }
+    api<{ balance: number }>("/api/wallet")
+      .then((d) => setWalletBal(Number(d.balance || 0)))
+      .catch(() => setWalletBal(null));
+  }, [user, order?.id, order?.status]);
 
   useEffect(() => {
     if (!order || seenFor.current === order.id) return;
@@ -135,6 +150,9 @@ function DealInner() {
   const isSeller = !!user && !!order && user.id === order.sellerId;
   const isAdmin = user?.role === "admin";
   const adminAsDummy = isAdmin && seller?.dummy;
+  // Role-gated actions: never show buyer-only UI to the seller on this deal.
+  const buyerOnly = !!isBuyer && !isSeller;
+  const sellerOnly = !!(isSeller || adminAsDummy) && !isBuyer;
 
   const responseRemainMs = useMemo(() => {
     if (!order?.deliveryDueAt) return 0;
@@ -220,10 +238,38 @@ function DealInner() {
           ? "Public seller review posted in your selected language."
           : "Buyer review posted."
       );
-      if (about === "seller") setReview("");
-      else setSellerReview("");
+      if (about === "seller") {
+        setReview("");
+        setReviewedSeller(true);
+      } else {
+        setSellerReview("");
+        setReviewedBuyer(true);
+      }
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Failed");
+    }
+  }
+
+  async function payFromWallet() {
+    setErr("");
+    setWalletBusy(true);
+    try {
+      await api(`/api/orders/${id}/payment`, {
+        method: "POST",
+        json: { payWith: "wallet", email: emailQ || order?.buyerEmail },
+      });
+      setMsg("Paid from wallet. Funds are held in escrow.");
+      setPayMode("pick");
+      setShowPay(false);
+      await load();
+      if (user) {
+        const d = await api<{ balance: number }>("/api/wallet");
+        setWalletBal(Number(d.balance || 0));
+      }
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Could not pay from wallet");
+    } finally {
+      setWalletBusy(false);
     }
   }
 
@@ -394,34 +440,135 @@ function DealInner() {
         </form>
       ) : null}
 
-      {order.coin === "Wallet balance" ? (
+      {order.coin === "Wallet balance" ||
+      (order.status !== "awaiting_payment" &&
+        ["funds_held", "credentials_shared", "release_requested", "completed"].includes(
+          order.status
+        )) ? (
         <div className="card f">
           <h3>{t("deal.escrowPay")}</h3>
-          <p className="okmsg">{order.paymentInstructions}</p>
+          <p className="okmsg">
+            {order.coin === "Wallet balance"
+              ? order.paymentInstructions
+              : "Payment confirmed. Funds are held in escrow."}
+          </p>
         </div>
-      ) : order.status === "awaiting_payment" &&
-        !showPay &&
-        order.payStatus !== "detected" &&
-        order.payStatus !== "confirming" &&
-        order.payStatus !== "paid" &&
-        isBuyer ? (
+      ) : null}
+
+      {order.status === "awaiting_payment" && order.coin !== "Wallet balance" && buyerOnly ? (
         <div className="card hl-card pay-ready">
           <h3 style={{ marginTop: 0 }}>Make Payment</h3>
           <p className="sm">
-            Your order is placed. Chat with the seller below about the price, then pay {money(order.total)} with USDT.
+            Choose how to pay {money(order.total)}. Wallet pays instantly. Crypto shows the escrow address with no countdown.
           </p>
-          <button className="btn buy-go" type="button" onClick={() => setShowPay(true)}>
-            Make Payment · {money(order.total)}
-          </button>
+          {payMode === "pick" &&
+          !showPay &&
+          order.payStatus !== "detected" &&
+          order.payStatus !== "confirming" &&
+          order.payStatus !== "paid" ? (
+            <div className="pay-choice">
+              <button
+                type="button"
+                className="pay-choice-card wallet"
+                disabled={
+                  walletBusy ||
+                  !user ||
+                  walletBal === null ||
+                  walletBal < order.total
+                }
+                onClick={() => setPayMode("wallet")}
+              >
+                <b>Pay from wallet</b>
+                <span>
+                  {!user
+                    ? "Log in to use balance"
+                    : walletBal === null
+                      ? "Loading balance…"
+                      : walletBal < order.total
+                        ? `Need ${money(order.total)} · you have ${money(walletBal)}`
+                        : `Balance ${money(walletBal)}`}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="pay-choice-card crypto"
+                onClick={() => {
+                  setPayMode("crypto");
+                  setShowPay(true);
+                }}
+              >
+                <b>Pay with crypto</b>
+                <span>USDT TRC20 or BEP20 · no timer</span>
+              </button>
+            </div>
+          ) : null}
+          {payMode === "wallet" ? (
+            <div className="pay-wallet-confirm">
+              <p className="sm">
+                Debit {money(order.total)} from your wallet
+                {walletBal !== null ? ` (now ${money(walletBal)})` : ""}. No crypto address needed.
+              </p>
+              <div className="row">
+                <button
+                  className="btn buy-go"
+                  type="button"
+                  disabled={walletBusy}
+                  onClick={() => payFromWallet()}
+                >
+                  {walletBusy ? "…" : `Pay ${money(order.total)} from wallet`}
+                </button>
+                <button
+                  className="btn s o"
+                  type="button"
+                  disabled={walletBusy}
+                  onClick={() => setPayMode("pick")}
+                >
+                  Back
+                </button>
+              </div>
+            </div>
+          ) : null}
+          {payMode === "crypto" ||
+          showPay ||
+          order.payStatus === "detected" ||
+          order.payStatus === "confirming" ||
+          order.payStatus === "paid" ? (
+            <>
+              {payMode === "crypto" ? (
+                <button
+                  className="btn s o"
+                  type="button"
+                  style={{ marginBottom: 10 }}
+                  onClick={() => {
+                    setPayMode("pick");
+                    setShowPay(false);
+                  }}
+                >
+                  ← Payment options
+                </button>
+              ) : null}
+              <CryptoCheckout
+                orderId={order.id}
+                email={emailQ || order.buyerEmail}
+                isBuyer
+                total={order.total}
+              />
+            </>
+          ) : null}
         </div>
-      ) : (
-        <CryptoCheckout
-          orderId={order.id}
-          email={emailQ || order.buyerEmail}
-          isBuyer={!!isBuyer}
-          total={order.total}
-        />
-      )}
+      ) : null}
+
+      {order.status === "awaiting_payment" &&
+      order.coin !== "Wallet balance" &&
+      (isSeller || isAdmin) &&
+      !buyerOnly ? (
+        <div className="card f">
+          <h3>Waiting for buyer payment</h3>
+          <p className="sm mut">
+            The buyer chooses wallet balance or crypto. Sellers do not send or receive payment details here.
+          </p>
+        </div>
+      ) : null}
 
       <div className="note sm">
         <b>Buyer:</b> {order.buyerName} ({order.buyerEmail}) · <b>Seller:</b>{" "}
@@ -566,7 +713,9 @@ function DealInner() {
         </button>
       </div>
 
-      {(order.status === "completed" || order.status === "release_requested") && isBuyer ? (
+      {(order.status === "completed" || order.status === "release_requested") &&
+      buyerOnly &&
+      !reviewedSeller ? (
         <div className="card f" style={{ marginTop: 16 }}>
           <h3>{t("reviews.reviewSeller")}</h3>
           <p className="sm mut">{t("reviews.publicNote")}</p>
@@ -597,7 +746,9 @@ function DealInner() {
         </div>
       ) : null}
 
-      {(order.status === "completed" || order.status === "release_requested") && (isSeller || adminAsDummy) ? (
+      {(order.status === "completed" || order.status === "release_requested") &&
+      sellerOnly &&
+      !reviewedBuyer ? (
         <div className="card f" style={{ marginTop: 16 }}>
           <h3>Review the buyer</h3>
           <label>Rating</label>

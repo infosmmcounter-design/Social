@@ -45,6 +45,7 @@ export default function ListingDetailPage() {
   const [name, setName] = useState("");
   const [det, setDet] = useState("");
   const [coin, setCoin] = useState("USDT (TRC20)");
+  const [payMethod, setPayMethod] = useState<"wallet" | "crypto">("crypto");
   const [qty, setQty] = useState(1);
   const [err, setErr] = useState("");
   const [missing, setMissing] = useState(false);
@@ -486,14 +487,53 @@ export default function ListingDetailPage() {
           />
 
           <label>{t("listing.payWith")}</label>
-          <select value={coin} onChange={(e) => setCoin(e.target.value)}>
-            <option value="USDT (TRC20)">USDT (TRC20) — Tron</option>
-            <option value="USDT (BEP20)">USDT (BEP20) — BNB Smart Chain</option>
-          </select>
-          <p className="sm mut">
-            Send USDT only on the network you select. Wrong network can lose
-            funds. Admin confirms payment in escrow chat.
-          </p>
+          <div className="pay-choice" role="radiogroup" aria-label="Payment method">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={payMethod === "wallet"}
+              className={`pay-choice-card wallet ${payMethod === "wallet" ? "on" : ""}`}
+              disabled={!user || balance < total}
+              onClick={() => setPayMethod("wallet")}
+            >
+              <b>Pay from wallet</b>
+              <span>
+                {!user
+                  ? "Log in to use balance"
+                  : balance < total
+                    ? `Need ${money(total)} · you have ${money(balance)}`
+                    : `Balance ${money(balance)} · no crypto address`}
+              </span>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={payMethod === "crypto"}
+              className={`pay-choice-card crypto ${payMethod === "crypto" ? "on" : ""}`}
+              onClick={() => setPayMethod("crypto")}
+            >
+              <b>Pay with crypto</b>
+              <span>USDT on TRC20 or BEP20 · no timer</span>
+            </button>
+          </div>
+
+          {payMethod === "crypto" ? (
+            <>
+              <label>USDT network</label>
+              <select value={coin} onChange={(e) => setCoin(e.target.value)}>
+                <option value="USDT (TRC20)">USDT (TRC20) — Tron</option>
+                <option value="USDT (BEP20)">USDT (BEP20) — BNB Smart Chain</option>
+              </select>
+              <p className="sm mut">
+                Send USDT only on the network you select. Wrong network can lose
+                funds. There is no payment countdown.
+              </p>
+            </>
+          ) : (
+            <p className="sm mut">
+              Wallet payment holds funds in escrow instantly. Crypto address UI is hidden.
+            </p>
+          )}
 
           <div className="sum" style={{ marginTop: 12 }}>
             <div>
@@ -514,27 +554,24 @@ export default function ListingDetailPage() {
             </div>
           </div>
           {err ? <p className="err">{err}</p> : null}
-          {user && balance >= total && !soldOut && !qtyOver ? (
-            <button
-              className="btn"
-              style={{ width: "100%", marginTop: 10 }}
-              disabled={busy}
-              onClick={() => startDeal("wallet")}
-            >
-              Pay {money(total)} from wallet ({money(balance)})
-            </button>
-          ) : null}
           <button
             className="btn buy-go"
             style={{ width: "100%", marginTop: 10 }}
-            disabled={busy || soldOut || qtyOver}
-            onClick={() => startDeal()}
+            disabled={
+              busy ||
+              soldOut ||
+              qtyOver ||
+              (payMethod === "wallet" && (!user || balance < total))
+            }
+            onClick={() => startDeal(payMethod === "wallet" ? "wallet" : undefined)}
           >
             {busy
               ? t("listing.opening")
               : soldOut
                 ? t("common.soldOut")
-                : `${t("listing.buyNow")} · ${money(total)}`}
+                : payMethod === "wallet"
+                  ? `Pay ${money(total)} from wallet`
+                  : `${t("listing.buyNow")} · ${money(total)}`}
           </button>
         </div>
       </div>

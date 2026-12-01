@@ -16,6 +16,9 @@ import { claimTx } from "./lock";
 import { assignExpectedMicro, planPayments, type ChainTransfer, type PaySnap } from "./match";
 import { microToUsd, sameAddress, usdToMicro } from "./money";
 
+/** Far-future expiry so open order payments are never auto-cancelled for time. */
+export const UNLIMITED_PAY_MS = 10 * 365 * 86_400_000;
+
 export function takenMicros(data: StoreData) {
   const taken = new Set<string>();
   for (const p of data.cryptoPayments || []) {
@@ -51,9 +54,9 @@ export function attachCryptoPayment(data: StoreData, order: Order, asset?: Crypt
   const base = usdToMicro(order.total);
   const expected = assignExpectedMicro(base, takenMicros(data));
   const created = Date.now();
-  const expires = order.paymentDueAt
-    ? new Date(order.paymentDueAt).getTime()
-    : created + (order.paymentWindowMins || 60) * 60_000;
+  // Order crypto payments have no timed window — keep watching until paid or cancelled.
+  const expires = created + UNLIMITED_PAY_MS;
+  order.paymentDueAt = null;
   const pay: CryptoPayment = {
     id: `pay_${order.id}_${created}`,
     orderId: order.id,
@@ -76,8 +79,31 @@ export function attachCryptoPayment(data: StoreData, order: Order, asset?: Crypt
   order.paymentInstructions =
     `Send exactly ${microToUsd(expected)} USDT on ${networkLabel(network)} to ${wallet.address}. ` +
     `The amount is unique to order #${order.id}. A different amount is not marked paid automatically. ` +
-    `Wrong network can lose the funds. Pay before ${pay.expiresAt}.`;
+    `Wrong network can lose the funds. There is no payment countdown — pay when ready.`;
   mirror(order, pay);
+}
+
+/** Keep waiting order payments alive (no 60-minute cut-off). */
+export function extendOpenOrderPayments(data: StoreData, now = Date.now()) {
+  if (!data.cryptoPayments) return;
+  const far = new Date(now + UNLIMITED_PAY_MS).toISOString();
+  for (const pay of data.cryptoPayments) {
+    if (
+      pay.status !== "waiting" &&
+      pay.status !== "detected" &&
+      pay.status !== "confirming"
+    ) {
+      continue;
+    }
+    const order = data.orders.find((o) => o.id === pay.orderId);
+    if (!order || order.status !== "awaiting_payment") continue;
+    if (order.coin === "Wallet balance") continue;
+    order.paymentDueAt = null;
+    if (new Date(pay.expiresAt).getTime() < now + 365 * 86_400_000) {
+      pay.expiresAt = far;
+      mirror(order, pay);
+    }
+  }
 }
 
 function mirror(order: Order, pay: CryptoPayment) {
@@ -151,6 +177,8 @@ export async function applyCryptoScan(data: StoreData, transfers: ChainTransfer[
   if (!data.cryptoPayments) data.cryptoPayments = [];
   if (!data.unmatchedTxs) data.unmatchedTxs = [];
   if (!data.cryptoTxLocks) data.cryptoTxLocks = [];
+
+  extendOpenOrderPayments(data, now);
 
   for (const order of data.orders) {
     if (order.status !== "awaiting_payment") continue;
@@ -372,7 +400,7 @@ export function paymentView(order: Order, pay: CryptoPayment | undefined) {
     txHash: pay?.txHash || order.payTxHash || null,
     confirmations: pay?.confirmations || order.payConfirmations || 0,
     requiredConfirmations: REQUIRED_CONFIRMATIONS[network],
-    expiresAt: pay?.expiresAt || order.paymentDueAt,
+    expiresAt: null,
     confirmedAt: pay?.confirmedAt || null,
     reason: pay?.reason || null,
     fromAddress: pay?.fromAddress || null,

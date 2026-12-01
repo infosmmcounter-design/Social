@@ -179,6 +179,46 @@ export async function POST(
         const sellerUser = data.users.find((u) => u.id === order.sellerId);
         if (sellerUser) {
           sellerUser.completedDeals = (sellerUser.completedDeals || 0) + 1;
+          // Auto-credit seller wallet with listing price (escrow fee stays with the platform).
+          if (!order.sellerPaidAt) {
+            const credit = Math.round(Number(order.price || 0) * 100) / 100;
+            if (credit > 0) {
+              sellerUser.walletBalance =
+                Math.round((Number(sellerUser.walletBalance || 0) + credit) * 100) / 100;
+              order.sellerPaidAt = new Date().toISOString();
+              addSystemMessage(
+                order,
+                `Seller wallet credited ${credit.toFixed(2)} USDT (listing price). Escrow fee ${Number(order.fee || 0).toFixed(2)} USDT stays with the platform. New balance ${Number(sellerUser.walletBalance).toFixed(2)} USDT.`
+              );
+            }
+          }
+        }
+      }
+
+      if (
+        (status === "refunded" || status === "cancelled") &&
+        previous !== "refunded" &&
+        previous !== "cancelled" &&
+        order.coin === "Wallet balance" &&
+        order.buyerId &&
+        !order.buyerRefundedAt &&
+        (previous === "funds_held" ||
+          previous === "awaiting_payment" ||
+          previous === "credentials_shared" ||
+          previous === "release_requested")
+      ) {
+        const buyerUser = data.users.find((u) => u.id === order.buyerId);
+        if (buyerUser) {
+          const back = Math.round(Number(order.total || 0) * 100) / 100;
+          if (back > 0) {
+            buyerUser.walletBalance =
+              Math.round((Number(buyerUser.walletBalance || 0) + back) * 100) / 100;
+            order.buyerRefundedAt = new Date().toISOString();
+            addSystemMessage(
+              order,
+              `Buyer wallet refunded ${back.toFixed(2)} USDT. New balance ${Number(buyerUser.walletBalance).toFixed(2)} USDT.`
+            );
+          }
         }
       }
 
