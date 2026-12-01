@@ -880,13 +880,44 @@ function feedSafeImage(
   return value;
 }
 
-function feedSafeAvatar(url: string | undefined, name: string, verified: boolean) {
+/** Stable public avatar URL for feeds — never embed large JPEG/PNG data URLs. */
+export function sellerAvatarFeedUrl(u: {
+  id: number;
+  name: string;
+  verified?: boolean;
+  avatarUrl?: string;
+  joinedAt?: string;
+}) {
+  const value = (u.avatarUrl || "").trim();
+  if (/^https?:\/\//i.test(value)) return value;
+  // Photos (and SVG placeholders) are served from a dedicated route so gig cards
+  // always get a real <img> URL instead of a stripped/hidden data URL.
+  const stamp = `${value.length}-${(u.joinedAt || "").slice(0, 10)}-${value.slice(5, 28)}`;
+  const v = encodeURIComponent(stamp.replace(/[^a-zA-Z0-9._-]+/g, "").slice(0, 40) || String(u.id));
+  return `/api/sellers/${u.id}/avatar?v=${v}`;
+}
+
+function feedSafeAvatar(
+  url: string | undefined,
+  name: string,
+  verified: boolean,
+  userId?: number,
+  joinedAt?: string
+) {
+  if (userId) {
+    return sellerAvatarFeedUrl({
+      id: userId,
+      name,
+      verified,
+      avatarUrl: url,
+      joinedAt,
+    });
+  }
   const value = (url || "").trim();
   if (!value) return avatarDataUrl(name, verified);
   if (/^https?:\/\//i.test(value)) return value;
-  if (value.startsWith("data:image/svg")) return value;
-  if (value.startsWith("data:")) return avatarDataUrl(name, verified);
-  return value;
+  if (value.startsWith("data:image/")) return value;
+  return avatarDataUrl(name, verified);
 }
 
 export function publicListing(
@@ -934,7 +965,13 @@ export function publicSellerCard(u: User) {
   const base = publicUser(u);
   return {
     ...base,
-    avatarUrl: feedSafeAvatar(u.avatarUrl, u.name, u.verified),
+    avatarUrl: feedSafeAvatar(
+      u.avatarUrl,
+      u.name,
+      u.verified,
+      u.id,
+      u.joinedAt
+    ),
     bio: (u.bio || "").slice(0, 160),
   };
 }
