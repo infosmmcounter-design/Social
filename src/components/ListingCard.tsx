@@ -5,9 +5,27 @@ import { CatIcon } from "./Icons";
 import { VerifiedTick } from "./VerifiedTick";
 import { useLang } from "./LanguageProvider";
 import { LocaleLink as Link } from "./LocaleLink";
-import { ESCROW_FEE_PCT, money, stars } from "@/lib/constants";
+import { ESCROW_FEE_PCT, money } from "@/lib/constants";
 import { isFreelanceCategory } from "@/lib/types";
 import type { MsgKey } from "@/lib/i18n/messages";
+
+function RatingStar({ size = 12 }: { size?: number }) {
+  return (
+    <svg
+      className="lc-star-icon"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden
+      focusable="false"
+    >
+      <path
+        d="M12 2.6l2.7 6.1 6.6.6-5 4.4 1.5 6.4L12 16.8 6.2 20.1 7.7 13.7 2.7 9.3l6.6-.6L12 2.6z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
 
 type Props = {
   listing: {
@@ -143,8 +161,8 @@ export function ListingCard({ listing, feePct }: Props) {
                 <img
                   src={avatarSrc}
                   alt=""
-                  width={48}
-                  height={48}
+                  width={36}
+                  height={36}
                   loading="lazy"
                   decoding="async"
                   onError={() => setAvatarFailed(true)}
@@ -156,17 +174,17 @@ export function ListingCard({ listing, feePct }: Props) {
             <div className="lc-seller-meta">
               <p className="sm mut lc-seller" title={rawSellerName}>
                 {sellerName}
-                {s?.verified ? <VerifiedTick size={14} /> : null}
+                {s?.verified ? <VerifiedTick size={12} /> : null}
               </p>
               {showRating ? (
                 <p className="lc-seller-rating" title={t("reviews.rating")}>
-                  <span className="lc-stars" aria-hidden>
-                    {stars(rating)}
-                  </span>
-                  <span>
+                  <RatingStar size={12} />
+                  <span className="lc-rating-score">
                     {rating > 0 ? rating.toFixed(1) : "—"}
-                    {reviewCount > 0 ? ` (${reviewCount})` : ""}
                   </span>
+                  {reviewCount > 0 ? (
+                    <span className="lc-rating-count">({reviewCount})</span>
+                  ) : null}
                 </p>
               ) : null}
             </div>

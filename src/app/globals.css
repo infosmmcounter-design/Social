@@ -1159,8 +1159,8 @@ textarea:focus-visible {
   aspect-ratio: 2 / 1;
 }
 .listing-grid .lc h3 {
-  margin: 8px 0 4px;
-  font-size: 1rem;
+  margin: 6px 0 2px;
+  font-size: 0.98rem;
   line-height: 1.25;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1175,22 +1175,24 @@ textarea:focus-visible {
   margin: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 0.82rem;
+  line-height: 1.2;
 }
 .lc-seller-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 2px 0 10px;
-  min-height: 48px;
+  gap: 8px;
+  margin: 4px 0 8px;
+  min-height: 36px;
 }
 .lc-seller-av {
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
@@ -1199,12 +1201,12 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.95rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  border: 2px solid #fff;
+  border: 1.5px solid #fff;
   box-shadow:
-    0 0 0 1px rgba(194, 160, 74, 0.55),
-    0 4px 10px rgba(12, 14, 20, 0.12);
+    0 0 0 1px rgba(194, 160, 74, 0.5),
+    0 2px 6px rgba(12, 14, 20, 0.1);
   position: relative;
   z-index: 1;
 }
@@ -1218,16 +1220,31 @@ textarea:focus-visible {
 .lc-seller-meta {
   min-width: 0;
   display: grid;
-  gap: 1px;
+  gap: 0;
 }
 .lc-seller-rating {
   margin: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.78rem;
+  gap: 4px;
+  font-size: 0.75rem;
   color: var(--mut);
-  line-height: 1.2;
+  line-height: 1.15;
+}
+.lc-star-icon {
+  color: #c9a227;
+  flex-shrink: 0;
+  display: block;
+  filter: drop-shadow(0 1px 0 rgba(184, 134, 11, 0.2));
+}
+.lc-rating-score {
+  color: #1a1408;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.lc-rating-count {
+  color: var(--mut);
+  font-weight: 500;
 }
 .lc-stars {
   color: #c9a227;
@@ -3252,7 +3269,17 @@ html[data-theme="dark"] .backup-code {
   object-fit: cover;
 }
 .lc .bd2 {
-  padding: 14px;
+  padding: 12px 12px 10px;
+}
+.lc .bd2 .pill {
+  font-size: 0.72rem;
+}
+.lc .bd2 .price {
+  margin-top: 2px;
+}
+.lc .bd2 .fee-note {
+  margin-top: 2px;
+  margin-bottom: 0;
 }
 
 .bn {
