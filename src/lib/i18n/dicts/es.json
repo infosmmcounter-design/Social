@@ -605,5 +605,6 @@
   "nav.themeLight": "Modo claro",
   "nav.themeDark": "Modo oscuro",
   "nav.siteControls": "Controles del sitio",
-  "common.buy": "Comprar"
+  "common.buy": "Comprar",
+  "listing.loadMore": "Cargar más anuncios"
 }

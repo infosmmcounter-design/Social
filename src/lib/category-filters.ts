@@ -76,6 +76,16 @@ const SELL_FORMS: Record<string, SellFormSpec> = {
     gigMeta: false,
     gigIdeas: false,
   },
+  x: {
+    kind: "social",
+    stockMode: true,
+    audience: "followers",
+    monetized: false,
+    urlField: "profile",
+    urlVisibility: true,
+    gigMeta: false,
+    gigIdeas: false,
+  },
   ai: {
     kind: "ai",
     stockMode: true,

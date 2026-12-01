@@ -605,5 +605,6 @@
   "nav.themeLight": "Hellmodus",
   "nav.themeDark": "Dunkelmodus",
   "nav.siteControls": "Seiteneinstellungen",
-  "common.buy": "Kaufen"
+  "common.buy": "Kaufen",
+  "listing.loadMore": "Weitere Listings laden"
 }

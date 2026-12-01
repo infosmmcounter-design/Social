@@ -25,6 +25,7 @@ const SELL_BOARDS: [Category, string][] = [
   ["instagram", "Instagram"],
   ["tiktok", "TikTok"],
   ["facebook", "Facebook"],
+  ["x", "X (Twitter)"],
   ["freelance", "Freelance service"],
   ["ai", "AI Tools"],
   ["other", "Subscriptions & other"],

@@ -605,5 +605,6 @@
   "nav.themeLight": "라이트 모드",
   "nav.themeDark": "다크 모드",
   "nav.siteControls": "사이트 제어",
-  "common.buy": "구매"
+  "common.buy": "구매",
+  "listing.loadMore": "더 많은 리스팅 불러오기"
 }

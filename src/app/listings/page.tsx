@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, Suspense } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { ListingCard } from "@/components/ListingCard";
 import { useLang } from "@/components/LanguageProvider";
@@ -33,6 +33,7 @@ type Listing = {
     verified?: boolean;
     rating?: number;
     reviewCount?: number;
+    avatarUrl?: string;
   } | null;
 };
 
@@ -53,6 +54,9 @@ function ListingsInner() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
+  const loadingMoreRef = useRef(false);
+  const listingsLenRef = useRef(0);
+  listingsLenRef.current = listings.length;
 
   useEffect(() => {
     api<{ fee?: number }>("/api/settings/public")
@@ -74,6 +78,7 @@ function ListingsInner() {
     params.set("offset", "0");
     setLoading(true);
     setHasMore(false);
+    loadingMoreRef.current = false;
     api<{ listings: Listing[]; hasMore?: boolean }>(`/api/listings?${params}`)
       .then((d) => {
         if (cancelled) return;
@@ -92,40 +97,40 @@ function ListingsInner() {
     };
   }, [q, cat, sort, locale]);
 
-  useEffect(() => {
-    if (!hasMore || loading || loadingMore) return;
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      const params = new URLSearchParams();
-      if (q) params.set("q", q);
-      if (cat) params.set("cat", cat);
-      if (sort) params.set("sort", sort);
-      params.set("lang", locale);
-      params.set("lite", "1");
-      params.set("limit", String(PAGE));
-      params.set("offset", String(listings.length));
-      setLoadingMore(true);
-      api<{ listings: Listing[]; hasMore?: boolean }>(`/api/listings?${params}`)
-        .then((d) => {
-          if (cancelled) return;
-          setListings((prev) => {
-            const seen = new Set(prev.map((l) => l.id));
-            return [...prev, ...(d.listings || []).filter((l) => !seen.has(l.id))];
-          });
-          setHasMore(!!d.hasMore);
-        })
-        .catch(() => {
-          if (!cancelled) setHasMore(false);
-        })
-        .finally(() => {
-          if (!cancelled) setLoadingMore(false);
+  const loadMoreListings = useCallback(() => {
+    if (!hasMore || loading || loadingMoreRef.current) return;
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (cat) params.set("cat", cat);
+    if (sort) params.set("sort", sort);
+    params.set("lang", locale);
+    params.set("lite", "1");
+    params.set("limit", String(PAGE));
+    params.set("offset", String(listingsLenRef.current));
+    api<{ listings: Listing[]; hasMore?: boolean }>(`/api/listings?${params}`)
+      .then((d) => {
+        setListings((prev) => {
+          const seen = new Set(prev.map((l) => l.id));
+          return [...prev, ...(d.listings || []).filter((l) => !seen.has(l.id))];
         });
-    }, 120);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [hasMore, loading, loadingMore, listings.length, q, cat, sort, locale]);
+        setHasMore(!!d.hasMore);
+      })
+      .catch(() => {
+        setHasMore(false);
+      })
+      .finally(() => {
+        loadingMoreRef.current = false;
+        setLoadingMore(false);
+      });
+  }, [hasMore, loading, q, cat, sort, locale]);
+
+  useEffect(() => {
+    if (!hasMore || loading || loadingMoreRef.current) return;
+    const timer = window.setTimeout(() => loadMoreListings(), 80);
+    return () => window.clearTimeout(timer);
+  }, [hasMore, loading, listings.length, q, cat, sort, locale, loadMoreListings]);
 
   const shown = useMemo(() => {
     const spec = filtersForCategory(cat);
@@ -142,11 +147,11 @@ function ListingsInner() {
     if (spec?.price && maxPrice && !Number.isNaN(maxP)) {
       list = list.filter((l) => l.price <= maxP);
     }
-    const minF = Number(minAudience);
-    if (spec?.audience && minAudience && !Number.isNaN(minF)) {
+    const minA = Number(minAudience);
+    if (spec?.audience && minAudience && !Number.isNaN(minA)) {
       list = list.filter((l) => {
-        const n = Number(String(l.followers || "").replace(/[^0-9.]/g, ""));
-        return n >= minF;
+        const n = Number(String(l.followers || "").replace(/[^\d.]/g, ""));
+        return Number.isFinite(n) && n >= minA;
       });
     }
     const mode =
@@ -217,6 +222,13 @@ function ListingsInner() {
         <p className="sm mut" style={{ marginTop: 12 }}>
           {t("listing.loadingMore")}
         </p>
+      ) : null}
+      {hasMore && !loading && !loadingMore ? (
+        <div style={{ marginTop: 12, textAlign: "center" }}>
+          <button type="button" className="btn s" onClick={loadMoreListings}>
+            {t("listing.loadMore")}
+          </button>
+        </div>
       ) : null}
     </section>
   );

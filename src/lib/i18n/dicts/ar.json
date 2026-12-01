@@ -605,5 +605,6 @@
   "nav.themeLight": "الوضع الفاتح",
   "nav.themeDark": "الوضع الداكن",
   "nav.siteControls": "عناصر التحكم",
-  "common.buy": "اشترِ"
+  "common.buy": "اشترِ",
+  "listing.loadMore": "تحميل المزيد من الإعلانات"
 }

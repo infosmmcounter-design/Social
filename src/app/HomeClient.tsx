@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ListingCard } from "@/components/ListingCard";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CatIcon } from "@/components/Icons";
@@ -84,6 +84,9 @@ export function HomeClient({
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const PAGE = 12;
+  const loadingMoreRef = useRef(false);
+  const listingsLenRef = useRef(initialListings.length);
+  listingsLenRef.current = listings.length;
 
   useEffect(() => {
     setFeePct(feePercent);
@@ -118,6 +121,7 @@ export function HomeClient({
     const lang = encodeURIComponent(locale);
     setLoadingListings(true);
     setHasMore(false);
+    loadingMoreRef.current = false;
     api<{ listings: Listing[]; hasMore?: boolean }>(
       `/api/listings?lang=${lang}&lite=1&limit=${PAGE}&offset=0`
     )
@@ -141,35 +145,37 @@ export function HomeClient({
     };
   }, [locale]);
 
-  useEffect(() => {
-    if (!hasMore || loadingListings || loadingMore) return;
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      setLoadingMore(true);
-      const lang = encodeURIComponent(locale);
-      api<{ listings: Listing[]; hasMore?: boolean }>(
-        `/api/listings?lang=${lang}&lite=1&limit=${PAGE}&offset=${listings.length}`
-      )
-        .then((d) => {
-          if (cancelled) return;
-          setListings((prev) => {
-            const seen = new Set(prev.map((l) => l.id));
-            return [...prev, ...(d.listings || []).filter((l) => !seen.has(l.id))];
-          });
-          setHasMore(!!d.hasMore);
-        })
-        .catch(() => {
-          if (!cancelled) setHasMore(false);
-        })
-        .finally(() => {
-          if (!cancelled) setLoadingMore(false);
+  const loadMoreListings = useCallback(() => {
+    if (!hasMore || loadingListings || loadingMoreRef.current) return;
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    const lang = encodeURIComponent(locale);
+    const offset = listingsLenRef.current;
+    api<{ listings: Listing[]; hasMore?: boolean }>(
+      `/api/listings?lang=${lang}&lite=1&limit=${PAGE}&offset=${offset}`
+    )
+      .then((d) => {
+        setListings((prev) => {
+          const seen = new Set(prev.map((l) => l.id));
+          return [...prev, ...(d.listings || []).filter((l) => !seen.has(l.id))];
         });
-    }, 120);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [hasMore, loadingListings, loadingMore, listings.length, locale]);
+        setHasMore(!!d.hasMore);
+      })
+      .catch(() => {
+        setHasMore(false);
+      })
+      .finally(() => {
+        loadingMoreRef.current = false;
+        setLoadingMore(false);
+      });
+  }, [hasMore, loadingListings, locale]);
+
+  // Keep fetching remaining pages until the feed is complete (do not cancel on loadingMore).
+  useEffect(() => {
+    if (!hasMore || loadingListings || loadingMoreRef.current) return;
+    const timer = window.setTimeout(() => loadMoreListings(), 80);
+    return () => window.clearTimeout(timer);
+  }, [hasMore, loadingListings, listings.length, locale, loadMoreListings]);
 
   const counts = Object.fromEntries(
     CATEGORIES.map(([k]) => [k, listings.filter((l) => l.cat === k).length])
@@ -343,6 +349,13 @@ export function HomeClient({
               <p className="sm mut" style={{ marginTop: 12 }}>
                 {t("listing.loadingMore")}
               </p>
+            ) : null}
+            {hasMore && !loadingListings && !loadingMore ? (
+              <div style={{ marginTop: 12, textAlign: "center" }}>
+                <button type="button" className="btn s" onClick={loadMoreListings}>
+                  {t("listing.loadMore")}
+                </button>
+              </div>
             ) : null}
           </>
         ) : (

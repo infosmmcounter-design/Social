@@ -605,5 +605,6 @@
   "nav.themeLight": "Light mode",
   "nav.themeDark": "Dark mode",
   "nav.siteControls": "Site controls",
-  "common.buy": "Buy"
+  "common.buy": "Buy",
+  "listing.loadMore": "Load more listings"
 }

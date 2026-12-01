@@ -605,5 +605,6 @@
   "nav.themeLight": "Light mode",
   "nav.themeDark": "Dark mode",
   "nav.siteControls": "Mga control ng site",
-  "common.buy": "Bumili"
+  "common.buy": "Bumili",
+  "listing.loadMore": "Mag-load pa ng mga listing"
 }

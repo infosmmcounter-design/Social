@@ -605,5 +605,6 @@
   "nav.themeLight": "浅色模式",
   "nav.themeDark": "深色模式",
   "nav.siteControls": "站点控件",
-  "common.buy": "购买"
+  "common.buy": "购买",
+  "listing.loadMore": "加载更多商品"
 }
