@@ -10,6 +10,6 @@ export async function GET(req: Request) {
   if (!secret || auth !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  await scanCryptoPayments({ force: true, lookbackMs: 30 * 60 * 60 * 1000 });
-  return NextResponse.json({ ok: true });
+  await scanCryptoPayments({ force: true, lookbackMs: 72 * 60 * 60 * 1000 });
+  return NextResponse.json({ ok: true, scannedAt: new Date().toISOString() });
 }

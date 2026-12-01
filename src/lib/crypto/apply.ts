@@ -15,6 +15,7 @@ import { REQUIRED_CONFIRMATIONS, networkLabel } from "./constants";
 import { claimTx } from "./lock";
 import { assignExpectedMicro, planPayments, type ChainTransfer, type PaySnap } from "./match";
 import { microToUsd, sameAddress, usdToMicro } from "./money";
+import { creditUser, ensureWalletCollections, roundUsd } from "@/lib/wallet/ledger";
 
 /** Far-future expiry so open order payments are never auto-cancelled for time. */
 export const UNLIMITED_PAY_MS = 10 * 365 * 86_400_000;
@@ -371,14 +372,21 @@ async function creditWalletDeposits(data: StoreData, transfers: ChainTransfer[])
       dep.note = `Confirming ${tx.confirmations}/${need}`;
       continue;
     }
-    const credited = Math.round(Number(microToUsd(tx.micro)) * 100) / 100;
+    const credited = roundUsd(Number(microToUsd(tx.micro)));
     dep.status = "approved";
     dep.amount = credited;
     dep.note = `Auto-credited ${microToUsd(tx.micro)} USDT`;
-    const user = data.users.find((u) => u.id === dep.userId);
-    if (user) {
-      user.walletBalance =
-        Math.round((Number(user.walletBalance || 0) + credited) * 100) / 100;
+    ensureWalletCollections(data);
+    if (!dep.ledgerId) {
+      const entry = creditUser(data, dep.userId, credited, "deposit", {
+        status: "completed",
+        note: `Deposit auto-credited · ${dep.network === "USDT_BEP20" ? "BEP20" : "TRC20"}`,
+        depositId: dep.id,
+        network: dep.network,
+        txHash: hash,
+        address: dep.address,
+      });
+      dep.ledgerId = entry?.id ?? null;
     }
   }
 }

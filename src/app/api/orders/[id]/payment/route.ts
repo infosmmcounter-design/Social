@@ -7,6 +7,7 @@ import { explorerTx } from "@/lib/crypto/constants";
 import { scanCryptoPayments } from "@/lib/crypto/monitor";
 import { addSystemMessage } from "@/lib/db";
 import type { CryptoAsset } from "@/lib/types";
+import { debitUser } from "@/lib/wallet/ledger";
 
 function canSee(
   order: { buyerId: number | null; buyerEmail: string; sellerId: number },
@@ -93,7 +94,10 @@ export async function POST(
         const bal = Number(payer.walletBalance || 0);
         const due = Math.round(Number(order.total || 0) * 100) / 100;
         if (bal < due) throw new Error("Not enough wallet balance. Deposit USDT first.");
-        payer.walletBalance = Math.round((bal - due) * 100) / 100;
+        debitUser(data, payer.id, due, "deal_hold", {
+          note: `Escrow hold · deal #${order.id}`,
+          orderId: order.id,
+        });
         for (const pay of data.cryptoPayments || []) {
           if (
             pay.orderId === order.id &&

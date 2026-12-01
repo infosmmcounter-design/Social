@@ -3779,6 +3779,106 @@ html[data-theme="dark"] .bn a.sell svg {
   text-decoration: none;
 }
 
+/* —— Marketplace wallet hub —— */
+.wal-hub-modal .wal-hub {
+  max-width: 560px;
+}
+.wal-balance-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid #e2e7f0;
+  background:
+    radial-gradient(420px 140px at 100% 0%, rgba(226, 185, 61, 0.18), transparent 55%),
+    #fff;
+  margin-bottom: 12px;
+}
+.wal-balance {
+  display: block;
+  font-size: 1.85rem;
+  letter-spacing: -0.03em;
+  margin-top: 2px;
+}
+.wal-balance-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 110px;
+}
+.wal-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.wal-tabs button {
+  border: 1px solid #d8deea;
+  background: #fff;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #3a4458;
+}
+.wal-tabs button.on {
+  background: #1a2030;
+  border-color: #1a2030;
+  color: #f7efd6;
+}
+.wal-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 120px;
+}
+.wal-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid #e2e7f0;
+  background: #fff;
+}
+.wal-row b {
+  display: block;
+  text-transform: capitalize;
+}
+.wal-row .sm {
+  display: block;
+  margin-top: 2px;
+}
+.wal-row-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.wal-row-right .pos {
+  color: #0d7a3c;
+}
+.wal-row-right .neg {
+  color: #a1281c;
+}
+@media (max-width: 520px) {
+  .wal-balance-card {
+    flex-direction: column;
+  }
+  .wal-balance-actions {
+    flex-direction: row;
+    width: 100%;
+  }
+  .wal-balance-actions .btn {
+    flex: 1;
+  }
+}
+
 /* —— Seller mine cards / account listings —— */
 .seller-mine-grid {
   margin-top: 12px;

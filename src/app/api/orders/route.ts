@@ -11,6 +11,7 @@ import {
 } from "@/lib/db";
 import { getCurrentUser, requireUser } from "@/lib/auth";
 import { attachCryptoPayment } from "@/lib/crypto/apply";
+import { debitUser } from "@/lib/wallet/ledger";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -227,8 +228,10 @@ export async function POST(req: Request) {
       if (useWallet && user) {
         const payer = data.users.find((u) => u.id === user.id);
         if (!payer) throw new Error("Log in to pay with wallet balance.");
-        payer.walletBalance =
-          Math.round((Number(payer.walletBalance || 0) - totals.total) * 100) / 100;
+        debitUser(data, payer.id, totals.total, "deal_hold", {
+          note: `Escrow hold · deal #${orderId}`,
+          orderId,
+        });
         order.buyerMarkedPaid = true;
         order.paymentProof = "Paid from wallet balance";
       }

@@ -546,6 +546,8 @@ export function normalizeStore(data: StoreData): StoreData {
   data.settings.feeRevised = true;
   data.fee = data.settings.fee;
   if (!data.walletDeposits) data.walletDeposits = [];
+  if (!data.walletWithdrawals) data.walletWithdrawals = [];
+  if (!data.walletLedger) data.walletLedger = [];
   if (!data.cryptoPayments) data.cryptoPayments = [];
   if (!data.unmatchedTxs) data.unmatchedTxs = [];
   if (!data.cryptoTxLocks) data.cryptoTxLocks = [];

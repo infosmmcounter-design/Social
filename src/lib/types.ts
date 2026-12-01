@@ -205,6 +205,61 @@ export interface WalletDeposit {
   txHash?: string | null;
   expiresAt?: string;
   confirmations?: number;
+  /** Ledger row created when the deposit was credited. */
+  ledgerId?: number | null;
+}
+
+export type WalletEntryKind =
+  | "deposit"
+  | "withdrawal"
+  | "withdrawal_cancel"
+  | "deal_hold"
+  | "deal_refund"
+  | "seller_payout"
+  | "admin_credit"
+  | "admin_debit";
+
+export type WalletEntryStatus =
+  | "pending"
+  | "confirming"
+  | "completed"
+  | "failed"
+  | "canceled"
+  | "refunded";
+
+/** Unified money movement log — marketplace wallet history. */
+export interface WalletLedgerEntry {
+  id: number;
+  userId: number;
+  kind: WalletEntryKind;
+  status: WalletEntryStatus;
+  /** Signed USDT amount (+ credit, − debit). */
+  amount: number;
+  balanceAfter?: number;
+  note: string;
+  createdAt: string;
+  updatedAt?: string;
+  orderId?: number | null;
+  depositId?: number | null;
+  withdrawalId?: number | null;
+  network?: CryptoAsset;
+  txHash?: string | null;
+  address?: string;
+}
+
+export interface WalletWithdrawal {
+  id: number;
+  userId: number;
+  amount: number;
+  network: CryptoAsset;
+  address: string;
+  status: "pending" | "processing" | "paid" | "rejected" | "canceled";
+  createdAt: string;
+  updatedAt?: string;
+  paidAt?: string | null;
+  txHash?: string | null;
+  note?: string;
+  ledgerId?: number | null;
 }
 
 export interface SellerApplication {
@@ -442,6 +497,8 @@ export interface StoreData {
   reviews: Review[];
   posts: BlogPost[];
   walletDeposits?: WalletDeposit[];
+  walletWithdrawals?: WalletWithdrawal[];
+  walletLedger?: WalletLedgerEntry[];
   cryptoPayments?: CryptoPayment[];
   unmatchedTxs?: UnmatchedTx[];
   cryptoTxLocks?: CryptoTxLock[];

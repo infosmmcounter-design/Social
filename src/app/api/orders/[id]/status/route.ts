@@ -9,11 +9,13 @@ import {
 import { getCurrentUser } from "@/lib/auth";
 import type { DealStatus } from "@/lib/types";
 import { DEAL_STATUS_LABEL } from "@/lib/types";
+import { creditUser, debitUser } from "@/lib/wallet/ledger";
 
 const SELLER_ACTIONS: DealStatus[] = ["credentials_shared"];
 const ADMIN_ACTIONS: DealStatus[] = [
   "funds_held",
   "credentials_shared",
+  "release_requested",
   "completed",
   "disputed",
   "cancelled",
@@ -112,8 +114,14 @@ export async function POST(
       ) {
         allowed = true;
       }
-      if (isAdmin && status === "completed" && order.status !== "release_requested") {
-        throw new Error("The buyer must confirm receipt before escrow completes the deal.");
+      // Admin may force-complete after delivery (support ops). Buyers still confirm normally.
+      if (
+        isAdmin &&
+        status === "completed" &&
+        order.status !== "release_requested" &&
+        order.status !== "credentials_shared"
+      ) {
+        throw new Error("Buyer confirm or delivered status is required before escrow completes the deal.");
       }
       if (
         isBuyer &&
@@ -144,6 +152,9 @@ export async function POST(
         }
       }
       if (status === "release_requested") {
+        order.buyerConfirmedAt = new Date().toISOString();
+      }
+      if (status === "completed" && !order.buyerConfirmedAt) {
         order.buyerConfirmedAt = new Date().toISOString();
       }
 
@@ -183,8 +194,10 @@ export async function POST(
           if (!order.sellerPaidAt) {
             const credit = Math.round(Number(order.price || 0) * 100) / 100;
             if (credit > 0) {
-              sellerUser.walletBalance =
-                Math.round((Number(sellerUser.walletBalance || 0) + credit) * 100) / 100;
+              creditUser(data, sellerUser.id, credit, "seller_payout", {
+                note: `Deal #${order.id} payout (listing price)`,
+                orderId: order.id,
+              });
               order.sellerPaidAt = new Date().toISOString();
               addSystemMessage(
                 order,
@@ -198,25 +211,54 @@ export async function POST(
       if (
         (status === "refunded" || status === "cancelled") &&
         previous !== "refunded" &&
-        previous !== "cancelled" &&
-        order.coin === "Wallet balance" &&
-        order.buyerId &&
-        !order.buyerRefundedAt &&
-        (previous === "funds_held" ||
-          previous === "awaiting_payment" ||
-          previous === "credentials_shared" ||
-          previous === "release_requested")
+        previous !== "cancelled"
       ) {
-        const buyerUser = data.users.find((u) => u.id === order.buyerId);
-        if (buyerUser) {
+        // If seller already received payout, claw it back before returning funds.
+        if (order.sellerPaidAt) {
+          const sellerUser = data.users.find((u) => u.id === order.sellerId);
+          const claw = Math.round(Number(order.price || 0) * 100) / 100;
+          if (sellerUser && claw > 0) {
+            const bal = Math.round(Number(sellerUser.walletBalance || 0) * 100) / 100;
+            debitUser(data, sellerUser.id, Math.min(bal, claw), "admin_debit", {
+              note: `Deal #${order.id} payout reversed (${status})`,
+              orderId: order.id,
+            });
+            order.sellerPaidAt = null;
+            addSystemMessage(
+              order,
+              `Seller payout reversed ${Math.min(bal, claw).toFixed(2)} USDT after ${status}.`
+            );
+          }
+        }
+
+        // Return funds to buyer wallet when escrow held value (wallet pay, or admin refund/return).
+        // Unpaid crypto cancels (still awaiting_payment) do not create a wallet credit.
+        const heldBefore =
+          previous === "funds_held" ||
+          previous === "credentials_shared" ||
+          previous === "release_requested" ||
+          previous === "completed" ||
+          previous === "disputed";
+        const returnOk =
+          !!order.buyerId &&
+          !order.buyerRefundedAt &&
+          heldBefore &&
+          (order.coin === "Wallet balance" ||
+            status === "refunded" ||
+            (status === "cancelled" && isAdmin));
+        if (returnOk) {
+          const buyerUser = data.users.find((u) => u.id === order.buyerId);
           const back = Math.round(Number(order.total || 0) * 100) / 100;
-          if (back > 0) {
-            buyerUser.walletBalance =
-              Math.round((Number(buyerUser.walletBalance || 0) + back) * 100) / 100;
+          if (buyerUser && back > 0) {
+            creditUser(data, buyerUser.id, back, "deal_refund", {
+              status: "refunded",
+              note: `Deal #${order.id} ${status === "refunded" ? "refund" : "return"} to wallet`,
+              orderId: order.id,
+            });
             order.buyerRefundedAt = new Date().toISOString();
             addSystemMessage(
               order,
-              `Buyer wallet refunded ${back.toFixed(2)} USDT. New balance ${Number(buyerUser.walletBalance).toFixed(2)} USDT.`
+              `Buyer wallet credited ${back.toFixed(2)} USDT (${status}). New balance ${Number(buyerUser.walletBalance).toFixed(2)} USDT.`
             );
           }
         }

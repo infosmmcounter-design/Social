@@ -323,23 +323,50 @@ export default function AdminPage() {
     }[]
   >([]);
   const [deposits, setDeposits] = useState<
-    { id: number; userId: number; amount: number; note: string; status: string }[]
+    {
+      id: number;
+      userId: number;
+      amount: number;
+      note: string;
+      status: string;
+      network?: string;
+      txHash?: string | null;
+    }[]
+  >([]);
+  const [withdrawals, setWithdrawals] = useState<
+    {
+      id: number;
+      userId: number;
+      amount: number;
+      network: string;
+      address: string;
+      status: string;
+      note?: string;
+      txHash?: string | null;
+    }[]
   >([]);
   const [walletAmt, setWalletAmt] = useState<Record<number, string>>({});
+  const [wdTx, setWdTx] = useState<Record<number, string>>({});
 
   useEffect(() => {
     setMsg("");
     setErr("");
   }, [tab]);
 
+  async function refreshWallets() {
+    const fresh = await api<{
+      users: typeof people;
+      deposits: typeof deposits;
+      withdrawals: typeof withdrawals;
+    }>("/api/admin/wallets");
+    setPeople(fresh.users || []);
+    setDeposits(fresh.deposits || []);
+    setWithdrawals(fresh.withdrawals || []);
+  }
+
   useEffect(() => {
     if (tab !== "people" || user?.role !== "admin") return;
-    api<{ users: typeof people; deposits: typeof deposits }>("/api/admin/wallets")
-      .then((d) => {
-        setPeople(d.users || []);
-        setDeposits(d.deposits || []);
-      })
-      .catch((e) => setErr(e instanceof Error ? e.message : "Failed"));
+    refreshWallets().catch((e) => setErr(e instanceof Error ? e.message : "Failed"));
   }, [tab, user]);
 
   if (loading || !user) return <p className="sec mut">Loading admin…</p>;
@@ -412,6 +439,7 @@ export default function AdminPage() {
   ];
 
   function renderOrderActions(o: AdminOrder) {
+    const closed = ["completed", "cancelled", "refunded"].includes(o.status);
     return (
       <td className="row admin-order-actions">
         {o.status === "awaiting_payment" ? (
@@ -446,7 +474,7 @@ export default function AdminPage() {
             Delivered to buyer
           </button>
         ) : null}
-        {o.status === "release_requested" ? (
+        {o.status === "release_requested" || o.status === "credentials_shared" ? (
           <button
             className="btn s g"
             type="button"
@@ -454,13 +482,67 @@ export default function AdminPage() {
               run("Deal complete. Seller payment released.", async () => {
                 await api(`/api/orders/${o.id}/status`, {
                   method: "POST",
-                  json: { status: "completed" },
+                  json: {
+                    status: "completed",
+                    note:
+                      o.status === "credentials_shared"
+                        ? "Admin force-completed after delivery (support)"
+                        : undefined,
+                  },
                 });
               })
             }
           >
-            Mark complete
+            {o.status === "credentials_shared" ? "Force complete" : "Mark complete"}
           </button>
+        ) : null}
+        {!closed ? (
+          <>
+            <button
+              className="btn s d"
+              type="button"
+              onClick={() =>
+                run("Deal refunded. Funds returned to the buyer wallet when held.", async () => {
+                  await api(`/api/orders/${o.id}/status`, {
+                    method: "POST",
+                    json: { status: "refunded", note: "Admin refund / return to buyer wallet" },
+                  });
+                })
+              }
+            >
+              Refund / return
+            </button>
+            <button
+              className="btn s o"
+              type="button"
+              onClick={() =>
+                run("Deal cancelled.", async () => {
+                  await api(`/api/orders/${o.id}/status`, {
+                    method: "POST",
+                    json: { status: "cancelled", note: "Cancelled by admin" },
+                  });
+                })
+              }
+            >
+              Cancel deal
+            </button>
+            {o.status !== "disputed" ? (
+              <button
+                className="btn s"
+                type="button"
+                onClick={() =>
+                  run("Marked disputed.", async () => {
+                    await api(`/api/orders/${o.id}/status`, {
+                      method: "POST",
+                      json: { status: "disputed", note: "Admin opened dispute" },
+                    });
+                  })
+                }
+              >
+                Dispute
+              </button>
+            ) : null}
+          </>
         ) : null}
         <Link className="btn s o" href={`/deal/${o.id}`}>
           Open chat
@@ -984,19 +1066,21 @@ export default function AdminPage() {
         <div>
           <h2>Buyer and seller wallets</h2>
           <p className="sm mut">
-            Approve a deposit to add it to that person’s wallet, or set the balance yourself.
-            Buyers keep a profile here even before they apply to sell.
+            Deposits auto-credit after chain confirmations. Use Approve only if auto-match missed.
+            Withdrawals hold balance until you mark them paid (paste the send tx).
           </p>
           <h3>Pending deposits</h3>
           {!deposits.filter((d) => d.status === "pending").length ? (
-            <p className="mut">No pending deposits.</p>
+            <p className="mut">No pending deposits — auto-credit is watching open lanes.</p>
           ) : (
             deposits
               .filter((d) => d.status === "pending")
               .map((d) => (
                 <div key={d.id} className="card" style={{ marginBottom: 8 }}>
                   <strong>#{d.id}</strong> user {d.userId} · {money(d.amount)}
+                  {d.network ? ` · ${d.network === "USDT_BEP20" ? "BEP20" : "TRC20"}` : ""}
                   <p className="sm mut">{d.note}</p>
+                  {d.txHash ? <p className="sm">Tx {d.txHash}</p> : null}
                   <div className="row">
                     <button
                       className="btn s"
@@ -1007,12 +1091,7 @@ export default function AdminPage() {
                             method: "POST",
                             json: { action: "approve", depositId: d.id },
                           });
-                          const fresh = await api<{
-                            users: typeof people;
-                            deposits: typeof deposits;
-                          }>("/api/admin/wallets");
-                          setPeople(fresh.users);
-                          setDeposits(fresh.deposits);
+                          await refreshWallets();
                         })
                       }
                     >
@@ -1027,16 +1106,88 @@ export default function AdminPage() {
                             method: "POST",
                             json: { action: "reject", depositId: d.id },
                           });
-                          const fresh = await api<{
-                            users: typeof people;
-                            deposits: typeof deposits;
-                          }>("/api/admin/wallets");
-                          setPeople(fresh.users);
-                          setDeposits(fresh.deposits);
+                          await refreshWallets();
                         })
                       }
                     >
                       Reject
+                    </button>
+                  </div>
+                </div>
+              ))
+          )}
+
+          <h3 style={{ marginTop: 20 }}>Withdrawals</h3>
+          {!withdrawals.filter((w) => w.status === "pending" || w.status === "processing")
+            .length ? (
+            <p className="mut">No open withdrawals.</p>
+          ) : (
+            withdrawals
+              .filter((w) => w.status === "pending" || w.status === "processing")
+              .map((w) => (
+                <div key={w.id} className="card" style={{ marginBottom: 8 }}>
+                  <strong>#{w.id}</strong> user {w.userId} · {money(w.amount)} ·{" "}
+                  {w.network === "USDT_BEP20" ? "BEP20" : "TRC20"} · {w.status}
+                  <p className="sm mut" style={{ wordBreak: "break-all" }}>
+                    Send to {w.address}
+                  </p>
+                  <input
+                    placeholder="Payment tx hash"
+                    value={wdTx[w.id] || ""}
+                    onChange={(e) => setWdTx({ ...wdTx, [w.id]: e.target.value })}
+                    style={{ marginBottom: 8 }}
+                  />
+                  <div className="row">
+                    {w.status === "pending" ? (
+                      <button
+                        className="btn s"
+                        type="button"
+                        onClick={() =>
+                          run("Marked processing", async () => {
+                            await api("/api/admin/wallets", {
+                              method: "POST",
+                              json: { action: "process_withdraw", withdrawalId: w.id },
+                            });
+                            await refreshWallets();
+                          })
+                        }
+                      >
+                        Processing
+                      </button>
+                    ) : null}
+                    <button
+                      className="btn s g"
+                      type="button"
+                      onClick={() =>
+                        run("Withdrawal paid", async () => {
+                          await api("/api/admin/wallets", {
+                            method: "POST",
+                            json: {
+                              action: "pay_withdraw",
+                              withdrawalId: w.id,
+                              txHash: wdTx[w.id] || "",
+                            },
+                          });
+                          await refreshWallets();
+                        })
+                      }
+                    >
+                      Mark paid
+                    </button>
+                    <button
+                      className="btn s o"
+                      type="button"
+                      onClick={() =>
+                        run("Withdrawal rejected — balance restored", async () => {
+                          await api("/api/admin/wallets", {
+                            method: "POST",
+                            json: { action: "reject_withdraw", withdrawalId: w.id },
+                          });
+                          await refreshWallets();
+                        })
+                      }
+                    >
+                      Reject / restore
                     </button>
                   </div>
                 </div>
