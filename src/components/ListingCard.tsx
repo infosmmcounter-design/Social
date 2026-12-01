@@ -61,6 +61,18 @@ function sellerInitial(name: string) {
   return ch ? ch.toUpperCase() : "?";
 }
 
+/** Card label: "John Doe" → "John D." (keep single names / brand names intact). */
+function shortSellerName(name: string) {
+  const parts = (name || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "";
+  if (parts.length === 1) return parts[0];
+  const first = parts[0];
+  const last = parts[parts.length - 1];
+  const initial = last.charAt(0);
+  if (!initial) return first;
+  return `${first} ${initial.toUpperCase()}.`;
+}
+
 function sellerAvatarSrc(seller: NonNullable<Props["listing"]["seller"]>) {
   const raw = (seller.avatarUrl || "").trim();
   if (!raw) {
@@ -88,7 +100,8 @@ export function ListingCard({ listing, feePct }: Props) {
     !freelance &&
     (listing.soldOut || (listing.stock !== undefined && listing.stock <= 0));
 
-  const sellerName = s?.official ? "SocialsFlip" : s?.name || t("card.seller");
+  const rawSellerName = s?.official ? "SocialsFlip" : s?.name || t("card.seller");
+  const sellerName = s?.official ? rawSellerName : shortSellerName(rawSellerName) || rawSellerName;
   const rating = typeof s?.rating === "number" ? s.rating : 0;
   const reviewCount = typeof s?.reviewCount === "number" ? s.reviewCount : 0;
   const showRating = rating > 0 || reviewCount > 0;
@@ -141,7 +154,7 @@ export function ListingCard({ listing, feePct }: Props) {
               )}
             </span>
             <div className="lc-seller-meta">
-              <p className="sm mut lc-seller">
+              <p className="sm mut lc-seller" title={rawSellerName}>
                 {sellerName}
                 {s?.verified ? <VerifiedTick size={14} /> : null}
               </p>
