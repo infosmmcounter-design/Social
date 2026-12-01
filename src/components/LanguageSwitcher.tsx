@@ -38,6 +38,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
         className="lang-current"
         aria-label={t("nav.language")}
         aria-expanded={open}
+        title={t("nav.language")}
         onClick={() => setOpen((v) => !v)}
       >
         <svg className="lang-globe" width="16" height="16" viewBox="0 0 24 24" aria-hidden>
@@ -49,7 +50,8 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
             strokeWidth="1.8"
           />
         </svg>
-        {SHORT[locale] || locale.toUpperCase()}
+        <span className="lang-switch-label">{t("nav.language")}</span>
+        <span className="lang-code">{SHORT[locale] || locale.toUpperCase()}</span>
       </button>
       {open ? (
         <ul className="lang-menu" role="listbox">

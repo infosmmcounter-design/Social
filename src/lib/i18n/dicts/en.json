@@ -172,7 +172,7 @@
   "freelance.sold": "sold",
   "freelance.purchased": "Purchased by customers",
   "freelance.soldTimes": "times sold",
-  "common.available": "available",
+  "common.available": "Available",
   "common.soldOut": "Sold out",
   "common.loading": "Loading…",
   "common.verified": "Verified",
@@ -289,7 +289,7 @@
   "notif.styleOnscreenHint": "Show a short toast when something happens on the site.",
   "notif.styleInbox": "Inbox only",
   "notif.styleInboxHint": "Quiet mode — new items only appear in the notification bell.",
-  "notif.soundToggle": "Play a soft chime with on-screen alerts",
+  "notif.soundToggle": "Play a soft chime for new alerts",
   "deal.deliveredTitle": "This order was marked delivered",
   "deal.deliveredHint": "Tap below when you have it. The deal completes right away. Seller payout waits for admin approval.",
   "deal.iReceivedIt": "I received it",
@@ -601,5 +601,9 @@
   "chats.escrowStandout": "Talk with SocialsFlip escrow about payments, delivery, or disputes. Sellers never see this thread.",
   "chats.noMessages": "No messages yet — open to say hello.",
   "chats.open": "Open",
-  "chats.loadFailed": "Could not load chats"
+  "chats.loadFailed": "Could not load chats",
+  "nav.themeLight": "Light mode",
+  "nav.themeDark": "Dark mode",
+  "nav.siteControls": "Site controls",
+  "common.buy": "Buy"
 }

@@ -289,7 +289,7 @@
   "notif.styleOnscreenHint": "有新动态时显示简短提示。",
   "notif.styleInbox": "仅收件箱",
   "notif.styleInboxHint": "安静模式 — 新项目只出现在通知铃中。",
-  "notif.soundToggle": "屏幕提醒时播放轻柔提示音",
+  "notif.soundToggle": "新提醒时播放轻柔提示音",
   "deal.deliveredTitle": "卖家已标记交付",
   "deal.deliveredHint": "收到后点击下方。交易会立即完成。卖家结算需管理员批准。",
   "deal.iReceivedIt": "我已收到",
@@ -601,5 +601,9 @@
   "chats.escrowStandout": "与 SocialsFlip 托管沟通付款、交付或纠纷。卖家看不到此会话。",
   "chats.noMessages": "暂无消息 — 打开打个招呼。",
   "chats.open": "打开",
-  "chats.loadFailed": "无法加载聊天"
+  "chats.loadFailed": "无法加载聊天",
+  "nav.themeLight": "浅色模式",
+  "nav.themeDark": "深色模式",
+  "nav.siteControls": "站点控件",
+  "common.buy": "购买"
 }

@@ -4,7 +4,7 @@ import { CatIcon } from "./Icons";
 import { VerifiedTick } from "./VerifiedTick";
 import { useLang } from "./LanguageProvider";
 import { LocaleLink as Link } from "./LocaleLink";
-import { ESCROW_FEE_PCT, money } from "@/lib/constants";
+import { ESCROW_FEE_PCT, money, stars } from "@/lib/constants";
 import { isFreelanceCategory } from "@/lib/types";
 import type { MsgKey } from "@/lib/i18n/messages";
 
@@ -55,6 +55,11 @@ function coverSrc(listing: Props["listing"]) {
   return raw;
 }
 
+function sellerInitial(name: string) {
+  const ch = (name || "?").trim().charAt(0);
+  return ch ? ch.toUpperCase() : "?";
+}
+
 export function ListingCard({ listing, feePct }: Props) {
   const { t } = useLang();
   const catKey = `cat.${listing.cat}` as MsgKey;
@@ -69,11 +74,10 @@ export function ListingCard({ listing, feePct }: Props) {
     !freelance &&
     (listing.soldOut || (listing.stock !== undefined && listing.stock <= 0));
 
-  const stockLabel = freelance
-    ? null
-    : soldOut
-      ? t("common.soldOut")
-      : `${listing.stock ?? 1} left`;
+  const sellerName = s?.official ? "SocialsFlip" : s?.name || t("card.seller");
+  const rating = typeof s?.rating === "number" ? s.rating : 0;
+  const reviewCount = typeof s?.reviewCount === "number" ? s.reviewCount : 0;
+  const showRating = rating > 0 || reviewCount > 0;
 
   return (
     <article className="card lc">
@@ -91,9 +95,7 @@ export function ListingCard({ listing, feePct }: Props) {
           )}
           {!freelance ? (
             <span className={`stock-badge ${soldOut ? "sold" : ""}`}>
-              {soldOut
-                ? t("common.soldOut")
-                : `${listing.stock ?? 1} ${t("common.available")}`}
+              {soldOut ? t("common.soldOut") : t("common.available")}
             </span>
           ) : null}
         </div>
@@ -103,13 +105,37 @@ export function ListingCard({ listing, feePct }: Props) {
             {catName}
           </span>
           <h3>{listing.title}</h3>
-          <p className="sm mut lc-seller">
-            {s?.official ? "SocialsFlip" : s?.name || t("card.seller")}
-            {s?.verified ? <VerifiedTick size={14} /> : null}
-          </p>
+          <div className="lc-seller-row">
+            <span className="lc-seller-av" aria-hidden>
+              {s?.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={s.avatarUrl} alt="" />
+              ) : (
+                <span>{sellerInitial(sellerName)}</span>
+              )}
+            </span>
+            <div className="lc-seller-meta">
+              <p className="sm mut lc-seller">
+                {sellerName}
+                {s?.verified ? <VerifiedTick size={14} /> : null}
+              </p>
+              {showRating ? (
+                <p className="lc-seller-rating" title={t("reviews.rating")}>
+                  <span className="lc-stars" aria-hidden>
+                    {stars(rating)}
+                  </span>
+                  <span>
+                    {rating > 0 ? rating.toFixed(1) : "—"}
+                    {reviewCount > 0 ? ` (${reviewCount})` : ""}
+                  </span>
+                </p>
+              ) : null}
+            </div>
+          </div>
           <div className="price">{money(listing.price)}</div>
-          {stockLabel ? <p className="sm mut lc-stock">{stockLabel}</p> : null}
-          <p className="fee-note">+ {fee}% {t("common.escrowFee")}</p>
+          <p className="fee-note">
+            + {fee}% {t("common.escrowFee")}
+          </p>
         </div>
       </Link>
       <div className="lc-foot">
@@ -119,7 +145,7 @@ export function ListingCard({ listing, feePct }: Props) {
           </span>
         ) : (
           <Link className="btn buy-go" href={`/listing/${listing.id}`}>
-            Buy
+            {t("common.buy")}
           </Link>
         )}
       </div>

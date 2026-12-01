@@ -172,7 +172,7 @@
   "freelance.sold": "vendu",
   "freelance.purchased": "Acheté par des clients",
   "freelance.soldTimes": "fois vendu",
-  "common.available": "disponible",
+  "common.available": "Disponible",
   "common.soldOut": "Épuisé",
   "common.loading": "Chargement…",
   "common.verified": "Vérifié",
@@ -289,7 +289,7 @@
   "notif.styleOnscreenHint": "Afficher un court toast quand quelque chose se passe.",
   "notif.styleInbox": "Boîte seule",
   "notif.styleInboxHint": "Mode silencieux — les nouveautés apparaissent seulement dans la cloche.",
-  "notif.soundToggle": "Jouer une douce sonnerie avec les alertes à l’écran",
+  "notif.soundToggle": "Jouer une note douce pour les nouvelles alertes",
   "deal.deliveredTitle": "Commande marquée comme livrée",
   "deal.deliveredHint": "Appuyez ci-dessous quand vous l’avez. Le deal se termine tout de suite. Le paiement vendeur attend l’approbation admin.",
   "deal.iReceivedIt": "Je l’ai reçu",
@@ -601,5 +601,9 @@
   "chats.escrowStandout": "Parlez avec l’escrow SocialsFlip des paiements, de la livraison ou des litiges. Les vendeurs ne voient pas ce fil.",
   "chats.noMessages": "Pas encore de messages — ouvrez pour dire bonjour.",
   "chats.open": "Ouvrir",
-  "chats.loadFailed": "Impossible de charger les chats"
+  "chats.loadFailed": "Impossible de charger les chats",
+  "nav.themeLight": "Mode clair",
+  "nav.themeDark": "Mode sombre",
+  "nav.siteControls": "Contrôles du site",
+  "common.buy": "Acheter"
 }

@@ -172,7 +172,7 @@
   "freelance.sold": "vendido",
   "freelance.purchased": "Comprado por clientes",
   "freelance.soldTimes": "veces vendido",
-  "common.available": "disponible",
+  "common.available": "Disponible",
   "common.soldOut": "Agotado",
   "common.loading": "Cargando…",
   "common.verified": "Verificado",
@@ -289,7 +289,7 @@
   "notif.styleOnscreenHint": "Muestra un aviso breve cuando ocurre algo en el sitio.",
   "notif.styleInbox": "Solo bandeja",
   "notif.styleInboxHint": "Modo silencioso — lo nuevo solo aparece en la campana.",
-  "notif.soundToggle": "Reproducir un tono suave con las alertas en pantalla",
+  "notif.soundToggle": "Reproducir un tono suave en alertas nuevas",
   "deal.deliveredTitle": "El pedido se marcó como entregado",
   "deal.deliveredHint": "Toca abajo cuando lo tengas. El trato se completa al instante. El pago al vendedor espera aprobación del admin.",
   "deal.iReceivedIt": "Lo recibí",
@@ -601,5 +601,9 @@
   "chats.escrowStandout": "Habla con el escrow de SocialsFlip sobre pagos, entrega o disputas. Los vendedores no ven este hilo.",
   "chats.noMessages": "Aún no hay mensajes — abre para saludar.",
   "chats.open": "Abrir",
-  "chats.loadFailed": "No se pudieron cargar los chats"
+  "chats.loadFailed": "No se pudieron cargar los chats",
+  "nav.themeLight": "Modo claro",
+  "nav.themeDark": "Modo oscuro",
+  "nav.siteControls": "Controles del sitio",
+  "common.buy": "Comprar"
 }

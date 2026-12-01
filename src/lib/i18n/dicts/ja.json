@@ -172,7 +172,7 @@
   "freelance.sold": "募集終了",
   "freelance.purchased": "お客さまが購入",
   "freelance.soldTimes": "販売回数",
-  "common.available": "在庫あり",
+  "common.available": "販売中",
   "common.soldOut": "売り切れ",
   "common.loading": "読み込み中…",
   "common.verified": "確認済み",
@@ -289,7 +289,7 @@
   "notif.styleOnscreenHint": "動きがあれば短いトーストを表示します。",
   "notif.styleInbox": "受信箱のみ",
   "notif.styleInboxHint": "静音モード — 新しい項目は通知ベルにだけ表示されます。",
-  "notif.soundToggle": "画面通知と一緒にやさしいチャイムを鳴らす",
+  "notif.soundToggle": "新しい通知で短いチャイムを再生",
   "deal.deliveredTitle": "注文が納品済みになりました",
   "deal.deliveredHint": "受け取ったら下をタップ。取引はすぐ完了します。出品者への支払いは管理者承認待ちです。",
   "deal.iReceivedIt": "受け取りました",
@@ -601,5 +601,9 @@
   "chats.escrowStandout": "支払い・引き渡し・紛争についてSocialsFlipエスクローと話してください。出品者はこのスレッドを見られません。",
   "chats.noMessages": "まだメッセージはありません — 開いて挨拶しましょう。",
   "chats.open": "開く",
-  "chats.loadFailed": "チャットを読み込めませんでした"
+  "chats.loadFailed": "チャットを読み込めませんでした",
+  "nav.themeLight": "ライトモード",
+  "nav.themeDark": "ダークモード",
+  "nav.siteControls": "サイト操作",
+  "common.buy": "購入"
 }

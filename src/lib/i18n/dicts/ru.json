@@ -172,7 +172,7 @@
   "freelance.sold": "продано",
   "freelance.purchased": "Приобретено клиентами",
   "freelance.soldTimes": "Количество продаж:",
-  "common.available": "в наличии",
+  "common.available": "В наличии",
   "common.soldOut": "Нет в наличии",
   "common.loading": "Загрузка…",
   "common.verified": "Проверено",
@@ -289,7 +289,7 @@
   "notif.styleOnscreenHint": "Короткий тост при новой активности на сайте.",
   "notif.styleInbox": "Только входящие",
   "notif.styleInboxHint": "Тихий режим — новые пункты только в колокольчике.",
-  "notif.soundToggle": "Тихий сигнал вместе с экранными оповещениями",
+  "notif.soundToggle": "Короткий звук при новых уведомлениях",
   "deal.deliveredTitle": "Заказ отмечен как доставленный",
   "deal.deliveredHint": "Нажмите ниже, когда получите. Сделка завершится сразу. Выплата продавцу — после одобрения админа.",
   "deal.iReceivedIt": "Я получил(а)",
@@ -601,5 +601,9 @@
   "chats.escrowStandout": "Обсудите с эскроу SocialsFlip оплату, доставку или споры. Продавцы не видят эту ветку.",
   "chats.noMessages": "Сообщений пока нет — откройте, чтобы поздороваться.",
   "chats.open": "Открыть",
-  "chats.loadFailed": "Не удалось загрузить чаты"
+  "chats.loadFailed": "Не удалось загрузить чаты",
+  "nav.themeLight": "Светлая тема",
+  "nav.themeDark": "Тёмная тема",
+  "nav.siteControls": "Управление сайтом",
+  "common.buy": "Купить"
 }
