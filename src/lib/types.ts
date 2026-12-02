@@ -471,7 +471,17 @@ export interface BlogPost {
   id: number;
   title: string;
   body: string;
+  /** When the post was written/stored. */
   createdAt: string;
+  /**
+   * Public publish date shown on the blog. May be backdated.
+   * Falls back to createdAt when missing (legacy posts).
+   */
+  publishedAt?: string;
+  /** Cover / card thumbnail (API path, https, or stored marker). */
+  thumbnail?: string;
+  /** Extra blog pictures (up to 6; thumbnail + extras = 7). */
+  images?: string[];
 }
 
 /**

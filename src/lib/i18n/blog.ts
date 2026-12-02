@@ -92,10 +92,25 @@ const BUILTIN: Record<
   },
 };
 
-export function localizePost(
-  post: { id: number; title: string; body: string; createdAt: string },
-  locale: LocaleCode
-) {
+export type LocalizablePost = {
+  id: number;
+  title: string;
+  body: string;
+  createdAt: string;
+  publishedAt?: string;
+  thumbnail?: string;
+  images?: string[];
+};
+
+/** Public date for listing/detail: custom publish date, else created. */
+export function postPublishedAt(post: {
+  publishedAt?: string;
+  createdAt: string;
+}): string {
+  return (post.publishedAt || post.createdAt || "").trim() || post.createdAt;
+}
+
+export function localizePost(post: LocalizablePost, locale: LocaleCode) {
   const tr = BUILTIN[post.id]?.[locale];
   if (tr) return { ...post, title: tr.title, body: tr.body };
   if (locale === "en") return post;

@@ -623,9 +623,32 @@ export type MsgKey =
   | "listing.seoTagsLabel"
   | "listing.seoTagsHint"
   | "listing.seoTagPlaceholder"
-  | "listing.imageTooLarge";
+  | "listing.imageTooLarge"
+  | "blog.publishedOn"
+  | "blog.phpCode"
+  | "admin.blogPostTitle"
+  | "admin.blogBody"
+  | "admin.blogPublish"
+  | "admin.blogDelete"
+  | "admin.blogEmpty"
+  | "admin.blogPublishedOk"
+  | "admin.blogDeletedOk"
+  | "admin.blogPhpTools"
+  | "admin.blogPhpHint"
+  | "admin.blogInsertPhpBlock"
+  | "admin.blogInsertPhpEcho"
+  | "admin.blogInsertPhpInclude"
+  | "admin.blogInsertPhpTags"
+  | "admin.blogPhotosLabel"
+  | "admin.blogPhotosHint"
+  | "admin.blogThumb"
+  | "admin.blogPhotoN"
+  | "admin.blogPublishDate"
+  | "admin.blogPublishDateHint"
+  | "admin.blogRemovePhoto"
+  | "admin.blogPhotoFailed";
 
-type Dict = Record<MsgKey, string>;
+export type Dict = Record<MsgKey, string>;
 
 const en: Dict = {
   "about.intro": "SocialsFlip helps buyers and sellers complete deals for social accounts, freelance work, AI tools, and subscriptions with USDT held in escrow until delivery is confirmed.",
@@ -1249,7 +1272,30 @@ const en: Dict = {
   "listing.seoTagsLabel": "Google search tags",
   "listing.seoTagsHint": "Add 2–3 best search tags for your service so photos can show up in Google Images / web search.",
   "listing.seoTagPlaceholder": "Tag {n}",
-  "listing.imageTooLarge": "This image is too large. Please upload a smaller photo under 5MB."
+  "listing.imageTooLarge": "This image is too large. Please upload a smaller photo under 5MB.",
+  "blog.publishedOn": "Published {date}",
+  "blog.phpCode": "PHP",
+  "admin.blogPostTitle": "Post title",
+  "admin.blogBody": "Body",
+  "admin.blogPublish": "Publish post",
+  "admin.blogDelete": "Delete",
+  "admin.blogEmpty": "No blog posts yet.",
+  "admin.blogPublishedOk": "Blog post published",
+  "admin.blogDeletedOk": "Blog post deleted",
+  "admin.blogPhpTools": "PHP snippets",
+  "admin.blogPhpHint": "PHP in posts is shown as safe code blocks on this Next.js site (not executed). Use the buttons to insert fenced PHP snippets readers can copy.",
+  "admin.blogInsertPhpBlock": "PHP block",
+  "admin.blogInsertPhpEcho": "echo",
+  "admin.blogInsertPhpInclude": "include",
+  "admin.blogInsertPhpTags": "<?php ?>",
+  "admin.blogPhotosLabel": "Blog pictures (up to 7)",
+  "admin.blogPhotosHint": "Thumbnail plus up to 6 more images (JPG/PNG/WebP under 5MB).",
+  "admin.blogThumb": "Thumbnail",
+  "admin.blogPhotoN": "Image {n}",
+  "admin.blogPublishDate": "Publish date",
+  "admin.blogPublishDateHint": "Defaults to today. Pick another date to backdate the post.",
+  "admin.blogRemovePhoto": "Remove",
+  "admin.blogPhotoFailed": "Upload failed",
 };
 
 const ko: Dict = {
@@ -1874,7 +1920,30 @@ const ko: Dict = {
   "listing.seoTagsLabel": "Google 검색 태그",
   "listing.seoTagsHint": "서비스에 맞는 검색 태그 2–3개를 추가하면 Google 이미지/웹 검색에 노출되는 데 도움이 됩니다.",
   "listing.seoTagPlaceholder": "태그 {n}",
-  "listing.imageTooLarge": "이미지가 너무 큽니다. 5MB 미만의 더 작은 사진을 올려 주세요."
+  "listing.imageTooLarge": "이미지가 너무 큽니다. 5MB 미만의 더 작은 사진을 올려 주세요.",
+  "blog.publishedOn": "게시일 {date}",
+  "blog.phpCode": "PHP",
+  "admin.blogPostTitle": "글 제목",
+  "admin.blogBody": "본문",
+  "admin.blogPublish": "글 게시",
+  "admin.blogDelete": "삭제",
+  "admin.blogEmpty": "블로그 글이 아직 없습니다.",
+  "admin.blogPublishedOk": "블로그 글이 게시되었습니다",
+  "admin.blogDeletedOk": "블로그 글이 삭제되었습니다",
+  "admin.blogPhpTools": "PHP 스니펫",
+  "admin.blogPhpHint": "게시물의 PHP는 이 Next.js 사이트에서 안전하게 코드 블록으로 표시됩니다(실행되지 않음). 버튼으로 독자가 복사할 수 있는 PHP 스니펫을 삽입하세요.",
+  "admin.blogInsertPhpBlock": "PHP 블록",
+  "admin.blogInsertPhpEcho": "echo",
+  "admin.blogInsertPhpInclude": "include",
+  "admin.blogInsertPhpTags": "<?php ?>",
+  "admin.blogPhotosLabel": "블로그 사진 (최대 7장)",
+  "admin.blogPhotosHint": "썸네일 + 추가 이미지 최대 6장 (JPG/PNG/WebP, 5MB 이하).",
+  "admin.blogThumb": "썸네일",
+  "admin.blogPhotoN": "이미지 {n}",
+  "admin.blogPublishDate": "게시일",
+  "admin.blogPublishDateHint": "기본값은 오늘입니다. 다른 날짜를 선택하면 과거 날짜로 게시됩니다.",
+  "admin.blogRemovePhoto": "삭제",
+  "admin.blogPhotoFailed": "업로드 실패",
 };
 
 const ar: Dict = {
@@ -2499,7 +2568,30 @@ const ar: Dict = {
   "listing.seoTagsLabel": "علامات بحث Google",
   "listing.seoTagsHint": "أضف 2–3 أفضل علامات بحث لخدمتك لتظهر الصور في صور Google / البحث على الويب.",
   "listing.seoTagPlaceholder": "علامة {n}",
-  "listing.imageTooLarge": "هذه الصورة كبيرة جداً. يرجى رفع صورة أصغر تحت 5MB."
+  "listing.imageTooLarge": "هذه الصورة كبيرة جداً. يرجى رفع صورة أصغر تحت 5MB.",
+  "blog.publishedOn": "نُشر في {date}",
+  "blog.phpCode": "PHP",
+  "admin.blogPostTitle": "عنوان المنشور",
+  "admin.blogBody": "المحتوى",
+  "admin.blogPublish": "نشر المنشور",
+  "admin.blogDelete": "حذف",
+  "admin.blogEmpty": "لا منشورات مدونة بعد.",
+  "admin.blogPublishedOk": "تم نشر منشور المدونة",
+  "admin.blogDeletedOk": "تم حذف منشور المدونة",
+  "admin.blogPhpTools": "مقاطع PHP",
+  "admin.blogPhpHint": "يُعرض PHP في المنشورات ككتل تعليمات برمجية آمنة على موقع Next.js هذا (دون تنفيذ). استخدم الأزرار لإدراج مقاطع PHP يمكن للقراء نسخها.",
+  "admin.blogInsertPhpBlock": "كتلة PHP",
+  "admin.blogInsertPhpEcho": "echo",
+  "admin.blogInsertPhpInclude": "include",
+  "admin.blogInsertPhpTags": "<?php ?>",
+  "admin.blogPhotosLabel": "صور المدونة (حتى 7)",
+  "admin.blogPhotosHint": "صورة مصغّرة بالإضافة إلى 6 صور أخرى كحد أقصى (JPG/PNG/WebP تحت 5MB).",
+  "admin.blogThumb": "الصورة المصغّرة",
+  "admin.blogPhotoN": "صورة {n}",
+  "admin.blogPublishDate": "تاريخ النشر",
+  "admin.blogPublishDateHint": "الافتراضي هو اليوم. اختر تاريخاً آخر لنشر بأثر رجعي.",
+  "admin.blogRemovePhoto": "إزالة",
+  "admin.blogPhotoFailed": "فشل الرفع",
 };
 
 const zh: Dict = {
@@ -3124,7 +3216,30 @@ const zh: Dict = {
   "listing.seoTagsLabel": "Google 搜索标签",
   "listing.seoTagsHint": "添加 2–3 个最适合您服务的搜索标签，有助于图片出现在 Google 图片/网页搜索中。",
   "listing.seoTagPlaceholder": "标签 {n}",
-  "listing.imageTooLarge": "图片太大。请上传小于 5MB 的较小图片。"
+  "listing.imageTooLarge": "图片太大。请上传小于 5MB 的较小图片。",
+  "blog.publishedOn": "发布于 {date}",
+  "blog.phpCode": "PHP",
+  "admin.blogPostTitle": "文章标题",
+  "admin.blogBody": "正文",
+  "admin.blogPublish": "发布文章",
+  "admin.blogDelete": "删除",
+  "admin.blogEmpty": "暂无博客文章。",
+  "admin.blogPublishedOk": "博客文章已发布",
+  "admin.blogDeletedOk": "博客文章已删除",
+  "admin.blogPhpTools": "PHP 代码片段",
+  "admin.blogPhpHint": "文章中的 PHP 会在本 Next.js 站点以安全代码块显示（不会执行）。使用按钮插入读者可复制的 PHP 片段。",
+  "admin.blogInsertPhpBlock": "PHP 代码块",
+  "admin.blogInsertPhpEcho": "echo",
+  "admin.blogInsertPhpInclude": "include",
+  "admin.blogInsertPhpTags": "<?php ?>",
+  "admin.blogPhotosLabel": "博客图片（最多 7 张）",
+  "admin.blogPhotosHint": "缩略图另加最多 6 张图片（JPG/PNG/WebP，5MB 以内）。",
+  "admin.blogThumb": "缩略图",
+  "admin.blogPhotoN": "图片 {n}",
+  "admin.blogPublishDate": "发布日期",
+  "admin.blogPublishDateHint": "默认为今天。选择其他日期可回溯发布。",
+  "admin.blogRemovePhoto": "移除",
+  "admin.blogPhotoFailed": "上传失败",
 };
 
 const ja: Dict = {
@@ -3749,7 +3864,30 @@ const ja: Dict = {
   "listing.seoTagsLabel": "Google検索タグ",
   "listing.seoTagsHint": "サービス向けの検索タグを2〜3個追加すると、Google画像/ウェブ検索に表示されやすくなります。",
   "listing.seoTagPlaceholder": "タグ {n}",
-  "listing.imageTooLarge": "画像が大きすぎます。5MB未満の小さい写真をアップロードしてください。"
+  "listing.imageTooLarge": "画像が大きすぎます。5MB未満の小さい写真をアップロードしてください。",
+  "blog.publishedOn": "公開日 {date}",
+  "blog.phpCode": "PHP",
+  "admin.blogPostTitle": "記事タイトル",
+  "admin.blogBody": "本文",
+  "admin.blogPublish": "記事を公開",
+  "admin.blogDelete": "削除",
+  "admin.blogEmpty": "ブログ記事はまだありません。",
+  "admin.blogPublishedOk": "ブログ記事を公開しました",
+  "admin.blogDeletedOk": "ブログ記事を削除しました",
+  "admin.blogPhpTools": "PHPスニペット",
+  "admin.blogPhpHint": "投稿内のPHPはこのNext.jsサイトで安全なコードブロックとして表示されます（実行されません）。ボタンで読者がコピーできるPHPスニペットを挿入できます。",
+  "admin.blogInsertPhpBlock": "PHPブロック",
+  "admin.blogInsertPhpEcho": "echo",
+  "admin.blogInsertPhpInclude": "include",
+  "admin.blogInsertPhpTags": "<?php ?>",
+  "admin.blogPhotosLabel": "ブログ画像（最大7枚）",
+  "admin.blogPhotosHint": "サムネイル＋追加画像最大6枚（JPG/PNG/WebP、5MB以下）。",
+  "admin.blogThumb": "サムネイル",
+  "admin.blogPhotoN": "画像 {n}",
+  "admin.blogPublishDate": "公開日",
+  "admin.blogPublishDateHint": "初期値は今日です。別の日付を選ぶと過去日付で公開できます。",
+  "admin.blogRemovePhoto": "削除",
+  "admin.blogPhotoFailed": "アップロード失敗",
 };
 
 const ru: Dict = {
@@ -4374,7 +4512,30 @@ const ru: Dict = {
   "listing.seoTagsLabel": "Теги поиска Google",
   "listing.seoTagsHint": "Добавьте 2–3 лучших поисковых тега услуги, чтобы фото находились в Google Картинках / поиске.",
   "listing.seoTagPlaceholder": "Тег {n}",
-  "listing.imageTooLarge": "Изображение слишком большое. Загрузите фото меньше 5 МБ."
+  "listing.imageTooLarge": "Изображение слишком большое. Загрузите фото меньше 5 МБ.",
+  "blog.publishedOn": "Опубликовано {date}",
+  "blog.phpCode": "PHP",
+  "admin.blogPostTitle": "Заголовок записи",
+  "admin.blogBody": "Текст",
+  "admin.blogPublish": "Опубликовать",
+  "admin.blogDelete": "Удалить",
+  "admin.blogEmpty": "Пока нет записей блога.",
+  "admin.blogPublishedOk": "Запись блога опубликована",
+  "admin.blogDeletedOk": "Запись блога удалена",
+  "admin.blogPhpTools": "Фрагменты PHP",
+  "admin.blogPhpHint": "PHP в записях показывается безопасными блоками кода на этом сайте Next.js (не выполняется). Кнопки вставляют фрагменты PHP, которые читатели могут скопировать.",
+  "admin.blogInsertPhpBlock": "Блок PHP",
+  "admin.blogInsertPhpEcho": "echo",
+  "admin.blogInsertPhpInclude": "include",
+  "admin.blogInsertPhpTags": "<?php ?>",
+  "admin.blogPhotosLabel": "Фото блога (до 7)",
+  "admin.blogPhotosHint": "Миниатюра плюс до 6 дополнительных изображений (JPG/PNG/WebP до 5MB).",
+  "admin.blogThumb": "Миниатюра",
+  "admin.blogPhotoN": "Изображение {n}",
+  "admin.blogPublishDate": "Дата публикации",
+  "admin.blogPublishDateHint": "По умолчанию — сегодня. Выберите другую дату, чтобы опубликовать задним числом.",
+  "admin.blogRemovePhoto": "Убрать",
+  "admin.blogPhotoFailed": "Ошибка загрузки",
 };
 
 const fil: Dict = {
@@ -4999,7 +5160,30 @@ const fil: Dict = {
   "listing.seoTagsLabel": "Mga Google search tag",
   "listing.seoTagsHint": "Magdagdag ng 2–3 pinakamagandang search tag para sa serbisyo para lumabas sa Google Images / web search.",
   "listing.seoTagPlaceholder": "Tag {n}",
-  "listing.imageTooLarge": "Masyadong malaki ang larawan. Mag-upload ng mas maliit na larawan under 5MB."
+  "listing.imageTooLarge": "Masyadong malaki ang larawan. Mag-upload ng mas maliit na larawan under 5MB.",
+  "blog.publishedOn": "Nailathala noong {date}",
+  "blog.phpCode": "PHP",
+  "admin.blogPostTitle": "Pamagat ng post",
+  "admin.blogBody": "Nilalaman",
+  "admin.blogPublish": "I-publish ang post",
+  "admin.blogDelete": "Tanggalin",
+  "admin.blogEmpty": "Wala pang blog post.",
+  "admin.blogPublishedOk": "Nailathala ang blog post",
+  "admin.blogDeletedOk": "Natanggal ang blog post",
+  "admin.blogPhpTools": "Mga PHP snippet",
+  "admin.blogPhpHint": "Ang PHP sa mga post ay ipinapakita bilang safe code blocks sa Next.js site na ito (hindi nire-run). Gamitin ang mga button para maglagay ng PHP snippets na makokopya ng mga mambabasa.",
+  "admin.blogInsertPhpBlock": "PHP block",
+  "admin.blogInsertPhpEcho": "echo",
+  "admin.blogInsertPhpInclude": "include",
+  "admin.blogInsertPhpTags": "<?php ?>",
+  "admin.blogPhotosLabel": "Mga larawan sa blog (hanggang 7)",
+  "admin.blogPhotosHint": "Thumbnail plus hanggang 6 pang larawan (JPG/PNG/WebP under 5MB).",
+  "admin.blogThumb": "Thumbnail",
+  "admin.blogPhotoN": "Larawan {n}",
+  "admin.blogPublishDate": "Petsa ng publish",
+  "admin.blogPublishDateHint": "Default ay ngayon. Pumili ng ibang petsa para i-backdate ang post.",
+  "admin.blogRemovePhoto": "Alisin",
+  "admin.blogPhotoFailed": "Hindi na-upload",
 };
 
 const de: Dict = {
@@ -5624,7 +5808,30 @@ const de: Dict = {
   "listing.seoTagsLabel": "Google-Such-Tags",
   "listing.seoTagsHint": "Fügen Sie 2–3 beste Such-Tags für Ihren Service hinzu, damit Fotos in Google Bilder / Websuche erscheinen.",
   "listing.seoTagPlaceholder": "Tag {n}",
-  "listing.imageTooLarge": "Dieses Bild ist zu groß. Bitte laden Sie ein kleineres Foto unter 5MB hoch."
+  "listing.imageTooLarge": "Dieses Bild ist zu groß. Bitte laden Sie ein kleineres Foto unter 5MB hoch.",
+  "blog.publishedOn": "Veröffentlicht am {date}",
+  "blog.phpCode": "PHP",
+  "admin.blogPostTitle": "Beitragstitel",
+  "admin.blogBody": "Inhalt",
+  "admin.blogPublish": "Beitrag veröffentlichen",
+  "admin.blogDelete": "Löschen",
+  "admin.blogEmpty": "Noch keine Blogbeiträge.",
+  "admin.blogPublishedOk": "Blogbeitrag veröffentlicht",
+  "admin.blogDeletedOk": "Blogbeitrag gelöscht",
+  "admin.blogPhpTools": "PHP-Snippets",
+  "admin.blogPhpHint": "PHP in Beiträgen wird auf dieser Next.js-Site als sichere Codeblöcke angezeigt (nicht ausgeführt). Mit den Buttons fügen Sie kopierbare PHP-Snippets ein.",
+  "admin.blogInsertPhpBlock": "PHP-Block",
+  "admin.blogInsertPhpEcho": "echo",
+  "admin.blogInsertPhpInclude": "include",
+  "admin.blogInsertPhpTags": "<?php ?>",
+  "admin.blogPhotosLabel": "Blogbilder (bis zu 7)",
+  "admin.blogPhotosHint": "Vorschaubild plus bis zu 6 weitere Bilder (JPG/PNG/WebP unter 5MB).",
+  "admin.blogThumb": "Vorschaubild",
+  "admin.blogPhotoN": "Bild {n}",
+  "admin.blogPublishDate": "Veröffentlichungsdatum",
+  "admin.blogPublishDateHint": "Standard ist heute. Anderes Datum wählen, um rückzudatieren.",
+  "admin.blogRemovePhoto": "Entfernen",
+  "admin.blogPhotoFailed": "Upload fehlgeschlagen",
 };
 
 const fr: Dict = {
@@ -6249,7 +6456,30 @@ const fr: Dict = {
   "listing.seoTagsLabel": "Balises de recherche Google",
   "listing.seoTagsHint": "Ajoutez 2–3 meilleures balises de recherche pour votre service afin d’aider les photos dans Google Images / le web.",
   "listing.seoTagPlaceholder": "Balise {n}",
-  "listing.imageTooLarge": "Cette image est trop grande. Veuillez téléverser une photo plus petite sous 5 Mo."
+  "listing.imageTooLarge": "Cette image est trop grande. Veuillez téléverser une photo plus petite sous 5 Mo.",
+  "blog.publishedOn": "Publié le {date}",
+  "blog.phpCode": "PHP",
+  "admin.blogPostTitle": "Titre de l’article",
+  "admin.blogBody": "Corps",
+  "admin.blogPublish": "Publier l’article",
+  "admin.blogDelete": "Supprimer",
+  "admin.blogEmpty": "Pas encore d’articles de blog.",
+  "admin.blogPublishedOk": "Article de blog publié",
+  "admin.blogDeletedOk": "Article de blog supprimé",
+  "admin.blogPhpTools": "Extraits PHP",
+  "admin.blogPhpHint": "Le PHP des articles s’affiche en blocs de code sûrs sur ce site Next.js (non exécuté). Utilisez les boutons pour insérer des extraits PHP copiables.",
+  "admin.blogInsertPhpBlock": "Bloc PHP",
+  "admin.blogInsertPhpEcho": "echo",
+  "admin.blogInsertPhpInclude": "include",
+  "admin.blogInsertPhpTags": "<?php ?>",
+  "admin.blogPhotosLabel": "Images du blog (jusqu’à 7)",
+  "admin.blogPhotosHint": "Miniature plus jusqu’à 6 images (JPG/PNG/WebP sous 5MB).",
+  "admin.blogThumb": "Miniature",
+  "admin.blogPhotoN": "Image {n}",
+  "admin.blogPublishDate": "Date de publication",
+  "admin.blogPublishDateHint": "Par défaut : aujourd’hui. Choisissez une autre date pour antidater.",
+  "admin.blogRemovePhoto": "Retirer",
+  "admin.blogPhotoFailed": "Échec du téléversement",
 };
 
 const es: Dict = {
@@ -6874,7 +7104,30 @@ const es: Dict = {
   "listing.seoTagsLabel": "Etiquetas de búsqueda de Google",
   "listing.seoTagsHint": "Añade 2–3 mejores etiquetas de búsqueda de tu servicio para que las fotos aparezcan en Google Imágenes / la web.",
   "listing.seoTagPlaceholder": "Etiqueta {n}",
-  "listing.imageTooLarge": "Esta imagen es demasiado grande. Sube una foto más pequeña bajo 5MB."
+  "listing.imageTooLarge": "Esta imagen es demasiado grande. Sube una foto más pequeña bajo 5MB.",
+  "blog.publishedOn": "Publicado el {date}",
+  "blog.phpCode": "PHP",
+  "admin.blogPostTitle": "Título de la entrada",
+  "admin.blogBody": "Cuerpo",
+  "admin.blogPublish": "Publicar entrada",
+  "admin.blogDelete": "Eliminar",
+  "admin.blogEmpty": "Aún no hay entradas del blog.",
+  "admin.blogPublishedOk": "Entrada del blog publicada",
+  "admin.blogDeletedOk": "Entrada del blog eliminada",
+  "admin.blogPhpTools": "Fragmentos PHP",
+  "admin.blogPhpHint": "El PHP de las entradas se muestra como bloques de código seguros en este sitio Next.js (no se ejecuta). Usa los botones para insertar fragmentos PHP que los lectores puedan copiar.",
+  "admin.blogInsertPhpBlock": "Bloque PHP",
+  "admin.blogInsertPhpEcho": "echo",
+  "admin.blogInsertPhpInclude": "include",
+  "admin.blogInsertPhpTags": "<?php ?>",
+  "admin.blogPhotosLabel": "Imágenes del blog (hasta 7)",
+  "admin.blogPhotosHint": "Miniatura más hasta 6 imágenes (JPG/PNG/WebP bajo 5MB).",
+  "admin.blogThumb": "Miniatura",
+  "admin.blogPhotoN": "Imagen {n}",
+  "admin.blogPublishDate": "Fecha de publicación",
+  "admin.blogPublishDateHint": "Por defecto es hoy. Elige otra fecha para publicar con fecha anterior.",
+  "admin.blogRemovePhoto": "Quitar",
+  "admin.blogPhotoFailed": "Error al subir",
 };
 
 const TABLE: Record<LocaleCode, Dict> = {

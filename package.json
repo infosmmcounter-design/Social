@@ -10,7 +10,7 @@
     "start": "next start -p 3000",
     "preview": "bash scripts/run-preview.sh",
     "lint": "eslint",
-    "test": "tsx --test src/lib/crypto/match.test.ts src/lib/crypto/wallet-deposit.test.ts src/lib/listing-cover-store.test.ts src/lib/seo-tags.test.ts src/lib/wallet/ledger.test.ts"
+    "test": "tsx --test src/lib/blog-body.test.ts src/lib/crypto/match.test.ts src/lib/crypto/wallet-deposit.test.ts src/lib/listing-cover-store.test.ts src/lib/seo-tags.test.ts src/lib/wallet/ledger.test.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",

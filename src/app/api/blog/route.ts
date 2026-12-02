@@ -3,6 +3,21 @@ import { readStore, updateStore, nextId } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { isLocale, type LocaleCode } from "@/lib/i18n/locales";
 import { localizePost } from "@/lib/i18n/blog";
+import {
+  persistBlogGalleryImages,
+  persistBlogThumbnail,
+} from "@/lib/blog-image-store";
+
+function parsePublishDate(raw: unknown, fallbackIso: string): string {
+  const s = String(raw || "").trim();
+  if (!s) return fallbackIso;
+  // Accept YYYY-MM-DD from <input type="date"> or full ISO.
+  const iso =
+    /^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T12:00:00.000Z` : s;
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return fallbackIso;
+  return new Date(t).toISOString();
+}
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -34,6 +49,10 @@ export async function POST(req: Request) {
       { status: 400 }
     );
 
+  const now = new Date().toISOString();
+  const publishedAt = parsePublishDate(body.publishedAt, now);
+  const stamp = String(Date.now());
+
   let id = 0;
   await updateStore((data) => {
     id = nextId(data);
@@ -41,10 +60,32 @@ export async function POST(req: Request) {
       id,
       title,
       body: postBody,
-      createdAt: new Date().toISOString(),
+      createdAt: now,
+      publishedAt,
+      thumbnail: "",
+      images: [],
     });
   });
-  return NextResponse.json({ id });
+
+  try {
+    const thumbnail = await persistBlogThumbnail(id, body.thumbnail, stamp);
+    const images = await persistBlogGalleryImages(id, body.images, stamp);
+    await updateStore((data) => {
+      const row = data.posts.find((p) => p.id === id);
+      if (!row) return;
+      row.thumbnail = thumbnail;
+      row.images = images;
+    });
+  } catch (err) {
+    await updateStore((data) => {
+      data.posts = data.posts.filter((p) => p.id !== id);
+    });
+    const message =
+      err instanceof Error ? err.message : "Could not save blog images";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+
+  return NextResponse.json({ id, publishedAt });
 }
 
 export async function DELETE(req: Request) {
