@@ -630,8 +630,8 @@
   "admin.blogEmpty": "Aún no hay entradas del blog.",
   "admin.blogPublishedOk": "Entrada del blog publicada",
   "admin.blogDeletedOk": "Entrada del blog eliminada",
-  "admin.blogPhpTools": "Fragmentos PHP",
-  "admin.blogPhpHint": "El PHP de las entradas se muestra como bloques de código seguros en este sitio Next.js (no se ejecuta). Usa los botones para insertar fragmentos PHP que los lectores puedan copiar.",
+  "admin.blogPhpTools": "Herramientas de página PHP",
+  "admin.blogPhpHint": "Pega una página .php completa. Variables como $pageTitle y <?= htmlspecialchars($pageTitle) ?> se rellenan y se muestra la página HTML.",
   "admin.blogInsertPhpBlock": "Bloque PHP",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -643,5 +643,12 @@
   "admin.blogPublishDate": "Fecha de publicación",
   "admin.blogPublishDateHint": "Por defecto es hoy. Elige otra fecha para publicar con fecha anterior.",
   "admin.blogRemovePhoto": "Quitar",
-  "admin.blogPhotoFailed": "Error al subir"
+  "admin.blogPhotoFailed": "Error al subir",
+  "blog.phpPageBadge": "Página PHP",
+  "admin.blogFormat": "Tipo de entrada",
+  "admin.blogFormatPhp": "Página PHP",
+  "admin.blogFormatPlain": "Texto plano",
+  "admin.blogBodyPhp": "Código PHP (página .php)",
+  "admin.blogPlainHint": "Texto de blog simple. Los bloques ```php opcionales siguen mostrándose como ejemplos de código.",
+  "admin.blogPhpStarter": "Insertar plantilla de página PHP"
 }

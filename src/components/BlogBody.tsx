@@ -1,13 +1,19 @@
 import { renderBlogBodyHtml } from "@/lib/blog-body";
+import { resolveBlogFormat } from "@/lib/php-blog";
 
-/** Renders blog body with PHP regions as safe display-only code blocks. */
+/** Renders plain blog bodies; PHP pages use BlogPhpFrame instead. */
 export function BlogBody({
   body,
   phpLabel = "PHP",
+  format,
 }: {
   body: string;
   phpLabel?: string;
+  format?: "plain" | "php" | string;
 }) {
+  if (resolveBlogFormat(format, body) === "php") {
+    return null;
+  }
   const html = renderBlogBodyHtml(body, phpLabel);
   if (!html) return null;
   return (

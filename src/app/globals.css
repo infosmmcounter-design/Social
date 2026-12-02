@@ -5088,3 +5088,28 @@ html[data-theme="dark"] .acc-logout {
 .blog-php-toolbar .btn {
   font-size: 0.82rem;
 }
+.blog-format-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+.blog-format-toggle .btn.active {
+  border-color: var(--accent, #315efb);
+  background: color-mix(in srgb, var(--accent, #315efb) 12%, transparent);
+}
+.blog-php-frame-wrap {
+  margin: 0;
+}
+.blog-php-frame {
+  display: block;
+  width: 100%;
+  min-height: 78vh;
+  height: 900px;
+  border: 1px solid var(--line, #d5dae3);
+  border-radius: 14px;
+  background: #fff;
+}
+.blog-php-frame-note {
+  margin: 8px 0 0;
+}

@@ -630,8 +630,8 @@
   "admin.blogEmpty": "블로그 글이 아직 없습니다.",
   "admin.blogPublishedOk": "블로그 글이 게시되었습니다",
   "admin.blogDeletedOk": "블로그 글이 삭제되었습니다",
-  "admin.blogPhpTools": "PHP 스니펫",
-  "admin.blogPhpHint": "게시물의 PHP는 이 Next.js 사이트에서 안전하게 코드 블록으로 표시됩니다(실행되지 않음). 버튼으로 독자가 복사할 수 있는 PHP 스니펫을 삽입하세요.",
+  "admin.blogPhpTools": "PHP 페이지 도구",
+  "admin.blogPhpHint": "전체 .php 랜딩 페이지를 붙여넣으세요. $pageTitle 및 <?= htmlspecialchars($pageTitle) ?> 같은 변수가 채워지고 HTML 페이지로 표시됩니다.",
   "admin.blogInsertPhpBlock": "PHP 블록",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -643,5 +643,12 @@
   "admin.blogPublishDate": "게시일",
   "admin.blogPublishDateHint": "기본값은 오늘입니다. 다른 날짜를 선택하면 과거 날짜로 게시됩니다.",
   "admin.blogRemovePhoto": "삭제",
-  "admin.blogPhotoFailed": "업로드 실패"
+  "admin.blogPhotoFailed": "업로드 실패",
+  "blog.phpPageBadge": "PHP 페이지",
+  "admin.blogFormat": "글 유형",
+  "admin.blogFormatPhp": "PHP 페이지",
+  "admin.blogFormatPlain": "일반 텍스트",
+  "admin.blogBodyPhp": "PHP 소스 (.php 페이지)",
+  "admin.blogPlainHint": "일반 블로그 텍스트입니다. 선택적 ```php 코드 블록은 코드 샘플로 표시됩니다.",
+  "admin.blogPhpStarter": "PHP 페이지 시작 템플릿 삽입"
 }

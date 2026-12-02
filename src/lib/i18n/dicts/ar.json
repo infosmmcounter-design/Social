@@ -630,8 +630,8 @@
   "admin.blogEmpty": "لا منشورات مدونة بعد.",
   "admin.blogPublishedOk": "تم نشر منشور المدونة",
   "admin.blogDeletedOk": "تم حذف منشور المدونة",
-  "admin.blogPhpTools": "مقاطع PHP",
-  "admin.blogPhpHint": "يُعرض PHP في المنشورات ككتل تعليمات برمجية آمنة على موقع Next.js هذا (دون تنفيذ). استخدم الأزرار لإدراج مقاطع PHP يمكن للقراء نسخها.",
+  "admin.blogPhpTools": "أدوات صفحة PHP",
+  "admin.blogPhpHint": "الصق صفحة هبوط .php كاملة. تُملأ المتغيرات مثل $pageTitle و<?= htmlspecialchars($pageTitle) ?> وتُعرض الصفحة HTML للقراء.",
   "admin.blogInsertPhpBlock": "كتلة PHP",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -643,5 +643,12 @@
   "admin.blogPublishDate": "تاريخ النشر",
   "admin.blogPublishDateHint": "الافتراضي هو اليوم. اختر تاريخاً آخر لنشر بأثر رجعي.",
   "admin.blogRemovePhoto": "إزالة",
-  "admin.blogPhotoFailed": "فشل الرفع"
+  "admin.blogPhotoFailed": "فشل الرفع",
+  "blog.phpPageBadge": "صفحة PHP",
+  "admin.blogFormat": "نوع المنشور",
+  "admin.blogFormatPhp": "صفحة PHP",
+  "admin.blogFormatPlain": "نص عادي",
+  "admin.blogBodyPhp": "مصدر PHP (صفحة .php)",
+  "admin.blogPlainHint": "نص مدونة عادي. كتل ```php الاختيارية تظهر كعينات تعليمات برمجية.",
+  "admin.blogPhpStarter": "إدراج قالب صفحة PHP"
 }

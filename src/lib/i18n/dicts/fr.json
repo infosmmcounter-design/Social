@@ -630,8 +630,8 @@
   "admin.blogEmpty": "Pas encore d’articles de blog.",
   "admin.blogPublishedOk": "Article de blog publié",
   "admin.blogDeletedOk": "Article de blog supprimé",
-  "admin.blogPhpTools": "Extraits PHP",
-  "admin.blogPhpHint": "Le PHP des articles s’affiche en blocs de code sûrs sur ce site Next.js (non exécuté). Utilisez les boutons pour insérer des extraits PHP copiables.",
+  "admin.blogPhpTools": "Outils de page PHP",
+  "admin.blogPhpHint": "Collez une page .php complète. Les variables comme $pageTitle et <?= htmlspecialchars($pageTitle) ?> sont remplies et la page HTML s’affiche.",
   "admin.blogInsertPhpBlock": "Bloc PHP",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -643,5 +643,12 @@
   "admin.blogPublishDate": "Date de publication",
   "admin.blogPublishDateHint": "Par défaut : aujourd’hui. Choisissez une autre date pour antidater.",
   "admin.blogRemovePhoto": "Retirer",
-  "admin.blogPhotoFailed": "Échec du téléversement"
+  "admin.blogPhotoFailed": "Échec du téléversement",
+  "blog.phpPageBadge": "Page PHP",
+  "admin.blogFormat": "Type de billet",
+  "admin.blogFormatPhp": "Page PHP",
+  "admin.blogFormatPlain": "Texte brut",
+  "admin.blogBodyPhp": "Source PHP (page .php)",
+  "admin.blogPlainHint": "Texte de blog simple. Les blocs ```php optionnels s’affichent encore comme exemples de code.",
+  "admin.blogPhpStarter": "Insérer un modèle de page PHP"
 }

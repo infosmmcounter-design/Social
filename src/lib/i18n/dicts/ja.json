@@ -630,8 +630,8 @@
   "admin.blogEmpty": "ブログ記事はまだありません。",
   "admin.blogPublishedOk": "ブログ記事を公開しました",
   "admin.blogDeletedOk": "ブログ記事を削除しました",
-  "admin.blogPhpTools": "PHPスニペット",
-  "admin.blogPhpHint": "投稿内のPHPはこのNext.jsサイトで安全なコードブロックとして表示されます（実行されません）。ボタンで読者がコピーできるPHPスニペットを挿入できます。",
+  "admin.blogPhpTools": "PHPページツール",
+  "admin.blogPhpHint": "完全な.phpランディングページを貼り付けてください。$pageTitle や <?= htmlspecialchars($pageTitle) ?> などの変数が展開され、HTMLページとして表示されます。",
   "admin.blogInsertPhpBlock": "PHPブロック",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -643,5 +643,12 @@
   "admin.blogPublishDate": "公開日",
   "admin.blogPublishDateHint": "初期値は今日です。別の日付を選ぶと過去日付で公開できます。",
   "admin.blogRemovePhoto": "削除",
-  "admin.blogPhotoFailed": "アップロード失敗"
+  "admin.blogPhotoFailed": "アップロード失敗",
+  "blog.phpPageBadge": "PHPページ",
+  "admin.blogFormat": "投稿タイプ",
+  "admin.blogFormatPhp": "PHPページ",
+  "admin.blogFormatPlain": "プレーンテキスト",
+  "admin.blogBodyPhp": "PHPソース（.phpページ）",
+  "admin.blogPlainHint": "通常のブログテキスト。任意の```phpブロックはコードサンプルとして表示されます。",
+  "admin.blogPhpStarter": "PHPページの雛形を挿入"
 }

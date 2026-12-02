@@ -630,8 +630,8 @@
   "admin.blogEmpty": "Noch keine Blogbeiträge.",
   "admin.blogPublishedOk": "Blogbeitrag veröffentlicht",
   "admin.blogDeletedOk": "Blogbeitrag gelöscht",
-  "admin.blogPhpTools": "PHP-Snippets",
-  "admin.blogPhpHint": "PHP in Beiträgen wird auf dieser Next.js-Site als sichere Codeblöcke angezeigt (nicht ausgeführt). Mit den Buttons fügen Sie kopierbare PHP-Snippets ein.",
+  "admin.blogPhpTools": "PHP-Seiten-Werkzeuge",
+  "admin.blogPhpHint": "Fügen Sie eine vollständige .php-Landingpage ein. Variablen wie $pageTitle und <?= htmlspecialchars($pageTitle) ?> werden ersetzt und die HTML-Seite angezeigt.",
   "admin.blogInsertPhpBlock": "PHP-Block",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -643,5 +643,12 @@
   "admin.blogPublishDate": "Veröffentlichungsdatum",
   "admin.blogPublishDateHint": "Standard ist heute. Anderes Datum wählen, um rückzudatieren.",
   "admin.blogRemovePhoto": "Entfernen",
-  "admin.blogPhotoFailed": "Upload fehlgeschlagen"
+  "admin.blogPhotoFailed": "Upload fehlgeschlagen",
+  "blog.phpPageBadge": "PHP-Seite",
+  "admin.blogFormat": "Beitragstyp",
+  "admin.blogFormatPhp": "PHP-Seite",
+  "admin.blogFormatPlain": "Nur Text",
+  "admin.blogBodyPhp": "PHP-Quelltext (.php-Seite)",
+  "admin.blogPlainHint": "Einfacher Blogtext. Optionale ```php-Blöcke erscheinen weiterhin als Codebeispiele.",
+  "admin.blogPhpStarter": "PHP-Seiten-Vorlage einfügen"
 }

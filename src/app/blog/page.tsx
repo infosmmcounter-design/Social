@@ -8,6 +8,7 @@ import { t } from "@/lib/i18n/messages";
 import { withLocalePrefix } from "@/lib/i18n/locale-path";
 import { hreflangAlternates, localizedUrl } from "@/lib/i18n/seo";
 import type { LocaleCode } from "@/lib/i18n/locales";
+import { phpBlogExcerpt, resolveBlogFormat } from "@/lib/php-blog";
 
 async function currentLocale(lang?: string): Promise<LocaleCode> {
   if (lang) return parseLocaleParam(lang);
@@ -66,12 +67,16 @@ export default async function BlogPage({
         {posts.map((p) => {
           const when = formatPostDate(postPublishedAt(p), locale);
           const thumb = (p.thumbnail || "").trim();
-          const excerpt = p.body
-            .replace(/```php[\s\S]*?```/gi, " ")
-            .replace(/<\?php[\s\S]*?(?:\?>|$)/gi, " ")
-            .replace(/\s+/g, " ")
-            .trim()
-            .slice(0, 110);
+          const format = resolveBlogFormat(p.format, p.body);
+          const excerpt =
+            format === "php"
+              ? phpBlogExcerpt(p.body, 110)
+              : p.body
+                  .replace(/```php[\s\S]*?```/gi, " ")
+                  .replace(/<\?php[\s\S]*?(?:\?>|$)/gi, " ")
+                  .replace(/\s+/g, " ")
+                  .trim()
+                  .slice(0, 110);
           return (
             <Link
               key={p.id}
@@ -89,8 +94,12 @@ export default async function BlogPage({
               <h3>{p.title}</h3>
               <p className="mut sm">
                 {t(locale, "blog.publishedOn").replace("{date}", when)}
+                {format === "php" ? ` · ${t(locale, "blog.phpPageBadge")}` : ""}
               </p>
-              <p className="mut sm">{excerpt}...</p>
+              <p className="mut sm">
+                {excerpt}
+                {excerpt.length >= 110 ? "..." : ""}
+              </p>
             </Link>
           );
         })}

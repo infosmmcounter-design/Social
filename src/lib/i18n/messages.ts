@@ -646,6 +646,13 @@ export type MsgKey =
   | "admin.blogPublishDate"
   | "admin.blogPublishDateHint"
   | "admin.blogRemovePhoto"
+  | "blog.phpPageBadge"
+  | "admin.blogFormat"
+  | "admin.blogFormatPhp"
+  | "admin.blogFormatPlain"
+  | "admin.blogBodyPhp"
+  | "admin.blogPlainHint"
+  | "admin.blogPhpStarter"
   | "admin.blogPhotoFailed";
 
 export type Dict = Record<MsgKey, string>;
@@ -1282,8 +1289,8 @@ const en: Dict = {
   "admin.blogEmpty": "No blog posts yet.",
   "admin.blogPublishedOk": "Blog post published",
   "admin.blogDeletedOk": "Blog post deleted",
-  "admin.blogPhpTools": "PHP snippets",
-  "admin.blogPhpHint": "PHP in posts is shown as safe code blocks on this Next.js site (not executed). Use the buttons to insert fenced PHP snippets readers can copy.",
+  "admin.blogPhpTools": "PHP page tools",
+  "admin.blogPhpHint": "Paste a full .php landing page. Variables like $pageTitle and <?= htmlspecialchars($pageTitle) ?> are filled in and the HTML page is shown to readers.",
   "admin.blogInsertPhpBlock": "PHP block",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -1296,6 +1303,13 @@ const en: Dict = {
   "admin.blogPublishDateHint": "Defaults to today. Pick another date to backdate the post.",
   "admin.blogRemovePhoto": "Remove",
   "admin.blogPhotoFailed": "Upload failed",
+  "blog.phpPageBadge": "PHP page",
+  "admin.blogFormat": "Post type",
+  "admin.blogFormatPhp": "PHP page",
+  "admin.blogFormatPlain": "Plain text",
+  "admin.blogBodyPhp": "PHP source (.php page)",
+  "admin.blogPlainHint": "Plain blog text. Optional fenced ```php blocks still show as code samples.",
+  "admin.blogPhpStarter": "Insert PHP page starter",
 };
 
 const ko: Dict = {
@@ -1930,8 +1944,8 @@ const ko: Dict = {
   "admin.blogEmpty": "블로그 글이 아직 없습니다.",
   "admin.blogPublishedOk": "블로그 글이 게시되었습니다",
   "admin.blogDeletedOk": "블로그 글이 삭제되었습니다",
-  "admin.blogPhpTools": "PHP 스니펫",
-  "admin.blogPhpHint": "게시물의 PHP는 이 Next.js 사이트에서 안전하게 코드 블록으로 표시됩니다(실행되지 않음). 버튼으로 독자가 복사할 수 있는 PHP 스니펫을 삽입하세요.",
+  "admin.blogPhpTools": "PHP 페이지 도구",
+  "admin.blogPhpHint": "전체 .php 랜딩 페이지를 붙여넣으세요. $pageTitle 및 <?= htmlspecialchars($pageTitle) ?> 같은 변수가 채워지고 HTML 페이지로 표시됩니다.",
   "admin.blogInsertPhpBlock": "PHP 블록",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -1944,6 +1958,13 @@ const ko: Dict = {
   "admin.blogPublishDateHint": "기본값은 오늘입니다. 다른 날짜를 선택하면 과거 날짜로 게시됩니다.",
   "admin.blogRemovePhoto": "삭제",
   "admin.blogPhotoFailed": "업로드 실패",
+  "blog.phpPageBadge": "PHP 페이지",
+  "admin.blogFormat": "글 유형",
+  "admin.blogFormatPhp": "PHP 페이지",
+  "admin.blogFormatPlain": "일반 텍스트",
+  "admin.blogBodyPhp": "PHP 소스 (.php 페이지)",
+  "admin.blogPlainHint": "일반 블로그 텍스트입니다. 선택적 ```php 코드 블록은 코드 샘플로 표시됩니다.",
+  "admin.blogPhpStarter": "PHP 페이지 시작 템플릿 삽입",
 };
 
 const ar: Dict = {
@@ -2578,8 +2599,8 @@ const ar: Dict = {
   "admin.blogEmpty": "لا منشورات مدونة بعد.",
   "admin.blogPublishedOk": "تم نشر منشور المدونة",
   "admin.blogDeletedOk": "تم حذف منشور المدونة",
-  "admin.blogPhpTools": "مقاطع PHP",
-  "admin.blogPhpHint": "يُعرض PHP في المنشورات ككتل تعليمات برمجية آمنة على موقع Next.js هذا (دون تنفيذ). استخدم الأزرار لإدراج مقاطع PHP يمكن للقراء نسخها.",
+  "admin.blogPhpTools": "أدوات صفحة PHP",
+  "admin.blogPhpHint": "الصق صفحة هبوط .php كاملة. تُملأ المتغيرات مثل $pageTitle و<?= htmlspecialchars($pageTitle) ?> وتُعرض الصفحة HTML للقراء.",
   "admin.blogInsertPhpBlock": "كتلة PHP",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -2592,6 +2613,13 @@ const ar: Dict = {
   "admin.blogPublishDateHint": "الافتراضي هو اليوم. اختر تاريخاً آخر لنشر بأثر رجعي.",
   "admin.blogRemovePhoto": "إزالة",
   "admin.blogPhotoFailed": "فشل الرفع",
+  "blog.phpPageBadge": "صفحة PHP",
+  "admin.blogFormat": "نوع المنشور",
+  "admin.blogFormatPhp": "صفحة PHP",
+  "admin.blogFormatPlain": "نص عادي",
+  "admin.blogBodyPhp": "مصدر PHP (صفحة .php)",
+  "admin.blogPlainHint": "نص مدونة عادي. كتل ```php الاختيارية تظهر كعينات تعليمات برمجية.",
+  "admin.blogPhpStarter": "إدراج قالب صفحة PHP",
 };
 
 const zh: Dict = {
@@ -3226,8 +3254,8 @@ const zh: Dict = {
   "admin.blogEmpty": "暂无博客文章。",
   "admin.blogPublishedOk": "博客文章已发布",
   "admin.blogDeletedOk": "博客文章已删除",
-  "admin.blogPhpTools": "PHP 代码片段",
-  "admin.blogPhpHint": "文章中的 PHP 会在本 Next.js 站点以安全代码块显示（不会执行）。使用按钮插入读者可复制的 PHP 片段。",
+  "admin.blogPhpTools": "PHP 页面工具",
+  "admin.blogPhpHint": "粘贴完整的 .php 落地页。$pageTitle 与 <?= htmlspecialchars($pageTitle) ?> 等变量会被填入，并向读者显示 HTML 页面。",
   "admin.blogInsertPhpBlock": "PHP 代码块",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -3240,6 +3268,13 @@ const zh: Dict = {
   "admin.blogPublishDateHint": "默认为今天。选择其他日期可回溯发布。",
   "admin.blogRemovePhoto": "移除",
   "admin.blogPhotoFailed": "上传失败",
+  "blog.phpPageBadge": "PHP 页面",
+  "admin.blogFormat": "帖子类型",
+  "admin.blogFormatPhp": "PHP 页面",
+  "admin.blogFormatPlain": "纯文本",
+  "admin.blogBodyPhp": "PHP 源码（.php 页面）",
+  "admin.blogPlainHint": "纯文本博客。可选的 ```php 代码块仍显示为代码示例。",
+  "admin.blogPhpStarter": "插入 PHP 页面模板",
 };
 
 const ja: Dict = {
@@ -3874,8 +3909,8 @@ const ja: Dict = {
   "admin.blogEmpty": "ブログ記事はまだありません。",
   "admin.blogPublishedOk": "ブログ記事を公開しました",
   "admin.blogDeletedOk": "ブログ記事を削除しました",
-  "admin.blogPhpTools": "PHPスニペット",
-  "admin.blogPhpHint": "投稿内のPHPはこのNext.jsサイトで安全なコードブロックとして表示されます（実行されません）。ボタンで読者がコピーできるPHPスニペットを挿入できます。",
+  "admin.blogPhpTools": "PHPページツール",
+  "admin.blogPhpHint": "完全な.phpランディングページを貼り付けてください。$pageTitle や <?= htmlspecialchars($pageTitle) ?> などの変数が展開され、HTMLページとして表示されます。",
   "admin.blogInsertPhpBlock": "PHPブロック",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -3888,6 +3923,13 @@ const ja: Dict = {
   "admin.blogPublishDateHint": "初期値は今日です。別の日付を選ぶと過去日付で公開できます。",
   "admin.blogRemovePhoto": "削除",
   "admin.blogPhotoFailed": "アップロード失敗",
+  "blog.phpPageBadge": "PHPページ",
+  "admin.blogFormat": "投稿タイプ",
+  "admin.blogFormatPhp": "PHPページ",
+  "admin.blogFormatPlain": "プレーンテキスト",
+  "admin.blogBodyPhp": "PHPソース（.phpページ）",
+  "admin.blogPlainHint": "通常のブログテキスト。任意の```phpブロックはコードサンプルとして表示されます。",
+  "admin.blogPhpStarter": "PHPページの雛形を挿入",
 };
 
 const ru: Dict = {
@@ -4522,8 +4564,8 @@ const ru: Dict = {
   "admin.blogEmpty": "Пока нет записей блога.",
   "admin.blogPublishedOk": "Запись блога опубликована",
   "admin.blogDeletedOk": "Запись блога удалена",
-  "admin.blogPhpTools": "Фрагменты PHP",
-  "admin.blogPhpHint": "PHP в записях показывается безопасными блоками кода на этом сайте Next.js (не выполняется). Кнопки вставляют фрагменты PHP, которые читатели могут скопировать.",
+  "admin.blogPhpTools": "Инструменты PHP-страницы",
+  "admin.blogPhpHint": "Вставьте полный .php лендинг. Переменные вроде $pageTitle и <?= htmlspecialchars($pageTitle) ?> подставляются, читателям показывается HTML-страница.",
   "admin.blogInsertPhpBlock": "Блок PHP",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -4536,6 +4578,13 @@ const ru: Dict = {
   "admin.blogPublishDateHint": "По умолчанию — сегодня. Выберите другую дату, чтобы опубликовать задним числом.",
   "admin.blogRemovePhoto": "Убрать",
   "admin.blogPhotoFailed": "Ошибка загрузки",
+  "blog.phpPageBadge": "PHP-страница",
+  "admin.blogFormat": "Тип записи",
+  "admin.blogFormatPhp": "PHP-страница",
+  "admin.blogFormatPlain": "Обычный текст",
+  "admin.blogBodyPhp": "Исходник PHP (.php)",
+  "admin.blogPlainHint": "Обычный текст блога. Блоки ```php по желанию показываются как примеры кода.",
+  "admin.blogPhpStarter": "Вставить шаблон PHP-страницы",
 };
 
 const fil: Dict = {
@@ -5170,8 +5219,8 @@ const fil: Dict = {
   "admin.blogEmpty": "Wala pang blog post.",
   "admin.blogPublishedOk": "Nailathala ang blog post",
   "admin.blogDeletedOk": "Natanggal ang blog post",
-  "admin.blogPhpTools": "Mga PHP snippet",
-  "admin.blogPhpHint": "Ang PHP sa mga post ay ipinapakita bilang safe code blocks sa Next.js site na ito (hindi nire-run). Gamitin ang mga button para maglagay ng PHP snippets na makokopya ng mga mambabasa.",
+  "admin.blogPhpTools": "Mga tool sa PHP page",
+  "admin.blogPhpHint": "I-paste ang buong .php landing page. Ang mga variable tulad ng $pageTitle at <?= htmlspecialchars($pageTitle) ?> ay pipilitin at ipapakita ang HTML page.",
   "admin.blogInsertPhpBlock": "PHP block",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -5184,6 +5233,13 @@ const fil: Dict = {
   "admin.blogPublishDateHint": "Default ay ngayon. Pumili ng ibang petsa para i-backdate ang post.",
   "admin.blogRemovePhoto": "Alisin",
   "admin.blogPhotoFailed": "Hindi na-upload",
+  "blog.phpPageBadge": "PHP page",
+  "admin.blogFormat": "Uri ng post",
+  "admin.blogFormatPhp": "PHP page",
+  "admin.blogFormatPlain": "Plain text",
+  "admin.blogBodyPhp": "PHP source (.php page)",
+  "admin.blogPlainHint": "Plain na blog text. Ang optional na ```php blocks ay ipinapakita pa rin bilang code samples.",
+  "admin.blogPhpStarter": "I-insert ang PHP page starter",
 };
 
 const de: Dict = {
@@ -5818,8 +5874,8 @@ const de: Dict = {
   "admin.blogEmpty": "Noch keine Blogbeiträge.",
   "admin.blogPublishedOk": "Blogbeitrag veröffentlicht",
   "admin.blogDeletedOk": "Blogbeitrag gelöscht",
-  "admin.blogPhpTools": "PHP-Snippets",
-  "admin.blogPhpHint": "PHP in Beiträgen wird auf dieser Next.js-Site als sichere Codeblöcke angezeigt (nicht ausgeführt). Mit den Buttons fügen Sie kopierbare PHP-Snippets ein.",
+  "admin.blogPhpTools": "PHP-Seiten-Werkzeuge",
+  "admin.blogPhpHint": "Fügen Sie eine vollständige .php-Landingpage ein. Variablen wie $pageTitle und <?= htmlspecialchars($pageTitle) ?> werden ersetzt und die HTML-Seite angezeigt.",
   "admin.blogInsertPhpBlock": "PHP-Block",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -5832,6 +5888,13 @@ const de: Dict = {
   "admin.blogPublishDateHint": "Standard ist heute. Anderes Datum wählen, um rückzudatieren.",
   "admin.blogRemovePhoto": "Entfernen",
   "admin.blogPhotoFailed": "Upload fehlgeschlagen",
+  "blog.phpPageBadge": "PHP-Seite",
+  "admin.blogFormat": "Beitragstyp",
+  "admin.blogFormatPhp": "PHP-Seite",
+  "admin.blogFormatPlain": "Nur Text",
+  "admin.blogBodyPhp": "PHP-Quelltext (.php-Seite)",
+  "admin.blogPlainHint": "Einfacher Blogtext. Optionale ```php-Blöcke erscheinen weiterhin als Codebeispiele.",
+  "admin.blogPhpStarter": "PHP-Seiten-Vorlage einfügen",
 };
 
 const fr: Dict = {
@@ -6466,8 +6529,8 @@ const fr: Dict = {
   "admin.blogEmpty": "Pas encore d’articles de blog.",
   "admin.blogPublishedOk": "Article de blog publié",
   "admin.blogDeletedOk": "Article de blog supprimé",
-  "admin.blogPhpTools": "Extraits PHP",
-  "admin.blogPhpHint": "Le PHP des articles s’affiche en blocs de code sûrs sur ce site Next.js (non exécuté). Utilisez les boutons pour insérer des extraits PHP copiables.",
+  "admin.blogPhpTools": "Outils de page PHP",
+  "admin.blogPhpHint": "Collez une page .php complète. Les variables comme $pageTitle et <?= htmlspecialchars($pageTitle) ?> sont remplies et la page HTML s’affiche.",
   "admin.blogInsertPhpBlock": "Bloc PHP",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -6480,6 +6543,13 @@ const fr: Dict = {
   "admin.blogPublishDateHint": "Par défaut : aujourd’hui. Choisissez une autre date pour antidater.",
   "admin.blogRemovePhoto": "Retirer",
   "admin.blogPhotoFailed": "Échec du téléversement",
+  "blog.phpPageBadge": "Page PHP",
+  "admin.blogFormat": "Type de billet",
+  "admin.blogFormatPhp": "Page PHP",
+  "admin.blogFormatPlain": "Texte brut",
+  "admin.blogBodyPhp": "Source PHP (page .php)",
+  "admin.blogPlainHint": "Texte de blog simple. Les blocs ```php optionnels s’affichent encore comme exemples de code.",
+  "admin.blogPhpStarter": "Insérer un modèle de page PHP",
 };
 
 const es: Dict = {
@@ -7114,8 +7184,8 @@ const es: Dict = {
   "admin.blogEmpty": "Aún no hay entradas del blog.",
   "admin.blogPublishedOk": "Entrada del blog publicada",
   "admin.blogDeletedOk": "Entrada del blog eliminada",
-  "admin.blogPhpTools": "Fragmentos PHP",
-  "admin.blogPhpHint": "El PHP de las entradas se muestra como bloques de código seguros en este sitio Next.js (no se ejecuta). Usa los botones para insertar fragmentos PHP que los lectores puedan copiar.",
+  "admin.blogPhpTools": "Herramientas de página PHP",
+  "admin.blogPhpHint": "Pega una página .php completa. Variables como $pageTitle y <?= htmlspecialchars($pageTitle) ?> se rellenan y se muestra la página HTML.",
   "admin.blogInsertPhpBlock": "Bloque PHP",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -7128,6 +7198,13 @@ const es: Dict = {
   "admin.blogPublishDateHint": "Por defecto es hoy. Elige otra fecha para publicar con fecha anterior.",
   "admin.blogRemovePhoto": "Quitar",
   "admin.blogPhotoFailed": "Error al subir",
+  "blog.phpPageBadge": "Página PHP",
+  "admin.blogFormat": "Tipo de entrada",
+  "admin.blogFormatPhp": "Página PHP",
+  "admin.blogFormatPlain": "Texto plano",
+  "admin.blogBodyPhp": "Código PHP (página .php)",
+  "admin.blogPlainHint": "Texto de blog simple. Los bloques ```php opcionales siguen mostrándose como ejemplos de código.",
+  "admin.blogPhpStarter": "Insertar plantilla de página PHP",
 };
 
 const TABLE: Record<LocaleCode, Dict> = {
