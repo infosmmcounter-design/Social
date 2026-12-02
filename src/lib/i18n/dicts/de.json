@@ -606,5 +606,19 @@
   "nav.themeDark": "Dunkelmodus",
   "nav.siteControls": "Seiteneinstellungen",
   "common.buy": "Kaufen",
-  "listing.loadMore": "Weitere Listings laden"
+  "listing.loadMore": "Weitere Listings laden",
+  "listing.photosLabel": "Service-Fotos (bis zu 3)",
+  "listing.photosHint": "Laden Sie bis zu 3 Fotos hoch (JPG/PNG/WebP unter 5MB). Foto 1 ist das Cover. Ist die Datei zu groß, erscheint eine klare Fehlermeldung.",
+  "listing.photoCover": "Foto 1 (Cover)",
+  "listing.photoExtra": "Foto {n}",
+  "listing.photoCompressing": "Foto wird komprimiert…",
+  "listing.photoReady": "Foto bereit. Veröffentlichen oder speichern.",
+  "listing.photoFailed": "Upload fehlgeschlagen",
+  "listing.photoRemove": "Entfernen",
+  "listing.photoCoverEmpty": "Noch kein Cover — Platzhalter wird verwendet.",
+  "listing.photoOptional": "Optional",
+  "listing.seoTagsLabel": "Google-Such-Tags",
+  "listing.seoTagsHint": "Fügen Sie 2–3 beste Such-Tags für Ihren Service hinzu, damit Fotos in Google Bilder / Websuche erscheinen.",
+  "listing.seoTagPlaceholder": "Tag {n}",
+  "listing.imageTooLarge": "Dieses Bild ist zu groß. Bitte laden Sie ein kleineres Foto unter 5MB hoch."
 }

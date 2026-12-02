@@ -606,5 +606,19 @@
   "nav.themeDark": "الوضع الداكن",
   "nav.siteControls": "عناصر التحكم",
   "common.buy": "اشترِ",
-  "listing.loadMore": "تحميل المزيد من الإعلانات"
+  "listing.loadMore": "تحميل المزيد من الإعلانات",
+  "listing.photosLabel": "صور الخدمة (حتى 3)",
+  "listing.photosHint": "ارفع حتى 3 صور (JPG/PNG/WebP تحت 5MB). الصورة 1 هي الغلاف. إذا كان الملف كبيراً جداً ستظهر رسالة واضحة لرفع صورة أصغر.",
+  "listing.photoCover": "صورة 1 (الغلاف)",
+  "listing.photoExtra": "صورة {n}",
+  "listing.photoCompressing": "جارٍ ضغط الصورة…",
+  "listing.photoReady": "الصورة جاهزة. انشر أو احفظ لتطبيقها.",
+  "listing.photoFailed": "فشل الرفع",
+  "listing.photoRemove": "إزالة",
+  "listing.photoCoverEmpty": "لا غلاف بعد — سيتم استخدام صورة بديلة.",
+  "listing.photoOptional": "اختياري",
+  "listing.seoTagsLabel": "علامات بحث Google",
+  "listing.seoTagsHint": "أضف 2–3 أفضل علامات بحث لخدمتك لتظهر الصور في صور Google / البحث على الويب.",
+  "listing.seoTagPlaceholder": "علامة {n}",
+  "listing.imageTooLarge": "هذه الصورة كبيرة جداً. يرجى رفع صورة أصغر تحت 5MB."
 }

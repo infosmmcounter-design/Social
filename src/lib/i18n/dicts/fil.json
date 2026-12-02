@@ -606,5 +606,19 @@
   "nav.themeDark": "Dark mode",
   "nav.siteControls": "Mga control ng site",
   "common.buy": "Bumili",
-  "listing.loadMore": "Mag-load pa ng mga listing"
+  "listing.loadMore": "Mag-load pa ng mga listing",
+  "listing.photosLabel": "Mga larawan ng serbisyo (hanggang 3)",
+  "listing.photosHint": "Mag-upload ng hanggang 3 larawan (JPG/PNG/WebP under 5MB). Photo 1 ang cover. Kung masyadong malaki ang file, may malinaw na error para mag-upload ng mas maliit.",
+  "listing.photoCover": "Larawan 1 (cover)",
+  "listing.photoExtra": "Larawan {n}",
+  "listing.photoCompressing": "Cinic-compress ang larawan…",
+  "listing.photoReady": "Handa na ang larawan. I-publish o i-save.",
+  "listing.photoFailed": "Hindi na-upload",
+  "listing.photoRemove": "Alisin",
+  "listing.photoCoverEmpty": "Walang cover pa — gagamitin ang placeholder.",
+  "listing.photoOptional": "Opsyonal",
+  "listing.seoTagsLabel": "Mga Google search tag",
+  "listing.seoTagsHint": "Magdagdag ng 2–3 pinakamagandang search tag para sa serbisyo para lumabas sa Google Images / web search.",
+  "listing.seoTagPlaceholder": "Tag {n}",
+  "listing.imageTooLarge": "Masyadong malaki ang larawan. Mag-upload ng mas maliit na larawan under 5MB."
 }

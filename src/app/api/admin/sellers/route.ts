@@ -104,6 +104,17 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const body = await req.json();
   const id = Number(body.id);
+  const password = typeof body.password === "string" ? body.password.trim() : "";
+  let passwordHash: string | null = null;
+  if (password) {
+    if (password.length < 6) {
+      return NextResponse.json(
+        { error: "Password must be at least 6 characters." },
+        { status: 400 }
+      );
+    }
+    passwordHash = await bcrypt.hash(password, 10);
+  }
   try {
     await updateStore((data) => {
       const s = data.users.find((u) => u.id === id && u.role === "seller");
@@ -116,6 +127,22 @@ export async function PATCH(req: Request) {
       if (typeof body.name === "string" && body.name.trim())
         s.name = body.name.trim();
       if (typeof body.phone === "string") s.phone = body.phone;
+      if (typeof body.email === "string" && body.email.trim()) {
+        const email = body.email.trim().toLowerCase();
+        if (
+          data.users.some(
+            (u) => u.id !== id && u.email.toLowerCase() === email
+          )
+        ) {
+          throw new Error("Email already registered.");
+        }
+        s.email = email;
+      }
+      if (body.joinedAt) {
+        const d = new Date(String(body.joinedAt));
+        if (!Number.isNaN(d.getTime())) s.joinedAt = d.toISOString();
+      }
+      if (passwordHash) s.passwordHash = passwordHash;
     });
   } catch (e) {
     return NextResponse.json(

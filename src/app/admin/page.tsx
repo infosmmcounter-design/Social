@@ -16,6 +16,7 @@ import { LocaleLink as Link } from "@/components/LocaleLink";
 import { useLang } from "@/components/LanguageProvider";
 import { withLocalePrefix } from "@/lib/i18n/locale-path";
 import { AdminCrypto } from "@/components/AdminCrypto";
+import { readListingImageFile } from "@/lib/image-upload";
 
 type Tab =
   | "dash"
@@ -89,7 +90,11 @@ export default function AdminPage() {
     {
       id: number;
       name: string;
+      email?: string;
       country: string;
+      bio?: string;
+      phone?: string;
+      avatarUrl?: string;
       verified: boolean;
       dummy: boolean;
       official: boolean;
@@ -111,7 +116,20 @@ export default function AdminPage() {
       soldCount?: number;
       listingType?: string;
       isFreelance?: boolean;
-      seller?: { name: string; official?: boolean } | null;
+      sellerId?: number;
+      niche?: string;
+      followers?: string;
+      monetized?: boolean;
+      teaser?: string;
+      desc?: string;
+      privateHandle?: string | null;
+      deliveryDays?: number;
+      revisions?: number;
+      coverUrl?: string;
+      img?: string;
+      images?: string[];
+      seoTags?: string[];
+      seller?: { name: string; official?: boolean; id?: number } | null;
     }[]
   >([]);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
@@ -185,6 +203,8 @@ export default function AdminPage() {
     name: "",
     verified: true,
   });
+  const [editingSellerId, setEditingSellerId] = useState<number | null>(null);
+  const [editingListingId, setEditingListingId] = useState<number | null>(null);
   const [sellerForm, setSellerForm] = useState({
     name: "",
     email: "",
@@ -198,7 +218,7 @@ export default function AdminPage() {
     avatarUrl: "",
     joinedAt: "",
   });
-  const [newListing, setNewListing] = useState({
+  const emptyListingForm = () => ({
     sellerId: "2",
     title: "",
     cat: "youtube",
@@ -212,10 +232,13 @@ export default function AdminPage() {
     deliveryDays: "3",
     revisions: "1",
     img: "",
+    images: ["", ""] as [string, string],
+    seoTags: ["", "", ""] as [string, string, string],
     monetized: false,
     teaser: "",
     soldCount: "0",
   });
+  const [newListing, setNewListing] = useState(emptyListingForm);
   const [blog, setBlog] = useState({ title: "", body: "" });
   const [pw, setPw] = useState({ current: "", next: "" });
   const [msg, setMsg] = useState("");
@@ -233,21 +256,100 @@ export default function AdminPage() {
   ];
   const STOCK_PRESETS = [1, 5, 10, 25, 30, 50, 100];
 
-  function readImageFile(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-      if (!file.type.startsWith("image/")) {
-        reject(new Error("Please choose an image file."));
-        return;
-      }
-      if (file.size > 1_200_000) {
-        reject(new Error("Image must be under ~1.2MB."));
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ""));
-      reader.onerror = () => reject(new Error("Could not read image."));
-      reader.readAsDataURL(file);
+  function resetSellerForm() {
+    setEditingSellerId(null);
+    setSellerForm({
+      name: "",
+      email: "",
+      password: "seller123",
+      country: "Pakistan",
+      countryCustom: "",
+      bio: "",
+      phone: "",
+      verified: true,
+      dummy: false,
+      avatarUrl: "",
+      joinedAt: "",
     });
+  }
+
+  function beginEditSeller(s: (typeof sellers)[number]) {
+    setEditingSellerId(s.id);
+    const country = s.country || "Pakistan";
+    const known = COUNTRIES.includes(country) && country !== "Other";
+    setSellerForm({
+      name: s.name || "",
+      email: s.email || "",
+      password: "",
+      country: known ? country : country || "",
+      countryCustom: known ? "" : country || "",
+      bio: s.bio || "",
+      phone: s.phone || "",
+      verified: !!s.verified,
+      dummy: !!s.dummy,
+      avatarUrl: s.avatarUrl || "",
+      joinedAt: s.joinedAt ? s.joinedAt.slice(0, 10) : "",
+    });
+    setTab("sellers");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function beginEditListing(id: number) {
+    setMsg("");
+    try {
+      const d = await api<{
+        listing: {
+          id: number;
+          sellerId: number;
+          title: string;
+          cat: string;
+          niche?: string;
+          followers?: string;
+          monetized?: boolean;
+          teaser?: string;
+          privateHandle?: string | null;
+          price: number;
+          desc?: string;
+          stock?: number;
+          soldCount?: number;
+          listingType?: string;
+          deliveryDays?: number;
+          revisions?: number;
+          coverUrl?: string;
+          img?: string;
+          images?: string[];
+          seoTags?: string[];
+        };
+      }>(`/api/listings/${id}`);
+      const l = d.listing;
+      const gallery = (l.images || []).filter(Boolean).slice(0, 2);
+      const tags = (l.seoTags || []).filter(Boolean).slice(0, 3);
+      setEditingListingId(l.id);
+      setNewListing({
+        sellerId: String(l.sellerId),
+        title: l.title || "",
+        cat: l.cat || "youtube",
+        price: String(l.price ?? ""),
+        desc: l.desc || "",
+        privateHandle: l.privateHandle || "",
+        niche: l.niche || "",
+        followers: l.followers || "",
+        stock: String(l.stock ?? 1),
+        listingType: l.listingType || "account",
+        deliveryDays: String(l.deliveryDays ?? 3),
+        revisions: String(l.revisions ?? 1),
+        img: l.coverUrl || l.img || "",
+        images: [gallery[0] || "", gallery[1] || ""],
+        seoTags: [tags[0] || "", tags[1] || "", tags[2] || ""],
+        monetized: !!l.monetized,
+        teaser: l.teaser || "",
+        soldCount: String(l.soldCount ?? 0),
+      });
+      setTab("listings");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Could not open listing");
+    }
   }
 
   const [err, setErr] = useState("");
@@ -774,11 +876,27 @@ export default function AdminPage() {
       {tab === "sellers" && (
         <>
           <div className="card" style={{ maxWidth: 560, marginBottom: 22 }}>
-            <h3>Create seller (complete profile)</h3>
+            <h3>
+              {editingSellerId
+                ? "Edit seller profile"
+                : "Create seller (complete profile)"}
+            </h3>
             <p className="sm mut">
-              Register a full seller: name, email, country, description, profile
-              photo. Leave “Dummy” unchecked for a real seller who can log in.
+              {editingSellerId
+                ? "Update this seller’s name, bio, country, phone, and profile photo. Leave password blank to keep the current login."
+                : "Register a full seller: name, email, country, description, profile photo. Leave “Dummy” unchecked for a real seller who can log in."}
             </p>
+            {editingSellerId ? (
+              <div className="row" style={{ marginBottom: 10 }}>
+                <button
+                  type="button"
+                  className="btn s o"
+                  onClick={() => resetSellerForm()}
+                >
+                  Cancel edit
+                </button>
+              </div>
+            ) : null}
             <label>Display name</label>
             <input
               value={sellerForm.name}
@@ -796,12 +914,15 @@ export default function AdminPage() {
               }
               placeholder="seller@email.com"
             />
-            <label>Password</label>
+            <label>
+              {editingSellerId ? "New password (optional)" : "Password"}
+            </label>
             <input
               value={sellerForm.password}
               onChange={(e) =>
                 setSellerForm({ ...sellerForm, password: e.target.value })
               }
+              placeholder={editingSellerId ? "Leave blank to keep current" : ""}
             />
             <label>Country</label>
             <select
@@ -864,33 +985,50 @@ export default function AdminPage() {
               placeholder="What this seller offers…"
             />
             <label>Profile photo</label>
+            <p className="sm mut" style={{ marginTop: 0 }}>
+              JPG, PNG, or WebP under 5MB. Clear error if the file is too large.
+            </p>
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               onChange={async (e) => {
                 const f = e.target.files?.[0];
+                e.target.value = "";
                 if (!f) return;
                 try {
-                  const dataUrl = await readImageFile(f);
+                  const dataUrl = await readListingImageFile(f);
                   setSellerForm({ ...sellerForm, avatarUrl: dataUrl });
+                  setMsg("Profile photo ready.");
                 } catch (err) {
                   setMsg(err instanceof Error ? err.message : "Upload failed");
                 }
               }}
             />
             {sellerForm.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={sellerForm.avatarUrl}
-                alt=""
-                style={{
-                  width: 64,
-                  height: 64,
-                  borderRadius: "50%",
-                  marginTop: 8,
-                  objectFit: "cover",
-                }}
-              />
+              <div className="row" style={{ alignItems: "center", gap: 10, marginTop: 8 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={sellerForm.avatarUrl}
+                  alt=""
+                  style={{
+                    width: 64,
+                    height: 64,
+                    borderRadius: "50%",
+                    objectFit: "cover",
+                  }}
+                />
+                {editingSellerId ? (
+                  <button
+                    type="button"
+                    className="btn s o"
+                    onClick={() =>
+                      setSellerForm({ ...sellerForm, avatarUrl: "" })
+                    }
+                  >
+                    Clear photo
+                  </button>
+                ) : null}
+              </div>
             ) : null}
             <label style={{ marginTop: 12 }}>
               <input
@@ -927,6 +1065,30 @@ export default function AdminPage() {
               style={{ marginTop: 12 }}
               onClick={async () => {
                 try {
+                  if (editingSellerId) {
+                    await api("/api/admin/sellers", {
+                      method: "PATCH",
+                      json: {
+                        id: editingSellerId,
+                        name: sellerForm.name,
+                        email: sellerForm.email,
+                        ...(sellerForm.password
+                          ? { password: sellerForm.password }
+                          : {}),
+                        country: sellerForm.country,
+                        bio: sellerForm.bio,
+                        phone: sellerForm.phone,
+                        verified: sellerForm.verified,
+                        dummy: sellerForm.dummy,
+                        avatarUrl: sellerForm.avatarUrl,
+                        joinedAt: sellerForm.joinedAt || undefined,
+                      },
+                    });
+                    setMsg("Seller profile updated.");
+                    resetSellerForm();
+                    refresh();
+                    return;
+                  }
                   const r = await api<{
                     seller: { name: string };
                     tempPassword: string;
@@ -949,28 +1111,65 @@ export default function AdminPage() {
                   setMsg(
                     `${r.message} Login: ${sellerForm.email} / ${r.tempPassword}`
                   );
-                  setSellerForm({
-                    name: "",
-                    email: "",
-                    password: "seller123",
-                    country: "Pakistan",
-                    countryCustom: "",
-                    bio: "",
-                    phone: "",
-                    verified: true,
-                    dummy: false,
-                    avatarUrl: "",
-                    joinedAt: "",
-                  });
+                  resetSellerForm();
                   refresh();
                 } catch (e) {
                   setMsg(e instanceof Error ? e.message : "Failed");
                 }
               }}
             >
-              Create seller
+              {editingSellerId ? "Save seller profile" : "Create seller"}
             </button>
           </div>
+
+          {editingSellerId ? (
+            <div className="card" style={{ marginBottom: 22 }}>
+              <h3>Gigs / services under this seller</h3>
+              <p className="sm mut">
+                Edit any listing posted under this seller’s name.
+              </p>
+              <div className="tbl">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Listing</th>
+                      <th>Price</th>
+                      <th>Status</th>
+                      <th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {listings
+                      .filter((l) => l.sellerId === editingSellerId)
+                      .map((l) => (
+                        <tr key={l.id}>
+                          <td>{l.title}</td>
+                          <td>{money(l.price)}</td>
+                          <td>
+                            <span className={`pill ${l.listed ? "g" : "w"}`}>
+                              {l.status}
+                              {l.listed ? " · live" : ""}
+                            </span>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="btn s"
+                              onClick={() => beginEditListing(l.id)}
+                            >
+                              Edit service
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+                {!listings.some((l) => l.sellerId === editingSellerId) ? (
+                  <p className="mut">No listings under this seller yet.</p>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
 
           <div className="row" style={{ gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
             <input
@@ -1038,6 +1237,13 @@ export default function AdminPage() {
                     <td className="row">
                       {!s.official ? (
                         <>
+                          <button
+                            className="btn s"
+                            type="button"
+                            onClick={() => beginEditSeller(s)}
+                          >
+                            Edit
+                          </button>
                           <button
                             className="btn s"
                             onClick={() =>
@@ -1316,14 +1522,30 @@ export default function AdminPage() {
       {tab === "listings" && (
         <>
           <div className="card">
-            <h3>Add a listing</h3>
+            <h3>{editingListingId ? "Edit listing / gig" : "Add a listing"}</h3>
             <p className="sm mut">
-              Full listing with description, monetization, and available stock
-              (e.g. 25 / 30 / 50 identical units).
+              {editingListingId
+                ? "Update title, price, photos, SEO tags, and details for this seller’s listing."
+                : "Full listing with description, monetization, and available stock (e.g. 25 / 30 / 50 identical units)."}
             </p>
+            {editingListingId ? (
+              <div className="row" style={{ marginBottom: 10 }}>
+                <button
+                  type="button"
+                  className="btn s o"
+                  onClick={() => {
+                    setEditingListingId(null);
+                    setNewListing(emptyListingForm());
+                  }}
+                >
+                  Cancel edit
+                </button>
+              </div>
+            ) : null}
             <label>Listed under (seller)</label>
             <select
               value={newListing.sellerId}
+              disabled={!!editingListingId}
               onChange={(e) =>
                 setNewListing({ ...newListing, sellerId: e.target.value })
               }
@@ -1551,45 +1773,161 @@ export default function AdminPage() {
               }
               placeholder="Channel details, niche, transfer method…"
             />
-            <label>Cover image (upload or leave blank for auto)</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                if (!f) return;
-                try {
-                  const dataUrl = await readImageFile(f);
-                  setNewListing({ ...newListing, img: dataUrl });
-                } catch (err) {
-                  setMsg(err instanceof Error ? err.message : "Upload failed");
-                }
-              }}
-            />
-            {newListing.img ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={newListing.img}
-                alt=""
-                style={{
-                  marginTop: 8,
-                  maxHeight: 120,
-                  borderRadius: 8,
-                  objectFit: "cover",
-                }}
-              />
-            ) : null}
+            <label>Photos (up to 3 · JPG/PNG/WebP under 5MB)</label>
+            <p className="sm mut" style={{ marginTop: 0 }}>
+              First photo is the cover. If a file is too large, you will see a clear size error.
+            </p>
+            <div
+              className="row"
+              style={{ gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}
+            >
+              {[0, 1, 2].map((slot) => {
+                const isCover = slot === 0;
+                const src = isCover ? newListing.img : newListing.images[slot - 1];
+                return (
+                  <div key={slot} style={{ width: 140 }}>
+                    <label className="sm" style={{ display: "block" }}>
+                      {isCover ? "Photo 1 (cover)" : `Photo ${slot + 1}`}
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!f) return;
+                        try {
+                          const dataUrl = await readListingImageFile(f);
+                          if (isCover) {
+                            setNewListing({ ...newListing, img: dataUrl });
+                          } else {
+                            const next = [...newListing.images] as [string, string];
+                            next[slot - 1] = dataUrl;
+                            setNewListing({ ...newListing, images: next });
+                          }
+                        } catch (err) {
+                          setMsg(
+                            err instanceof Error ? err.message : "Upload failed"
+                          );
+                        }
+                      }}
+                    />
+                    {src ? (
+                      <div style={{ marginTop: 6 }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={src}
+                          alt=""
+                          style={{
+                            width: "100%",
+                            height: 90,
+                            objectFit: "cover",
+                            borderRadius: 8,
+                          }}
+                        />
+                        {!isCover ? (
+                          <button
+                            type="button"
+                            className="btn s o"
+                            style={{ marginTop: 4, width: "100%" }}
+                            onClick={() => {
+                              const next = [...newListing.images] as [
+                                string,
+                                string,
+                              ];
+                              next[slot - 1] = "";
+                              setNewListing({ ...newListing, images: next });
+                            }}
+                          >
+                            Remove
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+            <label style={{ marginTop: 12 }}>
+              Google search tags (best tags for this service)
+            </label>
+            <p className="sm mut" style={{ marginTop: 0 }}>
+              Add 2–3 short phrases so this gig can show up in Google Images / web search.
+            </p>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+              {newListing.seoTags.map((tag, i) => (
+                <input
+                  key={i}
+                  value={tag}
+                  maxLength={48}
+                  placeholder={`Tag ${i + 1}`}
+                  style={{ maxWidth: 200 }}
+                  onChange={(e) => {
+                    const next = [...newListing.seoTags] as [
+                      string,
+                      string,
+                      string,
+                    ];
+                    next[i] = e.target.value;
+                    setNewListing({ ...newListing, seoTags: next });
+                  }}
+                />
+              ))}
+            </div>
             <button
               className="btn"
               style={{ marginTop: 12 }}
               onClick={async () => {
                 try {
+                  const gallery = newListing.images.filter(Boolean);
+                  const seoTags = newListing.seoTags
+                    .map((t) => t.trim())
+                    .filter(Boolean)
+                    .slice(0, 3);
+                  const freshImg = newListing.img.startsWith("data:image/")
+                    ? newListing.img
+                    : "";
+                  if (editingListingId) {
+                    await api("/api/listings", {
+                      method: "PATCH",
+                      json: {
+                        id: editingListingId,
+                        title: newListing.title,
+                        niche: newListing.niche,
+                        teaser: newListing.teaser,
+                        desc: newListing.desc,
+                        price: Number(newListing.price),
+                        ...(freshImg ? { img: freshImg } : {}),
+                        images: gallery,
+                        seoTags,
+                        followers: newListing.followers,
+                        monetized: newListing.monetized,
+                        privateHandle: newListing.privateHandle,
+                        stock: Math.max(
+                          0,
+                          Number.isFinite(Number(newListing.stock))
+                            ? Math.floor(Number(newListing.stock))
+                            : 1
+                        ),
+                        deliveryDays: Number(newListing.deliveryDays) || 3,
+                        revisions: Number(newListing.revisions) || 1,
+                      },
+                    });
+                    setMsg("Listing updated");
+                    setEditingListingId(null);
+                    setNewListing(emptyListingForm());
+                    refresh();
+                    return;
+                  }
                   await api("/api/listings", {
                     method: "POST",
                     json: {
                       ...newListing,
                       sellerId: Number(newListing.sellerId),
                       price: Number(newListing.price),
+                      img: freshImg || newListing.img,
+                      images: gallery,
+                      seoTags,
                       stock: Math.max(
                         0,
                         Number.isFinite(Number(newListing.stock))
@@ -1606,19 +1944,11 @@ export default function AdminPage() {
                   });
                   setMsg("Listing published");
                   setNewListing({
-                    ...newListing,
-                    title: "",
-                    price: "",
-                    desc: "",
-                    privateHandle: "",
-                    niche: "",
-                    followers: "",
+                    ...emptyListingForm(),
+                    sellerId: newListing.sellerId,
+                    cat: newListing.cat,
+                    listingType: newListing.listingType,
                     stock: isFreelanceCategory(newListing.cat) ? "25" : "1",
-                    deliveryDays: "3",
-                    revisions: "1",
-                    img: "",
-                    teaser: "",
-                    monetized: false,
                   });
                   refresh();
                 } catch (e) {
@@ -1626,7 +1956,7 @@ export default function AdminPage() {
                 }
               }}
             >
-              Publish now
+              {editingListingId ? "Save listing changes" : "Publish now"}
             </button>
           </div>
           <h3 style={{ marginTop: 22 }}>All listings</h3>
@@ -1689,6 +2019,13 @@ export default function AdminPage() {
                       </span>
                     </td>
                     <td>
+                      <button
+                        className="btn s"
+                        type="button"
+                        onClick={() => beginEditListing(l.id)}
+                      >
+                        Edit
+                      </button>{" "}
                       {l.status === "pending" ? (
                         <button
                           className="btn s"

@@ -606,5 +606,19 @@
   "nav.themeDark": "다크 모드",
   "nav.siteControls": "사이트 제어",
   "common.buy": "구매",
-  "listing.loadMore": "더 많은 리스팅 불러오기"
+  "listing.loadMore": "더 많은 리스팅 불러오기",
+  "listing.photosLabel": "서비스 사진 (최대 3장)",
+  "listing.photosHint": "사진 최대 3장(JPG/PNG/WebP, 5MB 이하). 1번이 커버입니다. 파일이 너무 크면 더 작은 사진을 요청하는 안내가 표시됩니다.",
+  "listing.photoCover": "사진 1 (커버)",
+  "listing.photoExtra": "사진 {n}",
+  "listing.photoCompressing": "사진 압축 중…",
+  "listing.photoReady": "사진 준비됨. 게시하거나 저장하세요.",
+  "listing.photoFailed": "업로드 실패",
+  "listing.photoRemove": "삭제",
+  "listing.photoCoverEmpty": "커버 없음 — 플레이스홀더가 사용됩니다.",
+  "listing.photoOptional": "선택",
+  "listing.seoTagsLabel": "Google 검색 태그",
+  "listing.seoTagsHint": "서비스에 맞는 검색 태그 2–3개를 추가하면 Google 이미지/웹 검색에 노출되는 데 도움이 됩니다.",
+  "listing.seoTagPlaceholder": "태그 {n}",
+  "listing.imageTooLarge": "이미지가 너무 큽니다. 5MB 미만의 더 작은 사진을 올려 주세요."
 }

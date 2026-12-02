@@ -606,5 +606,19 @@
   "nav.themeDark": "Тёмная тема",
   "nav.siteControls": "Управление сайтом",
   "common.buy": "Купить",
-  "listing.loadMore": "Показать ещё"
+  "listing.loadMore": "Показать ещё",
+  "listing.photosLabel": "Фото услуги (до 3)",
+  "listing.photosHint": "Загрузите до 3 фото (JPG/PNG/WebP до 5 МБ). Фото 1 — обложка. Если файл слишком большой, появится понятная ошибка.",
+  "listing.photoCover": "Фото 1 (обложка)",
+  "listing.photoExtra": "Фото {n}",
+  "listing.photoCompressing": "Сжатие фото…",
+  "listing.photoReady": "Фото готово. Опубликуйте или сохраните.",
+  "listing.photoFailed": "Ошибка загрузки",
+  "listing.photoRemove": "Удалить",
+  "listing.photoCoverEmpty": "Обложки пока нет — будет заглушка.",
+  "listing.photoOptional": "Необязательно",
+  "listing.seoTagsLabel": "Теги поиска Google",
+  "listing.seoTagsHint": "Добавьте 2–3 лучших поисковых тега услуги, чтобы фото находились в Google Картинках / поиске.",
+  "listing.seoTagPlaceholder": "Тег {n}",
+  "listing.imageTooLarge": "Изображение слишком большое. Загрузите фото меньше 5 МБ."
 }

@@ -591,6 +591,13 @@ export function normalizeStore(data: StoreData): StoreData {
   }
   for (const l of data.listings) {
     if (!l.images) l.images = [];
+    if (!Array.isArray(l.seoTags)) l.seoTags = [];
+    else {
+      l.seoTags = l.seoTags
+        .map((t) => String(t || "").trim())
+        .filter(Boolean)
+        .slice(0, 3);
+    }
     if (l.stock === undefined || l.stock === null) l.stock = 1;
     if (l.soldCount === undefined || l.soldCount === null) l.soldCount = 0;
     if (!l.listingType) {
@@ -944,6 +951,7 @@ export function publicListing(
     img: feedSafeImage(l),
     coverUrl: listingCoverPath(l),
     images: lite ? [] : (l.images || []).slice(0, 8),
+    seoTags: lite ? [] : (l.seoTags || []).slice(0, 3),
     stock: freelance ? undefined : l.stock ?? 1,
     soldCount: l.soldCount ?? 0,
     listingType: l.listingType || "account",

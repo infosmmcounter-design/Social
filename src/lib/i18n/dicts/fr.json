@@ -606,5 +606,19 @@
   "nav.themeDark": "Mode sombre",
   "nav.siteControls": "Contrôles du site",
   "common.buy": "Acheter",
-  "listing.loadMore": "Charger plus d’annonces"
+  "listing.loadMore": "Charger plus d’annonces",
+  "listing.photosLabel": "Photos du service (jusqu’à 3)",
+  "listing.photosHint": "Ajoutez jusqu’à 3 photos (JPG/PNG/WebP sous 5 Mo). La photo 1 est la couverture. Si le fichier est trop lourd, un message clair demande une photo plus petite.",
+  "listing.photoCover": "Photo 1 (couverture)",
+  "listing.photoExtra": "Photo {n}",
+  "listing.photoCompressing": "Compression de la photo…",
+  "listing.photoReady": "Photo prête. Publiez ou enregistrez.",
+  "listing.photoFailed": "Échec du téléversement",
+  "listing.photoRemove": "Retirer",
+  "listing.photoCoverEmpty": "Pas encore de couverture — un placeholder sera utilisé.",
+  "listing.photoOptional": "Facultatif",
+  "listing.seoTagsLabel": "Balises de recherche Google",
+  "listing.seoTagsHint": "Ajoutez 2–3 meilleures balises de recherche pour votre service afin d’aider les photos dans Google Images / le web.",
+  "listing.seoTagPlaceholder": "Balise {n}",
+  "listing.imageTooLarge": "Cette image est trop grande. Veuillez téléverser une photo plus petite sous 5 Mo."
 }
