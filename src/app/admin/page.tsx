@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { api } from "@/lib/api";
@@ -17,6 +17,29 @@ import { useLang } from "@/components/LanguageProvider";
 import { withLocalePrefix } from "@/lib/i18n/locale-path";
 import { AdminCrypto } from "@/components/AdminCrypto";
 import { readListingImageFile } from "@/lib/image-upload";
+import {
+  BLOG_PHP_SNIPPETS,
+  type BlogPhpSnippetKey,
+} from "@/lib/blog-body";
+import { MAX_BLOG_EXTRA_IMAGES } from "@/lib/blog-constants";
+
+function todayInputDate() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function emptyBlogForm() {
+  return {
+    title: "",
+    body: "",
+    publishedAt: todayInputDate(),
+    thumbnail: "",
+    images: Array.from({ length: MAX_BLOG_EXTRA_IMAGES }, () => "") as string[],
+  };
+}
 
 type Tab =
   | "dash"
@@ -239,9 +262,29 @@ export default function AdminPage() {
     soldCount: "0",
   });
   const [newListing, setNewListing] = useState(emptyListingForm);
-  const [blog, setBlog] = useState({ title: "", body: "" });
+  const [blog, setBlog] = useState(emptyBlogForm);
+  const blogBodyRef = useRef<HTMLTextAreaElement | null>(null);
   const [pw, setPw] = useState({ current: "", next: "" });
   const [msg, setMsg] = useState("");
+
+  function insertBlogPhp(key: BlogPhpSnippetKey) {
+    const snippet = BLOG_PHP_SNIPPETS[key];
+    const el = blogBodyRef.current;
+    const current = blog.body;
+    if (!el) {
+      setBlog({ ...blog, body: current + (current && !current.endsWith("\n") ? "\n" : "") + snippet });
+      return;
+    }
+    const start = el.selectionStart ?? current.length;
+    const end = el.selectionEnd ?? current.length;
+    const next = current.slice(0, start) + snippet + current.slice(end);
+    setBlog({ ...blog, body: next });
+    requestAnimationFrame(() => {
+      el.focus();
+      const pos = start + snippet.length;
+      el.setSelectionRange(pos, pos);
+    });
+  }
 
   const COUNTRIES = [
     "Pakistan",
@@ -2494,27 +2537,167 @@ export default function AdminPage() {
       {tab === "blog" && (
         <>
           <div className="card">
-            <label>Post title</label>
+            <label>{t("admin.blogPostTitle")}</label>
             <input
               value={blog.title}
               onChange={(e) => setBlog({ ...blog, title: e.target.value })}
             />
-            <label>Body</label>
+            <label>{t("admin.blogPublishDate")}</label>
+            <input
+              type="date"
+              value={blog.publishedAt}
+              onChange={(e) =>
+                setBlog({ ...blog, publishedAt: e.target.value })
+              }
+            />
+            <p className="sm mut" style={{ marginTop: 0 }}>
+              {t("admin.blogPublishDateHint")}
+            </p>
+            <label>{t("admin.blogBody")}</label>
+            <p className="sm mut" style={{ marginTop: 0 }}>
+              {t("admin.blogPhpHint")}
+            </p>
+            <div className="blog-php-toolbar" aria-label={t("admin.blogPhpTools")}>
+              <button
+                type="button"
+                className="btn s o"
+                onClick={() => insertBlogPhp("block")}
+              >
+                {t("admin.blogInsertPhpBlock")}
+              </button>
+              <button
+                type="button"
+                className="btn s o"
+                onClick={() => insertBlogPhp("echo")}
+              >
+                {t("admin.blogInsertPhpEcho")}
+              </button>
+              <button
+                type="button"
+                className="btn s o"
+                onClick={() => insertBlogPhp("include")}
+              >
+                {t("admin.blogInsertPhpInclude")}
+              </button>
+              <button
+                type="button"
+                className="btn s o"
+                onClick={() => insertBlogPhp("tags")}
+              >
+                {t("admin.blogInsertPhpTags")}
+              </button>
+            </div>
             <textarea
-              rows={4}
+              ref={blogBodyRef}
+              rows={10}
               value={blog.body}
               onChange={(e) => setBlog({ ...blog, body: e.target.value })}
+              spellCheck={false}
             />
+            <label style={{ marginTop: 12 }}>{t("admin.blogPhotosLabel")}</label>
+            <p className="sm mut" style={{ marginTop: 0 }}>
+              {t("admin.blogPhotosHint")}
+            </p>
+            <div
+              className="row"
+              style={{ gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}
+            >
+              {Array.from({ length: 1 + MAX_BLOG_EXTRA_IMAGES }, (_, slot) => {
+                const isThumb = slot === 0;
+                const src = isThumb
+                  ? blog.thumbnail
+                  : blog.images[slot - 1] || "";
+                return (
+                  <div key={slot} style={{ width: 140 }}>
+                    <label className="sm" style={{ display: "block" }}>
+                      {isThumb
+                        ? t("admin.blogThumb")
+                        : t("admin.blogPhotoN").replace(
+                            "{n}",
+                            String(slot + 1)
+                          )}
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!f) return;
+                        try {
+                          const dataUrl = await readListingImageFile(f);
+                          if (isThumb) {
+                            setBlog({ ...blog, thumbnail: dataUrl });
+                          } else {
+                            const next = [...blog.images];
+                            next[slot - 1] = dataUrl;
+                            setBlog({ ...blog, images: next });
+                          }
+                        } catch (err) {
+                          setMsg(
+                            err instanceof Error
+                              ? err.message
+                              : t("admin.blogPhotoFailed")
+                          );
+                        }
+                      }}
+                    />
+                    {src ? (
+                      <div style={{ marginTop: 6 }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={src}
+                          alt=""
+                          style={{
+                            width: "100%",
+                            height: 90,
+                            objectFit: "cover",
+                            borderRadius: 8,
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="btn s o"
+                          style={{ marginTop: 4, width: "100%" }}
+                          onClick={() => {
+                            if (isThumb) {
+                              setBlog({ ...blog, thumbnail: "" });
+                            } else {
+                              const next = [...blog.images];
+                              next[slot - 1] = "";
+                              setBlog({ ...blog, images: next });
+                            }
+                          }}
+                        >
+                          {t("admin.blogRemovePhoto")}
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
             <button
               className="btn"
+              style={{ marginTop: 12 }}
               onClick={() =>
-                run("Blog post published", async () => {
-                  await api("/api/blog", { method: "POST", json: blog });
-                  setBlog({ title: "", body: "" });
+                run(t("admin.blogPublishedOk"), async () => {
+                  const images = blog.images.filter(Boolean);
+                  await api("/api/blog", {
+                    method: "POST",
+                    json: {
+                      title: blog.title,
+                      body: blog.body,
+                      publishedAt: blog.publishedAt,
+                      thumbnail: blog.thumbnail,
+                      images,
+                    },
+                  });
+                  setBlog(emptyBlogForm());
                 })
               }
             >
-              Publish post
+              {t("admin.blogPublish")}
             </button>
           </div>
           <div className="tbl" style={{ marginTop: 14 }}>
@@ -2528,7 +2711,7 @@ export default function AdminPage() {
                         className="btn s o"
                         onClick={() => {
                           if (!confirm(`Delete post “${p.title}”?`)) return;
-                          run("Blog post deleted", async () => {
+                          run(t("admin.blogDeletedOk"), async () => {
                             await api("/api/blog", {
                               method: "DELETE",
                               json: { id: p.id },
@@ -2536,14 +2719,16 @@ export default function AdminPage() {
                           });
                         }}
                       >
-                        Delete
+                        {t("admin.blogDelete")}
                       </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {!posts.length ? <p className="mut">No blog posts yet.</p> : null}
+            {!posts.length ? (
+              <p className="mut">{t("admin.blogEmpty")}</p>
+            ) : null}
           </div>
         </>
       )}
