@@ -17,11 +17,37 @@ import { useLang } from "@/components/LanguageProvider";
 import { withLocalePrefix } from "@/lib/i18n/locale-path";
 import { AdminCrypto } from "@/components/AdminCrypto";
 import { readListingImageFile } from "@/lib/image-upload";
-import {
-  BLOG_PHP_SNIPPETS,
-  type BlogPhpSnippetKey,
-} from "@/lib/blog-body";
 import { MAX_BLOG_EXTRA_IMAGES } from "@/lib/blog-constants";
+
+const PHP_BLOG_STARTER = `<?php
+$pageUrl = 'https://socialsflip.com/';
+$marketplaceUrl = 'https://socialsflip.com/';
+$brandName = 'SocialsFlip';
+$pageTitle = 'Your PHP blog title | SocialsFlip';
+$metaDescription = 'Short description for search engines.';
+?>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
+  <meta name="description" content="<?= htmlspecialchars($metaDescription, ENT_QUOTES, 'UTF-8') ?>">
+  <style>
+    body{margin:0;font:16px/1.6 system-ui,sans-serif;color:#182230;background:#f5f7fb}
+    .wrap{max-width:880px;margin:0 auto;padding:40px 20px}
+    a{color:#315efb}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></h1>
+    <p>Write your article HTML here. PHP variables above are filled in automatically.</p>
+    <p><a href="<?= htmlspecialchars($marketplaceUrl, ENT_QUOTES, 'UTF-8') ?>">Visit <?= htmlspecialchars($brandName, ENT_QUOTES, 'UTF-8') ?></a></p>
+  </div>
+</body>
+</html>
+`;
 
 function todayInputDate() {
   const d = new Date();
@@ -35,6 +61,7 @@ function emptyBlogForm() {
   return {
     title: "",
     body: "",
+    format: "php" as "php" | "plain",
     publishedAt: todayInputDate(),
     thumbnail: "",
     images: Array.from({ length: MAX_BLOG_EXTRA_IMAGES }, () => "") as string[],
@@ -170,7 +197,9 @@ export default function AdminPage() {
     "all" | "real" | "dummy" | "verified"
   >("all");
   const [sellerQ, setSellerQ] = useState("");
-  const [posts, setPosts] = useState<{ id: number; title: string }[]>([]);
+  const [posts, setPosts] = useState<
+    { id: number; title: string; body?: string; format?: string }[]
+  >([]);
   const [settings, setSettings] = useState<{
     fee: number;
     allowDirectPayToSeller: boolean;
@@ -267,21 +296,32 @@ export default function AdminPage() {
   const [pw, setPw] = useState({ current: "", next: "" });
   const [msg, setMsg] = useState("");
 
-  function insertBlogPhp(key: BlogPhpSnippetKey) {
-    const snippet = BLOG_PHP_SNIPPETS[key];
+  function insertPhpStarter() {
     const el = blogBodyRef.current;
     const current = blog.body;
+    if (!current.trim()) {
+      setBlog({ ...blog, format: "php", body: PHP_BLOG_STARTER });
+      return;
+    }
     if (!el) {
-      setBlog({ ...blog, body: current + (current && !current.endsWith("\n") ? "\n" : "") + snippet });
+      setBlog({
+        ...blog,
+        format: "php",
+        body:
+          current +
+          (current.endsWith("\n") ? "" : "\n") +
+          PHP_BLOG_STARTER,
+      });
       return;
     }
     const start = el.selectionStart ?? current.length;
     const end = el.selectionEnd ?? current.length;
-    const next = current.slice(0, start) + snippet + current.slice(end);
-    setBlog({ ...blog, body: next });
+    const next =
+      current.slice(0, start) + PHP_BLOG_STARTER + current.slice(end);
+    setBlog({ ...blog, format: "php", body: next });
     requestAnimationFrame(() => {
       el.focus();
-      const pos = start + snippet.length;
+      const pos = start + PHP_BLOG_STARTER.length;
       el.setSelectionRange(pos, pos);
     });
   }
@@ -2553,46 +2593,62 @@ export default function AdminPage() {
             <p className="sm mut" style={{ marginTop: 0 }}>
               {t("admin.blogPublishDateHint")}
             </p>
-            <label>{t("admin.blogBody")}</label>
-            <p className="sm mut" style={{ marginTop: 0 }}>
-              {t("admin.blogPhpHint")}
-            </p>
-            <div className="blog-php-toolbar" aria-label={t("admin.blogPhpTools")}>
+            <label>{t("admin.blogFormat")}</label>
+            <div
+              className="blog-format-toggle"
+              role="group"
+              aria-label={t("admin.blogFormat")}
+            >
               <button
                 type="button"
-                className="btn s o"
-                onClick={() => insertBlogPhp("block")}
+                className={`btn s o${blog.format === "php" ? " active" : ""}`}
+                onClick={() => setBlog({ ...blog, format: "php" })}
               >
-                {t("admin.blogInsertPhpBlock")}
+                {t("admin.blogFormatPhp")}
               </button>
               <button
                 type="button"
-                className="btn s o"
-                onClick={() => insertBlogPhp("echo")}
+                className={`btn s o${blog.format === "plain" ? " active" : ""}`}
+                onClick={() => setBlog({ ...blog, format: "plain" })}
               >
-                {t("admin.blogInsertPhpEcho")}
-              </button>
-              <button
-                type="button"
-                className="btn s o"
-                onClick={() => insertBlogPhp("include")}
-              >
-                {t("admin.blogInsertPhpInclude")}
-              </button>
-              <button
-                type="button"
-                className="btn s o"
-                onClick={() => insertBlogPhp("tags")}
-              >
-                {t("admin.blogInsertPhpTags")}
+                {t("admin.blogFormatPlain")}
               </button>
             </div>
+            <label>
+              {blog.format === "php"
+                ? t("admin.blogBodyPhp")
+                : t("admin.blogBody")}
+            </label>
+            <p className="sm mut" style={{ marginTop: 0 }}>
+              {blog.format === "php"
+                ? t("admin.blogPhpHint")
+                : t("admin.blogPlainHint")}
+            </p>
+            {blog.format === "php" ? (
+              <div
+                className="blog-php-toolbar"
+                aria-label={t("admin.blogPhpTools")}
+              >
+                <button
+                  type="button"
+                  className="btn s o"
+                  onClick={insertPhpStarter}
+                >
+                  {t("admin.blogPhpStarter")}
+                </button>
+              </div>
+            ) : null}
             <textarea
               ref={blogBodyRef}
-              rows={10}
+              rows={blog.format === "php" ? 18 : 10}
               value={blog.body}
               onChange={(e) => setBlog({ ...blog, body: e.target.value })}
-              spellCheck={false}
+              spellCheck={blog.format !== "php"}
+              placeholder={
+                blog.format === "php"
+                  ? "<?php\n$pageTitle = '…';\n?>\n<!doctype html>…"
+                  : undefined
+              }
             />
             <label style={{ marginTop: 12 }}>{t("admin.blogPhotosLabel")}</label>
             <p className="sm mut" style={{ marginTop: 0 }}>
@@ -2688,6 +2744,7 @@ export default function AdminPage() {
                     json: {
                       title: blog.title,
                       body: blog.body,
+                      format: blog.format,
                       publishedAt: blog.publishedAt,
                       thumbnail: blog.thumbnail,
                       images,
@@ -2705,7 +2762,14 @@ export default function AdminPage() {
               <tbody>
                 {posts.map((p) => (
                   <tr key={p.id}>
-                    <td>{p.title}</td>
+                    <td>
+                      {p.title}
+                      {p.format === "php" ||
+                      (!p.format &&
+                        /<\?(?:php|=)/i.test(p.body || "")) ? (
+                        <span className="mut sm"> · PHP</span>
+                      ) : null}
+                    </td>
                     <td>
                       <button
                         className="btn s o"

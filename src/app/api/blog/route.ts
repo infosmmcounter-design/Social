@@ -7,6 +7,7 @@ import {
   persistBlogGalleryImages,
   persistBlogThumbnail,
 } from "@/lib/blog-image-store";
+import { resolveBlogFormat } from "@/lib/php-blog";
 
 function parsePublishDate(raw: unknown, fallbackIso: string): string {
   const s = String(raw || "").trim();
@@ -51,6 +52,7 @@ export async function POST(req: Request) {
 
   const now = new Date().toISOString();
   const publishedAt = parsePublishDate(body.publishedAt, now);
+  const format = resolveBlogFormat(body.format, postBody);
   const stamp = String(Date.now());
 
   let id = 0;
@@ -60,6 +62,7 @@ export async function POST(req: Request) {
       id,
       title,
       body: postBody,
+      format,
       createdAt: now,
       publishedAt,
       thumbnail: "",

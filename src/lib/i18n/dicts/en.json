@@ -630,8 +630,8 @@
   "admin.blogEmpty": "No blog posts yet.",
   "admin.blogPublishedOk": "Blog post published",
   "admin.blogDeletedOk": "Blog post deleted",
-  "admin.blogPhpTools": "PHP snippets",
-  "admin.blogPhpHint": "PHP in posts is shown as safe code blocks on this Next.js site (not executed). Use the buttons to insert fenced PHP snippets readers can copy.",
+  "admin.blogPhpTools": "PHP page tools",
+  "admin.blogPhpHint": "Paste a full .php landing page. Variables like $pageTitle and <?= htmlspecialchars($pageTitle) ?> are filled in and the HTML page is shown to readers.",
   "admin.blogInsertPhpBlock": "PHP block",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -643,5 +643,12 @@
   "admin.blogPublishDate": "Publish date",
   "admin.blogPublishDateHint": "Defaults to today. Pick another date to backdate the post.",
   "admin.blogRemovePhoto": "Remove",
-  "admin.blogPhotoFailed": "Upload failed"
+  "admin.blogPhotoFailed": "Upload failed",
+  "blog.phpPageBadge": "PHP page",
+  "admin.blogFormat": "Post type",
+  "admin.blogFormatPhp": "PHP page",
+  "admin.blogFormatPlain": "Plain text",
+  "admin.blogBodyPhp": "PHP source (.php page)",
+  "admin.blogPlainHint": "Plain blog text. Optional fenced ```php blocks still show as code samples.",
+  "admin.blogPhpStarter": "Insert PHP page starter"
 }

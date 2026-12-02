@@ -630,8 +630,8 @@
   "admin.blogEmpty": "Пока нет записей блога.",
   "admin.blogPublishedOk": "Запись блога опубликована",
   "admin.blogDeletedOk": "Запись блога удалена",
-  "admin.blogPhpTools": "Фрагменты PHP",
-  "admin.blogPhpHint": "PHP в записях показывается безопасными блоками кода на этом сайте Next.js (не выполняется). Кнопки вставляют фрагменты PHP, которые читатели могут скопировать.",
+  "admin.blogPhpTools": "Инструменты PHP-страницы",
+  "admin.blogPhpHint": "Вставьте полный .php лендинг. Переменные вроде $pageTitle и <?= htmlspecialchars($pageTitle) ?> подставляются, читателям показывается HTML-страница.",
   "admin.blogInsertPhpBlock": "Блок PHP",
   "admin.blogInsertPhpEcho": "echo",
   "admin.blogInsertPhpInclude": "include",
@@ -643,5 +643,12 @@
   "admin.blogPublishDate": "Дата публикации",
   "admin.blogPublishDateHint": "По умолчанию — сегодня. Выберите другую дату, чтобы опубликовать задним числом.",
   "admin.blogRemovePhoto": "Убрать",
-  "admin.blogPhotoFailed": "Ошибка загрузки"
+  "admin.blogPhotoFailed": "Ошибка загрузки",
+  "blog.phpPageBadge": "PHP-страница",
+  "admin.blogFormat": "Тип записи",
+  "admin.blogFormatPhp": "PHP-страница",
+  "admin.blogFormatPlain": "Обычный текст",
+  "admin.blogBodyPhp": "Исходник PHP (.php)",
+  "admin.blogPlainHint": "Обычный текст блога. Блоки ```php по желанию показываются как примеры кода.",
+  "admin.blogPhpStarter": "Вставить шаблон PHP-страницы"
 }

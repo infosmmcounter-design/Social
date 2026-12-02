@@ -1,5 +1,6 @@
 import type { LocaleCode } from "./locales";
 import { translateLoose } from "./words";
+import { resolveBlogFormat } from "@/lib/php-blog";
 
 /** Built-in translated copies of seed blog posts (id → locale → content). */
 const BUILTIN: Record<
@@ -98,6 +99,7 @@ export type LocalizablePost = {
   body: string;
   createdAt: string;
   publishedAt?: string;
+  format?: "plain" | "php";
   thumbnail?: string;
   images?: string[];
 };
@@ -114,8 +116,18 @@ export function localizePost(post: LocalizablePost, locale: LocaleCode) {
   const tr = BUILTIN[post.id]?.[locale];
   if (tr) return { ...post, title: tr.title, body: tr.body };
   if (locale === "en") return post;
+  // Never machine-translate PHP page source — it breaks tags and echoes.
+  const format = resolveBlogFormat(post.format, post.body);
+  if (format === "php") {
+    return {
+      ...post,
+      format,
+      title: translateLoose(post.title, locale),
+    };
+  }
   return {
     ...post,
+    format,
     title: translateLoose(post.title, locale),
     body: translateLoose(post.body, locale),
   };

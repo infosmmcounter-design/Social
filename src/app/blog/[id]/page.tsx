@@ -10,6 +10,12 @@ import { withLocalePrefix } from "@/lib/i18n/locale-path";
 import { hreflangAlternates, localizedUrl } from "@/lib/i18n/seo";
 import type { LocaleCode } from "@/lib/i18n/locales";
 import { BlogBody } from "@/components/BlogBody";
+import { BlogPhpFrame } from "@/components/BlogPhpFrame";
+import {
+  phpBlogExcerpt,
+  renderPhpBlog,
+  resolveBlogFormat,
+} from "@/lib/php-blog";
 
 async function currentLocale(lang?: string): Promise<LocaleCode> {
   if (lang) return parseLocaleParam(lang);
@@ -44,21 +50,31 @@ export async function generateMetadata({
   const post = store.posts.find((p) => p.id === Number(id));
   if (!post) return { title: t(locale, "blog.title") };
   const tr = localizePost(post, locale);
-  const description = tr.body
-    .replace(/```php[\s\S]*?```/gi, " ")
-    .replace(/<\?php[\s\S]*?(?:\?>|$)/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 160);
+  const format = resolveBlogFormat(post.format, post.body);
+  let description: string;
+  let pageTitle = tr.title;
+  if (format === "php") {
+    const rendered = renderPhpBlog(post.body);
+    pageTitle = tr.title || rendered.title || t(locale, "blog.title");
+    description =
+      rendered.description || phpBlogExcerpt(post.body, 160) || pageTitle;
+  } else {
+    description = tr.body
+      .replace(/```php[\s\S]*?```/gi, " ")
+      .replace(/<\?php[\s\S]*?(?:\?>|$)/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 160);
+  }
   return {
-    title: `${tr.title} | SocialsFlip`,
+    title: `${pageTitle} | SocialsFlip`,
     description,
     alternates: {
       canonical: localizedUrl(`/blog/${post.id}`, locale),
       languages: hreflangAlternates(`/blog/${post.id}`).languages,
     },
     openGraph: {
-      title: tr.title,
+      title: pageTitle,
       description,
       ...(post.thumbnail ? { images: [{ url: post.thumbnail }] } : {}),
     },
@@ -78,21 +94,36 @@ export default async function BlogPostPage({
   const post = store.posts.find((p) => p.id === Number(id));
   if (!post) notFound();
   const tr = localizePost(post, locale);
+  const format = resolveBlogFormat(post.format, post.body);
   const when = formatPostDate(postPublishedAt(post), locale);
   const gallery = [post.thumbnail, ...(post.images || [])]
     .map((u) => (u || "").trim())
     .filter(Boolean);
+  const isPhp = format === "php";
 
   return (
-    <article className="sec" style={{ maxWidth: 720 }}>
+    <article
+      className="sec"
+      style={{ maxWidth: isPhp ? 1120 : 720 }}
+    >
       <Link className="mut sm" href={withLocalePrefix("/blog", locale)}>
         {t(locale, "listing.back")} · {t(locale, "blog.title")}
       </Link>
-      <h1 style={{ fontSize: "2rem", marginTop: 8 }}>{tr.title}</h1>
-      <p className="mut sm" style={{ marginTop: 4 }}>
-        {t(locale, "blog.publishedOn").replace("{date}", when)}
-      </p>
-      {gallery.length ? (
+      {!isPhp ? (
+        <>
+          <h1 style={{ fontSize: "2rem", marginTop: 8 }}>{tr.title}</h1>
+          <p className="mut sm" style={{ marginTop: 4 }}>
+            {t(locale, "blog.publishedOn").replace("{date}", when)}
+          </p>
+        </>
+      ) : (
+        <p className="mut sm" style={{ marginTop: 8 }}>
+          {tr.title} ·{" "}
+          {t(locale, "blog.publishedOn").replace("{date}", when)} ·{" "}
+          {t(locale, "blog.phpPageBadge")}
+        </p>
+      )}
+      {gallery.length && !isPhp ? (
         <div className="blog-gallery" style={{ marginTop: 16 }}>
           {gallery.map((src, i) => (
             // eslint-disable-next-line @next/next/no-img-element
@@ -105,8 +136,16 @@ export default async function BlogPostPage({
           ))}
         </div>
       ) : null}
-      <div style={{ marginTop: 18 }}>
-        <BlogBody body={tr.body} phpLabel={t(locale, "blog.phpCode")} />
+      <div style={{ marginTop: isPhp ? 12 : 18 }}>
+        {isPhp ? (
+          <BlogPhpFrame postId={post.id} title={tr.title} />
+        ) : (
+          <BlogBody
+            body={tr.body}
+            format={format}
+            phpLabel={t(locale, "blog.phpCode")}
+          />
+        )}
       </div>
     </article>
   );

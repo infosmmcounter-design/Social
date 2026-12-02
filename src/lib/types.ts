@@ -478,6 +478,12 @@ export interface BlogPost {
    * Falls back to createdAt when missing (legacy posts).
    */
   publishedAt?: string;
+  /**
+   * `php` = full PHP landing-page body (safe interpreter → HTML).
+   * `plain` = text / fenced code display. Omitted on legacy posts
+   * (auto-detected from body).
+   */
+  format?: "plain" | "php";
   /** Cover / card thumbnail (API path, https, or stored marker). */
   thumbnail?: string;
   /** Extra blog pictures (up to 6; thumbnail + extras = 7). */
