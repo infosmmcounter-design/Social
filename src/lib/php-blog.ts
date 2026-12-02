@@ -118,7 +118,7 @@ function evalEchoExpression(
   exprRaw: string,
   vars: Map<string, string>
 ): string | null {
-  let expr = exprRaw.trim().replace(/;+\s*$/, "");
+  const expr = exprRaw.trim().replace(/;+\s*$/, "");
   if (!expr) return "";
   if (FORBIDDEN_PHP_RE.test(expr)) return null;
 
@@ -192,10 +192,9 @@ function processPhpBlock(
   }
 
   // <?= ... ?>
-  let expr = code;
-  if (/^(?:echo|print)\b/i.test(expr)) {
-    expr = expr.replace(/^(?:echo|print)\s+/i, "");
-  }
+  const expr = /^(?:echo|print)\b/i.test(code)
+    ? code.replace(/^(?:echo|print)\s+/i, "")
+    : code;
   const v = evalEchoExpression(expr, vars);
   return v === null ? "" : v;
 }
