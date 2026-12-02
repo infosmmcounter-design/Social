@@ -48,7 +48,7 @@ export function friendlyStoreError(e: unknown): string {
       msg
     )
   ) {
-    return "Database rejected a payload that was too large. Use a smaller cover photo (under 2MB) and try again.";
+    return "Database rejected a payload that was too large. Use a smaller cover photo (under 5MB) and try again.";
   }
   if (/postgres|neon|ECONN|authentication|connect|fetch failed|timeout/i.test(msg)) {
     return "Database connection failed. Check the Neon DATABASE_URL on Vercel, then Redeploy.";

@@ -606,5 +606,19 @@
   "nav.themeDark": "ダークモード",
   "nav.siteControls": "サイト操作",
   "common.buy": "購入",
-  "listing.loadMore": "もっと見る"
+  "listing.loadMore": "もっと見る",
+  "listing.photosLabel": "サービス写真（最大3枚）",
+  "listing.photosHint": "写真は最大3枚（JPG/PNG/WebP・5MB未満）。1枚目がカバーです。大きすぎる場合は小さい写真を求めるエラーが表示されます。",
+  "listing.photoCover": "写真1（カバー）",
+  "listing.photoExtra": "写真 {n}",
+  "listing.photoCompressing": "写真を圧縮中…",
+  "listing.photoReady": "写真の準備ができました。公開または保存してください。",
+  "listing.photoFailed": "アップロード失敗",
+  "listing.photoRemove": "削除",
+  "listing.photoCoverEmpty": "カバー未設定 — プレースホルダーを使用します。",
+  "listing.photoOptional": "任意",
+  "listing.seoTagsLabel": "Google検索タグ",
+  "listing.seoTagsHint": "サービス向けの検索タグを2〜3個追加すると、Google画像/ウェブ検索に表示されやすくなります。",
+  "listing.seoTagPlaceholder": "タグ {n}",
+  "listing.imageTooLarge": "画像が大きすぎます。5MB未満の小さい写真をアップロードしてください。"
 }

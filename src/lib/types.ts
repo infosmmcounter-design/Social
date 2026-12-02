@@ -307,6 +307,11 @@ export interface Listing {
   /** Extra gallery images (data URLs / https). */
   images: string[];
   /**
+   * Seller-provided Google / SEO search tags for this gig (2–3 short phrases).
+   * Used in page keywords and image alt text for Google Images discovery.
+   */
+  seoTags?: string[];
+  /**
    * Units available for accounts/tools (0 = sold out).
    * Freelance gigs ignore stock for buyers — use soldCount instead.
    */

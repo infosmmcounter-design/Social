@@ -48,7 +48,13 @@ export async function GET(
   }
 
   const pub = localizeListing(publicListing(listing, reveal), locale);
-  const keywords = keywordsFor(locale, pub.cat);
+  const custom = (listing.seoTags || [])
+    .map((t) => String(t || "").trim())
+    .filter(Boolean);
+  const keywords = [...custom, ...keywordsFor(locale, pub.cat)].filter(
+    (k, i, arr) =>
+      k && arr.findIndex((x) => x.toLowerCase() === k.toLowerCase()) === i
+  );
   const cover = listingCoverUrl(listing.id);
 
   return NextResponse.json({
@@ -66,7 +72,13 @@ export async function GET(
       title: `${pub.title} | SocialsFlip`,
       description: pub.teaser || pub.desc?.slice(0, 160) || pub.title,
       keywords,
-      keywordsAll: keywordsAllLocales(pub.cat),
+      keywordsAll: [
+        ...custom,
+        ...keywordsAllLocales(pub.cat),
+      ].filter(
+        (k, i, arr) =>
+          k && arr.findIndex((x) => x.toLowerCase() === k.toLowerCase()) === i
+      ),
       image: cover,
       imageAlt: listingImageAlt(locale, listing),
     },

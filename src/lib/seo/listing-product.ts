@@ -14,7 +14,16 @@ export function listingImageAlt(
   locale: LocaleCode,
   listing: Pick<
     Listing,
-    "id" | "title" | "cat" | "price" | "teaser" | "desc" | "niche" | "monetized" | "followers"
+    | "id"
+    | "title"
+    | "cat"
+    | "price"
+    | "teaser"
+    | "desc"
+    | "niche"
+    | "monetized"
+    | "followers"
+    | "seoTags"
   > & { listingType?: Listing["listingType"] }
 ) {
   const pub = localizeListing(
@@ -26,7 +35,8 @@ export function listingImageAlt(
     },
     locale
   );
-  const keys = keywordsFor(locale, pub.cat).slice(0, 3);
+  const custom = (listing.seoTags || []).map((t) => String(t || "").trim()).filter(Boolean);
+  const keys = [...custom, ...keywordsFor(locale, pub.cat)].slice(0, 3);
   const price = Number.isFinite(listing.price) ? `$${listing.price}` : "";
   return [pub.title, price, keys[0], "SocialsFlip escrow"]
     .filter(Boolean)
@@ -39,7 +49,12 @@ export function listingSeoBundle(
   locale: LocaleCode
 ) {
   const pub = localizeListing(listing, locale);
-  const keywords = keywordsFor(locale, pub.cat);
+  const custom = (listing.seoTags || [])
+    .map((t) => String(t || "").trim())
+    .filter(Boolean);
+  const keywords = [...custom, ...keywordsFor(locale, pub.cat)].filter(
+    (k, i, arr) => k && arr.findIndex((x) => x.toLowerCase() === k.toLowerCase()) === i
+  );
   const description = (pub.teaser || pub.desc || pub.title).slice(0, 160);
   const title = `${pub.title} | SocialsFlip`;
   const url = localizedUrl(`/listing/${listing.id}`, locale);
@@ -74,7 +89,21 @@ export function listingProductJsonLd(listing: Listing, locale: LocaleCode) {
     sku: `sf-listing-${listing.id}`,
     productID: String(listing.id),
     category: seo.pub.cat,
-    image: [seo.image],
+    image: [
+      seo.image,
+      ...((listing.images || [])
+        .map((src) => String(src || "").trim())
+        .filter(Boolean)
+        .map((src) =>
+          src.startsWith("http") || src.startsWith("/")
+            ? src.startsWith("/")
+              ? `${siteOrigin()}${src.split("?")[0]}`
+              : src
+            : ""
+        )
+        .filter(Boolean)
+        .slice(0, 2)),
+    ],
     brand: {
       "@type": "Brand" as const,
       name: "SocialsFlip",

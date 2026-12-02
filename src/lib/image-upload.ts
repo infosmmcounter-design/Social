@@ -1,8 +1,13 @@
-/** Client-side cover compress — keeps API / Neon payloads small. */
+/** Client-side cover/gallery compress — keeps API / Neon payloads small. */
 
-const MAX_FILE_BYTES = 2_500_000;
+/** Original file may be up to 5MB; we still compress before upload. */
+export const MAX_FILE_BYTES = 5_000_000;
 const MAX_DATA_URL = 220_000;
 const TARGET_DATA_URL = 140_000;
+
+function sizeMb(bytes: number) {
+  return (bytes / 1_000_000).toFixed(1);
+}
 
 export async function readListingImageFile(file: File): Promise<string> {
   if (!file.type.startsWith("image/")) {
@@ -15,7 +20,7 @@ export async function readListingImageFile(file: File): Promise<string> {
   }
   if (file.size > MAX_FILE_BYTES) {
     throw new Error(
-      `Image is too large (${(file.size / 1_000_000).toFixed(1)}MB). Use a photo under 2.5MB.`
+      `This image is too large (${sizeMb(file.size)}MB). Please upload a smaller photo under 5MB.`
     );
   }
 
@@ -23,7 +28,7 @@ export async function readListingImageFile(file: File): Promise<string> {
   try {
     bitmap = await createImageBitmap(file);
   } catch {
-    throw new Error("Could not read that image. Try a JPG or PNG under 2MB.");
+    throw new Error("Could not read that image. Try a JPG or PNG under 5MB.");
   }
 
   const maxEdge = 640;
@@ -66,7 +71,7 @@ export async function readListingImageFile(file: File): Promise<string> {
   }
   if (dataUrl.length > MAX_DATA_URL) {
     throw new Error(
-      "Cover is still too large after compress. Use a smaller / clearer photo under 2MB."
+      "This image is still too large after compress. Please upload a smaller / clearer photo under 5MB."
     );
   }
   return dataUrl;

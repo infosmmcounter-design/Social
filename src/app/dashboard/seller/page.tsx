@@ -51,6 +51,9 @@ const emptyForm = () => ({
   deliveryDays: "3",
   revisions: "1",
   img: "",
+  /** Extra gallery slots (cover + up to 2 = 3 photos). */
+  images: ["", ""] as [string, string],
+  seoTags: ["", "", ""] as [string, string, string],
 });
 
 function SellerDashboardInner() {
@@ -197,10 +200,14 @@ function SellerDashboardInner() {
           revisions?: number;
           coverUrl?: string;
           img?: string;
+          images?: string[];
+          seoTags?: string[];
         };
       }>(`/api/listings/${id}`);
       const l = d.listing;
       const freelance = isFreelanceCategory(l.cat) || l.listingType === "service";
+      const gallery = (l.images || []).filter(Boolean).slice(0, 2);
+      const tags = (l.seoTags || []).filter(Boolean).slice(0, 3);
       setEditingId(l.id);
       setListMode(!freelance && (l.stock ?? 1) > 1 ? "stock" : "one");
       setForm({
@@ -219,6 +226,8 @@ function SellerDashboardInner() {
         deliveryDays: String(l.deliveryDays ?? 3),
         revisions: String(l.revisions ?? 1),
         img: l.coverUrl || l.img || "",
+        images: [gallery[0] || "", gallery[1] || ""],
+        seoTags: [tags[0] || "", tags[1] || "", tags[2] || ""],
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
@@ -269,6 +278,8 @@ function SellerDashboardInner() {
         : Math.max(1, Math.floor(Number(form.stock)) || 1);
     const freshImg =
       form.img.startsWith("data:image/") ? form.img : "";
+    const galleryPayload = form.images.filter(Boolean);
+    const seoTags = form.seoTags.map((t) => t.trim()).filter(Boolean).slice(0, 3);
     setSaving(true);
     try {
       if (editingId) {
@@ -282,6 +293,8 @@ function SellerDashboardInner() {
             desc: form.desc,
             price: Number(form.price),
             ...(freshImg ? { img: freshImg } : {}),
+            images: galleryPayload,
+            seoTags,
             followers: spec?.audience ? form.followers : "",
             monetized: spec?.monetized ? form.monetized : false,
             privateHandle: spec?.urlField ? form.privateHandle : "",
@@ -307,6 +320,8 @@ function SellerDashboardInner() {
             desc: form.desc,
             price: Number(form.price),
             img: freshImg,
+            images: galleryPayload,
+            seoTags,
             listingType: freelance
               ? "service"
               : form.cat === "ai" || form.cat === "other"
@@ -732,48 +747,121 @@ function SellerDashboardInner() {
             Stock for this listing is 1.
           </p>
         ) : null}
-        <label>Cover / thumbnail (JPG, PNG, or WebP · under 2.5MB)</label>
+        <label>{t("listing.photosLabel")}</label>
         <p className="sm mut" style={{ marginTop: 0 }}>
-          We compress the photo automatically. If it is still too large, you will
-          see a clear error — the listing will not publish without a usable cover.
+          {t("listing.photosHint")}
         </p>
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={async (e) => {
-            const f = e.target.files?.[0];
-            e.target.value = "";
-            if (!f) return;
-            setMsg("Compressing cover photo…");
-            try {
-              const dataUrl = await readListingImageFile(f);
-              setForm({ ...form, img: dataUrl });
-              setMsg(
-                `Cover ready (${Math.round(dataUrl.length / 1024)}KB compressed). Publish or save to apply it.`
-              );
-            } catch (err) {
-              setForm({ ...form, img: form.img.startsWith("data:image/") ? "" : form.img });
-              setMsg(err instanceof Error ? err.message : "Upload failed");
-            }
-          }}
-        />
-        {form.img ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={form.img}
-            alt="Cover preview"
-            style={{
-              marginTop: 8,
-              width: "100%",
-              maxHeight: 180,
-              objectFit: "cover",
-              borderRadius: 12,
-              border: "1px solid var(--line)",
-            }}
-          />
-        ) : (
-          <p className="sm mut">No cover selected — a placeholder will be used.</p>
-        )}
+        <div
+          className="row"
+          style={{ gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}
+        >
+          {[0, 1, 2].map((slot) => {
+            const isCover = slot === 0;
+            const src = isCover ? form.img : form.images[slot - 1];
+            return (
+              <div key={slot} style={{ width: 140 }}>
+                <label className="sm" style={{ display: "block" }}>
+                  {isCover
+                    ? t("listing.photoCover")
+                    : t("listing.photoExtra").replace("{n}", String(slot + 1))}
+                </label>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  aria-label={
+                    isCover
+                      ? t("listing.photoCover")
+                      : t("listing.photoExtra").replace("{n}", String(slot + 1))
+                  }
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!f) return;
+                    setMsg(t("listing.photoCompressing"));
+                    try {
+                      const dataUrl = await readListingImageFile(f);
+                      if (isCover) {
+                        setForm({ ...form, img: dataUrl });
+                      } else {
+                        const next = [...form.images] as [string, string];
+                        next[slot - 1] = dataUrl;
+                        setForm({ ...form, images: next });
+                      }
+                      setMsg(t("listing.photoReady"));
+                    } catch (err) {
+                      if (isCover) {
+                        setForm({
+                          ...form,
+                          img: form.img.startsWith("data:image/") ? "" : form.img,
+                        });
+                      }
+                      setMsg(
+                        err instanceof Error ? err.message : t("listing.photoFailed")
+                      );
+                    }
+                  }}
+                />
+                {src ? (
+                  <div style={{ position: "relative", marginTop: 6 }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt=""
+                      style={{
+                        width: "100%",
+                        height: 90,
+                        objectFit: "cover",
+                        borderRadius: 10,
+                        border: "1px solid var(--line)",
+                      }}
+                    />
+                    {!isCover ? (
+                      <button
+                        type="button"
+                        className="btn s o"
+                        style={{ marginTop: 4, width: "100%" }}
+                        onClick={() => {
+                          const next = [...form.images] as [string, string];
+                          next[slot - 1] = "";
+                          setForm({ ...form, images: next });
+                        }}
+                      >
+                        {t("listing.photoRemove")}
+                      </button>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="sm mut" style={{ marginTop: 4 }}>
+                    {isCover ? t("listing.photoCoverEmpty") : t("listing.photoOptional")}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <label style={{ marginTop: 14 }}>{t("listing.seoTagsLabel")}</label>
+        <p className="sm mut" style={{ marginTop: 0 }}>
+          {t("listing.seoTagsHint")}
+        </p>
+        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          {form.seoTags.map((tag, i) => (
+            <input
+              key={i}
+              value={tag}
+              maxLength={48}
+              placeholder={t("listing.seoTagPlaceholder").replace(
+                "{n}",
+                String(i + 1)
+              )}
+              style={{ maxWidth: 200 }}
+              onChange={(e) => {
+                const next = [...form.seoTags] as [string, string, string];
+                next[i] = e.target.value;
+                setForm({ ...form, seoTags: next });
+              }}
+            />
+          ))}
+        </div>
         <label>Price (USD)</label>
         <input
           type="number"

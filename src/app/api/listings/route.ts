@@ -12,7 +12,9 @@ import { isFreelanceCategory, type Category } from "@/lib/types";
 import { localeFromRequest } from "@/lib/i18n/api-locale";
 import { localizeListing, localizeSeller } from "@/lib/i18n/content";
 import { compareListings } from "@/lib/listing-rank";
+import { normalizeSeoTags } from "@/lib/seo-tags";
 import {
+  persistListingGalleryImages,
   saveListingCover,
   STORED_COVER_MARKER,
   validateListingCoverDataUrl,
@@ -25,7 +27,7 @@ async function readJsonBody(req: Request) {
     return {
       ok: false as const,
       error:
-        "Upload body was invalid or too large. Use a cover photo under 2MB (JPG/PNG/WebP).",
+        "Upload body was invalid or too large. Use photos under 5MB (JPG/PNG/WebP).",
     };
   }
 }
@@ -197,11 +199,17 @@ export async function POST(req: Request) {
       const cat = (chosenCat || "other") as Category;
       // Marker only after cover blob save succeeds (below).
       const img = /^https?:\/\//i.test(rawImg) ? rawImg : "";
+      // Gallery data URLs are persisted after create (cover store / gallery slots).
       const images = Array.isArray(body.images)
         ? body.images
             .map((x: unknown) => String(x))
-            .filter((x: string) => x && !x.startsWith("data:"))
-            .slice(0, 8)
+            .filter(
+              (x: string) =>
+                x &&
+                !x.startsWith("data:") &&
+                (/^https?:\/\//i.test(x) || x.startsWith("/"))
+            )
+            .slice(0, 2)
         : [];
       const stock = Math.max(0, Number(body.stock ?? 1));
       const isFreelance = isFreelanceCategory(cat);
@@ -235,6 +243,7 @@ export async function POST(req: Request) {
         desc: String(body.desc || ""),
         img,
         images,
+        seoTags: normalizeSeoTags(body.seoTags),
         stock: isFreelance ? 9999 : stock,
         soldCount: Math.max(0, Math.floor(Number(body.soldCount) || 0)),
         listingType,
@@ -274,7 +283,36 @@ export async function POST(req: Request) {
           error:
             e instanceof Error
               ? e.message
-              : "Listing saved but cover upload failed. Edit the listing and try a smaller photo.",
+              : "Listing saved but cover upload failed. Edit the listing and try a smaller photo under 5MB.",
+          listingId,
+        },
+        { status: 400 }
+      );
+    }
+  }
+
+  if (listingId && Array.isArray(body.images)) {
+    try {
+      const stamp = Date.now().toString(36);
+      const images = await persistListingGalleryImages(
+        listingId,
+        body.images,
+        stamp
+      );
+      await updateStore((data) => {
+        const row = data.listings.find((l) => l.id === listingId);
+        if (row) {
+          row.images = images;
+          row.updatedAt = new Date().toISOString();
+        }
+      });
+    } catch (e) {
+      return NextResponse.json(
+        {
+          error:
+            e instanceof Error
+              ? e.message
+              : "Listing saved but a gallery photo failed. Edit and try a smaller photo under 5MB.",
           listingId,
         },
         { status: 400 }
@@ -374,12 +412,16 @@ export async function PATCH(req: Request) {
       if (typeof body.listed === "boolean" && listing.status === "approved") {
         listing.listed = body.listed;
       }
+      if (body.seoTags != null) {
+        listing.seoTags = normalizeSeoTags(body.seoTags);
+      }
       if (
         body.stock != null ||
         body.title ||
         body.price != null ||
         body.teaser != null ||
-        body.desc != null
+        body.desc != null ||
+        body.seoTags != null
       ) {
         listing.updatedAt = listing.updatedAt || new Date().toISOString();
       }
@@ -407,7 +449,31 @@ export async function PATCH(req: Request) {
           error:
             e instanceof Error
               ? e.message
-              : "Could not save cover photo. Try a smaller JPG under 2MB.",
+              : "Could not save cover photo. Try a smaller JPG under 5MB.",
+        },
+        { status: 400 }
+      );
+    }
+  }
+
+  if (Array.isArray(body.images)) {
+    try {
+      const stamp = Date.now().toString(36);
+      const images = await persistListingGalleryImages(id, body.images, stamp);
+      await updateStore((data) => {
+        const row = data.listings.find((l) => l.id === id);
+        if (row) {
+          row.images = images;
+          row.updatedAt = new Date().toISOString();
+        }
+      });
+    } catch (e) {
+      return NextResponse.json(
+        {
+          error:
+            e instanceof Error
+              ? e.message
+              : "Could not save gallery photo. Try a smaller JPG under 5MB.",
         },
         { status: 400 }
       );

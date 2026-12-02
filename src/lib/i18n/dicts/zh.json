@@ -606,5 +606,19 @@
   "nav.themeDark": "深色模式",
   "nav.siteControls": "站点控件",
   "common.buy": "购买",
-  "listing.loadMore": "加载更多商品"
+  "listing.loadMore": "加载更多商品",
+  "listing.photosLabel": "服务图片（最多 3 张）",
+  "listing.photosHint": "最多上传 3 张图片（JPG/PNG/WebP，小于 5MB）。第 1 张为封面。若文件过大，会提示上传更小的图片。",
+  "listing.photoCover": "图片 1（封面）",
+  "listing.photoExtra": "图片 {n}",
+  "listing.photoCompressing": "正在压缩图片…",
+  "listing.photoReady": "图片已就绪。发布或保存以应用。",
+  "listing.photoFailed": "上传失败",
+  "listing.photoRemove": "移除",
+  "listing.photoCoverEmpty": "暂无封面 — 将使用占位图。",
+  "listing.photoOptional": "可选",
+  "listing.seoTagsLabel": "Google 搜索标签",
+  "listing.seoTagsHint": "添加 2–3 个最适合您服务的搜索标签，有助于图片出现在 Google 图片/网页搜索中。",
+  "listing.seoTagPlaceholder": "标签 {n}",
+  "listing.imageTooLarge": "图片太大。请上传小于 5MB 的较小图片。"
 }

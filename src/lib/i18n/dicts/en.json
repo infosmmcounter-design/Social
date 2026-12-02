@@ -606,5 +606,19 @@
   "nav.themeDark": "Dark mode",
   "nav.siteControls": "Site controls",
   "common.buy": "Buy",
-  "listing.loadMore": "Load more listings"
+  "listing.loadMore": "Load more listings",
+  "listing.photosLabel": "Service photos (up to 3)",
+  "listing.photosHint": "Upload up to 3 pictures (JPG, PNG, or WebP under 5MB). Photo 1 is the cover. If a file is too large, you will see a clear error asking for a smaller photo.",
+  "listing.photoCover": "Photo 1 (cover)",
+  "listing.photoExtra": "Photo {n}",
+  "listing.photoCompressing": "Compressing photo…",
+  "listing.photoReady": "Photo ready. Publish or save to apply it.",
+  "listing.photoFailed": "Upload failed",
+  "listing.photoRemove": "Remove",
+  "listing.photoCoverEmpty": "No cover yet — a placeholder will be used.",
+  "listing.photoOptional": "Optional",
+  "listing.seoTagsLabel": "Google search tags",
+  "listing.seoTagsHint": "Add 2–3 best search tags for your service so photos can show up in Google Images / web search.",
+  "listing.seoTagPlaceholder": "Tag {n}",
+  "listing.imageTooLarge": "This image is too large. Please upload a smaller photo under 5MB."
 }
