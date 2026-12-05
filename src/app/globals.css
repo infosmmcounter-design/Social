@@ -1,36 +1,34 @@
 :root {
-  color-scheme: light;
-  /* White & Gold marketplace theme */
-  --bg: #FAFAFA;
-  --s: #FFFFFF;
-  --s2: #FFFFFF;
-  --line: #E8E0C8;
-  --ink: #111111;
-  --mut: #666666;
-  --a: #F5B900;
-  --ah: #E8B83D;
-  --ai: #111111;
-  --accent: #F5B900;
-  --yellow: #F5B900;
-  --yellow-light: #E8B83D;
-  --warn: #9a3412;
-  --bad: #991b1b;
-  --ok: #14532d;
-  --hero-a: #FFFFFF;
-  --hero-b: #FAFAFA;
-  --gold: #F5B900;
-  --gold-deep: #D99A00;
-  --gold-soft: #E8B83D;
-  --gold-glow: rgba(245, 185, 0, 0.45);
+  color-scheme: dark;
+  /* Luxury matte black + champagne gold + white */
+  --bg: #08090d;
+  --s: #12151d;
+  --s2: #191d27;
+  --line: #2a3040;
+  --ink: #ffffff;
+  --mut: #a6a9b2;
+  --a: #d4af37;
+  --ah: #f5d77e;
+  --ai: #08090d;
+  --accent: #d4af37;
+  --yellow: #d4af37;
+  --yellow-light: #f5d77e;
+  --warn: #c47a3a;
+  --bad: #c44b4b;
+  --ok: #20b879;
+  --hero-a: #12151d;
+  --hero-b: #08090d;
+  --gold: #d4af37;
+  --gold-deep: #3a3020;
+  --gold-soft: #f5d77e;
+  --gold-glow: rgba(212, 175, 55, 0.45);
   --radius: 14px;
-  --shadow: 0 10px 28px rgba(17, 17, 17, 0.08);
-  --bg-image-desktop: url("/themes/white-gold-bg-desktop.webp");
-  --bg-image-mobile: url("/themes/white-gold-bg-mobile.webp");
-  --bg-particles: url("/themes/white-gold-particles.webp");
+  --shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+
 html {
   scroll-padding-top: env(safe-area-inset-top, 0px);
   overflow-x: clip;
@@ -43,28 +41,12 @@ html {
 
 body {
   margin: 0;
+  background: var(--bg);
   color: var(--ink);
   font: 400 16px/1.6 "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, sans-serif;
   overflow-x: clip;
   min-width: 0;
   width: 100%;
-  background-color: var(--bg);
-  background-image:
-    var(--bg-particles),
-    var(--bg-image-desktop);
-  background-repeat: repeat, no-repeat;
-  background-size: 900px auto, cover;
-  background-position: center top, center top;
-  background-attachment: fixed, fixed;
-}
-@media (max-width: 720px) {
-  body {
-    background-image:
-      var(--bg-particles),
-      var(--bg-image-mobile);
-    background-size: 640px auto, cover;
-    background-attachment: scroll, scroll;
-  }
 }
 html[dir="rtl"] body {
   font-family: "Plus Jakarta Sans", "Noto Sans Arabic", system-ui, sans-serif;
@@ -118,7 +100,7 @@ header.sf-header {
   position: sticky;
   top: 0;
   z-index: 8;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(8, 9, 13, 0.92);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
@@ -205,11 +187,9 @@ html[dir="rtl"] .chat-dock {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, #FFE08A, #F5B900 45%, #D99A00);
-  color: #111111;
-  box-shadow:
-    0 0 0 3px rgba(245, 185, 0, 0.28),
-    0 12px 28px rgba(245, 185, 0, 0.55);
+  background: linear-gradient(180deg, #ffe9a0, #e2b93d 55%, #b8860b);
+  color: #1a1408;
+  box-shadow: 0 12px 28px rgba(201, 162, 39, 0.5);
   cursor: pointer;
 }
 html[dir="rtl"] .chat-fab {
@@ -934,15 +914,14 @@ html[data-theme="dark"] .emoji-row button {
   white-space: nowrap;
 }
 .nav-chip-deal {
-  background: linear-gradient(180deg, #F5B900, #D99A00);
-  color: #111111;
-  border-color: #F5B900;
-  box-shadow: 0 4px 14px rgba(245, 185, 0, 0.35);
+  background: linear-gradient(180deg, #f5d77e, #d4af37);
+  color: #08090d;
+  border-color: #d4af37;
 }
 .nav-chip-deal:hover {
-  background: linear-gradient(180deg, #E8B83D, #F5B900);
-  color: #111111;
-  border-color: #E8B83D;
+  background: #f5d77e;
+  color: #08090d;
+  border-color: #f5d77e;
 }
 .nav-actions .btn.s {
   white-space: nowrap;
@@ -1034,10 +1013,9 @@ html[dir="rtl"] .lang-switch select {
 .brand-word {
   font-weight: 800;
   letter-spacing: -0.04em;
-  color: #111111;
 }
 .brand-word span {
-  color: #F5B900;
+  color: var(--accent);
 }
 .logo {
   font-weight: 700;
@@ -1065,10 +1043,10 @@ nav a.l:hover {
   padding: 10px 18px;
   font: 600 0.93rem "Plus Jakarta Sans", sans-serif;
   cursor: pointer;
-  background: linear-gradient(180deg, #F5B900, #D99A00);
-  color: #111111;
+  background: linear-gradient(180deg, #f5d77e, #d4af37 55%, #b8922e);
+  color: #08090d;
   box-shadow:
-    0 0 0 1px rgba(245, 185, 0, 0.35),
+    0 0 0 1px rgba(212, 175, 55, 0.35),
     0 6px 18px var(--gold-glow);
   transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
@@ -1081,7 +1059,7 @@ nav a.l:hover {
 }
 .btn.escrow-cta:hover {
   background: linear-gradient(135deg, #111 0%, #5b4210 50%, #e6c35c 160%);
-  color: #111111;
+  color: #fff;
 }
 .escrow-support-hero {
   background:
@@ -1103,7 +1081,7 @@ nav a.l:hover {
 }
 .escrow-support-hero h2 {
   margin: 0 0 6px;
-  color: #111111;
+  color: #fff;
   font-size: 1.55rem;
 }
 .escrow-support-hero p {
@@ -1114,23 +1092,23 @@ nav a.l:hover {
   border: 1px solid #e8d9a8;
 }
 .btn:hover {
-  background: linear-gradient(180deg, #E8B83D, #F5B900);
-  color: #111111;
+  background: linear-gradient(180deg, #ffe6a0, #f5d77e 45%, #d4af37);
+  color: #08090d;
   transform: translateY(-1px);
   box-shadow:
-    0 0 0 1px rgba(245, 185, 0, 0.55),
-    0 10px 24px rgba(245, 185, 0, 0.55);
+    0 0 0 1px rgba(245, 215, 126, 0.55),
+    0 10px 24px rgba(212, 175, 55, 0.55);
 }
 .btn.o {
-  background: #FFFFFF;
-  color: #111111;
-  border: 1px solid var(--gold-soft);
-  box-shadow: 0 0 0 1px rgba(232, 184, 61, 0.2), 0 4px 14px rgba(217, 154, 0, 0.12);
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--gold);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.2), 0 4px 14px rgba(212, 175, 55, 0.12);
 }
 .btn.o:hover {
-  background: #FFFAF0;
-  color: #111111;
-  border-color: var(--gold);
+  background: rgba(212, 175, 55, 0.08);
+  color: var(--yellow-light);
+  border-color: var(--gold-soft);
 }
 .btn.d {
   background: var(--bad);
@@ -1285,7 +1263,7 @@ textarea:focus-visible {
   filter: drop-shadow(0 1px 0 rgba(184, 134, 11, 0.2));
 }
 .lc-rating-score {
-  color: #D99A00;
+  color: #f5d77e;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1349,18 +1327,21 @@ a.btn.buy-go:disabled {
 }
 .hero-sell {
   width: auto;
-  background: linear-gradient(180deg, #F5B900, #D99A00);
-  color: #111111;
+  background: linear-gradient(180deg, #f5d77e, #d4af37 55%, #b8922e);
+  color: #08090d;
   border: 0;
   font-weight: 800;
-  box-shadow: 0 6px 18px rgba(245, 185, 0, 0.4);
+  box-shadow:
+    0 0 0 1px rgba(212, 175, 55, 0.35),
+    0 6px 18px var(--gold-glow);
 }
 .hero-explore {
   width: auto;
   font-weight: 700;
-  border-color: #F5B900;
-  color: #111111;
-  background: #FFFFFF;
+  background: transparent;
+  border: 1px solid #d4af37;
+  color: #f5d77e;
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.2), 0 4px 14px rgba(212, 175, 55, 0.12);
 }
 .lang-switch {
   position: relative;
@@ -1370,8 +1351,8 @@ a.btn.buy-go:disabled {
   align-items: center;
   gap: 6px;
   border: 1px solid var(--line);
-  background: #FFFFFF;
-  color: #111111;
+  background: var(--s2);
+  color: var(--yellow-light);
   border-radius: 10px;
   padding: 6px 10px;
   font-weight: 800;
@@ -1396,9 +1377,9 @@ a.btn.buy-go:disabled {
   list-style: none;
   min-width: 190px;
   max-width: min(240px, calc(100vw - 16px));
-  background: #FFFFFF;
-  color: #111111;
-  border: 1px solid #E8E0C8;
+  background: #12151d;
+  color: #ffffff;
+  border: 1px solid #2a3040;
   border-radius: 12px;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
 }
@@ -1418,7 +1399,7 @@ a.btn.buy-go:disabled {
 .lang-menu button.on,
 .lang-menu button:hover {
   background: #3a3020;
-  color: #D99A00;
+  color: #f5d77e;
 }
 .seller-apply {
   display: block;
@@ -1561,7 +1542,7 @@ a.btn.buy-go:disabled {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #111111;
+  color: #fff;
   background: radial-gradient(circle at 35% 30%, #efe4bc, #2fbf90 38%, #0c8f62 72%);
   box-shadow:
     inset 0 0 0 3px rgba(255, 255, 255, 0.35),
@@ -1617,7 +1598,7 @@ a.btn.buy-go:disabled {
   padding: 0 5px;
   border-radius: 999px;
   background: #e10600;
-  color: #111111;
+  color: #fff;
   font-size: 11px;
   font-weight: 800;
   line-height: 18px;
@@ -1653,8 +1634,8 @@ a.card:hover {
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 99px;
-  background: #FAFAFA;
-  color: #D99A00;
+  background: #191d27;
+  color: #f5d77e;
   border: 1px solid #3a3020;
 }
 .pill.g {
@@ -1688,7 +1669,7 @@ a.card:hover {
   margin: 2px 0 0;
   font-size: 0.78rem;
   font-weight: 700;
-  color: #F5B900;
+  color: #d4af37;
 }
 .price {
   font-weight: 700;
@@ -1778,13 +1759,13 @@ th {
 }
 
 .chat {
-  border: 1px solid #E8E0C8;
+  border: 1px solid #2a3140;
   border-radius: 10px;
   padding: 10px;
   max-height: 420px;
   overflow: auto;
-  background: #FFFFFF;
-  color: #111111;
+  background: #08090d;
+  color: #ffffff;
 }
 .chat-screen {
   max-width: 760px;
@@ -1836,9 +1817,9 @@ a.chat-fab {
   margin: 8px 0;
   padding: 8px 12px;
   border-radius: 10px;
-  background: #FAFAFA;
-  border: 1px solid #E8E0C8;
-  color: #111111;
+  background: #191d27;
+  border: 1px solid #2a3140;
+  color: #ffffff;
 }
 .m.buyer {
   margin-right: auto;
@@ -1851,25 +1832,25 @@ a.chat-fab {
   margin-left: auto;
   background: #2a2418;
   border-color: #5b4820;
-  color: #D99A00;
+  color: #f5d77e;
 }
 .m.admin,
 .m.escrow {
   margin-left: auto;
   margin-right: auto;
   border: 1px solid rgba(212, 175, 55, 0.45);
-  background: #FFFFFF;
-  color: #D99A00;
+  background: #12151d;
+  color: #f5d77e;
 }
 .m small {
   display: block;
   font-weight: 700;
   font-size: 0.74rem;
-  color: #666666;
+  color: #a6a9b2;
 }
 .m.admin small,
 .m.escrow small {
-  color: #D99A00;
+  color: #f5d77e;
 }
 
 /* Absolute role alignment: Buyer left · Seller right · Escrow center */
@@ -1917,14 +1898,14 @@ a.chat-fab {
   color: #c5d0e0;
 }
 .m-seller .m-bubble-name {
-  color: #D99A00;
+  color: #f5d77e;
 }
 .m-bubble-role {
   font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #666666;
+  color: #a6a9b2;
 }
 .m-bubble-text {
   margin: 0;
@@ -1941,7 +1922,7 @@ a.chat-fab {
 }
 .m-bubble-foot time {
   font-size: 0.7rem;
-  color: #666666;
+  color: #a6a9b2;
 }
 .m-read {
   font-size: 0.68rem;
@@ -1959,9 +1940,9 @@ a.chat-fab {
   margin: 14px auto;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #FFFFFF;
+  background: #12151d;
   border: 1px solid rgba(212, 175, 55, 0.42);
-  color: #D99A00;
+  color: #f5d77e;
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -1979,7 +1960,7 @@ a.chat-fab {
 .m-escrow-card-head strong {
   display: block;
   font-size: 0.92rem;
-  color: #D99A00;
+  color: #f5d77e;
 }
 .m-escrow-role {
   display: block;
@@ -1987,7 +1968,7 @@ a.chat-fab {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #666666;
+  color: #a6a9b2;
 }
 .m-escrow-body {
   margin: 10px 0 0;
@@ -2000,7 +1981,7 @@ a.chat-fab {
   display: block;
   margin-top: 8px;
   font-size: 0.7rem;
-  color: #666666;
+  color: #a6a9b2;
   text-align: center;
 }
 .chat-dock-panel,
@@ -2258,7 +2239,7 @@ footer.sf-footer {
   padding: 40px 0 110px;
   color: var(--mut);
   font-size: 0.86rem;
-  background: #FFFFFF;
+  background: #08090d;
 }
 footer.sf-footer .footer-brand .brand {
   margin-bottom: 8px;
@@ -2290,7 +2271,7 @@ footer.sf-footer .footer-brand .brand {
   font-size: 0.78rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #F5B900;
+  color: #d4af37;
   font-weight: 700;
 }
 .footer-links {
@@ -2303,12 +2284,12 @@ footer.sf-footer .footer-brand .brand {
   gap: 8px;
 }
 .footer-links a {
-  color: #111111;
+  color: #ffffff;
   text-decoration: none;
   font-weight: 600;
 }
 .footer-links a:hover {
-  color: #D99A00;
+  color: #f5d77e;
 }
 .legal-page h2 {
   margin-top: 1.4rem;
@@ -2350,7 +2331,7 @@ footer.sf-footer .footer-brand .brand {
 .trust-cell strong {
   font-size: 1.15rem;
   letter-spacing: -0.02em;
-  color: #D99A00;
+  color: #f5d77e;
 }
 .trust-cell span {
   font-size: 0.8rem;
@@ -2378,7 +2359,7 @@ footer.sf-footer .footer-brand .brand {
 .support-promise-inner h2 {
   margin: 0 0 6px;
   font-size: 1.15rem;
-  color: #111111;
+  color: #ffffff;
 }
 .support-promise-inner p {
   margin: 0;
@@ -2394,7 +2375,7 @@ footer.sf-footer .footer-brand .brand {
 }
 .listing-skeleton .sk-img {
   height: 120px;
-  background: linear-gradient(90deg, #FFFFFF, #FFFAF0, #FFFFFF);
+  background: linear-gradient(90deg, #12151d, #191d27, #12151d);
   background-size: 200% 100%;
   animation: skShine 1.2s linear infinite;
 }
@@ -2438,7 +2419,7 @@ footer.sf-footer .footer-brand .brand {
 .create-deal-page .deal-hero h1 {
   font-size: clamp(1.55rem, 4vw, 2rem);
   margin: 0 0 8px;
-  color: #111111;
+  color: #ffffff;
 }
 .deal-steps-mini {
   margin: 16px 0 0;
@@ -2582,14 +2563,14 @@ footer.sf-footer .footer-brand .brand {
 
 .hero {
   background: transparent;
-  color: #111111;
+  color: #fff;
   border-radius: 0;
   margin: 0 -18px;
   padding: 28px 18px 32px;
   position: relative;
   overflow: hidden;
   box-shadow: none;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid transparent;
 }
 .hero::after {
   content: none;
@@ -2609,20 +2590,39 @@ footer.sf-footer .footer-brand .brand {
   align-items: center;
 }
 .hero-lux .hero-inner {
-  max-width: 720px;
+  max-width: 640px;
 }
 .hero-lux .brand {
   margin-bottom: 16px;
 }
 .hero-mark {
   display: none;
+  width: 200px;
+  height: 200px;
+  border-radius: 32px;
+  place-items: center;
+  background: rgba(18, 21, 29, 0.82);
+  border: 1px solid #d4af37;
+  box-shadow:
+    0 0 0 1px rgba(212, 175, 55, 0.25),
+    0 12px 36px rgba(212, 175, 55, 0.22);
+  justify-self: end;
+}
+@media (min-width: 900px) {
+  .hero-lux-grid {
+    grid-template-columns: minmax(0, 1.2fr) auto;
+    gap: 28px;
+  }
+  .hero-mark {
+    display: grid;
+  }
 }
 .hero .brand {
-  color: #111111;
+  color: #fff;
   margin-bottom: 16px;
 }
 .hero .brand-word span {
-  color: #F5B900;
+  color: #d4af37;
 }
 .hero-kicker {
   margin: 0 0 10px;
@@ -2630,18 +2630,18 @@ footer.sf-footer .footer-brand .brand {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #D99A00;
+  color: #d4af37;
 }
 .hero h1 {
   font-size: clamp(1.7rem, 5vw, 2.7rem);
   margin: 0 0 12px;
-  color: #111111;
+  color: #ffffff;
   letter-spacing: -0.03em;
 }
 .hero-sub {
   margin: 0 0 20px;
   max-width: 38rem;
-  color: #666666;
+  color: #a6a9b2;
   font-size: 1.02rem;
 }
 .hero .sbox {
@@ -2694,9 +2694,9 @@ footer.sf-footer .footer-brand .brand {
   color: var(--ink);
 }
 .chip.on {
-  background: #F5B900;
-  border-color: #F5B900;
-  color: #111111;
+  background: #d4af37;
+  border-color: #d4af37;
+  color: #08090d;
 }
 .chip-n {
   background: rgba(0, 0, 0, 0.12);
@@ -2726,7 +2726,7 @@ footer.sf-footer .footer-brand .brand {
   height: 4px;
 }
 .cat-live-viewport::-webkit-scrollbar-thumb {
-  background: #c8ceda;
+  background: #3a3020;
   border-radius: 99px;
 }
 .cat-live-set {
@@ -2763,9 +2763,9 @@ footer.sf-footer .footer-brand .brand {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #fff;
-  border: 1.5px solid var(--line);
-  box-shadow: 0 6px 16px rgba(20, 20, 20, 0.06);
+  background: #12151d;
+  border: 1.5px solid #2a3040;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
   overflow: hidden;
   transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.12s;
 }
@@ -2781,11 +2781,10 @@ footer.sf-footer .footer-brand .brand {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: transparent;
-  color: #F5B900;
-  font-size: 1.35rem;
+  background: #141414;
+  color: #f6e08a;
+  font-size: 1.05rem;
   font-weight: 700;
-  line-height: 1;
 }
 .cat-circle-n {
   position: absolute;
@@ -2809,7 +2808,7 @@ footer.sf-footer .footer-brand .brand {
   font: 700 0.78rem/1.25 "Plus Jakarta Sans", sans-serif;
   letter-spacing: -0.01em;
   text-align: center;
-  color: #3a342c;
+  color: #a6a9b2;
   max-width: 92px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -2819,22 +2818,22 @@ footer.sf-footer .footer-brand .brand {
   word-break: break-word;
 }
 .cat-circle:active .cat-circle-disc {
-  background: #eef0f4;
+  background: #191d27;
   transform: scale(0.96);
 }
 .cat-circle.on .cat-circle-disc {
-  border-color: #c9a227;
+  border-color: #d4af37;
   box-shadow:
-    0 0 0 3px rgba(201, 162, 39, 0.35),
-    0 8px 18px rgba(20, 20, 20, 0.1);
+    0 0 0 3px rgba(212, 175, 55, 0.35),
+    0 8px 18px rgba(212, 175, 55, 0.22);
 }
 .cat-circle.on .cat-circle-label {
-  color: #121212;
+  color: #ffffff;
   font-weight: 800;
 }
 .cat-circle.on .cat-circle-n {
-  background: #c9a227;
-  color: #121212;
+  background: #d4af37;
+  color: #08090d;
 }
 @media (max-width: 480px) {
   .cat-live-set {
@@ -2927,7 +2926,7 @@ html[data-theme="dark"] .backup-code {
   height: 38px;
   border-radius: 50%;
   background: #3a3020;
-  color: #D99A00;
+  color: #f5d77e;
   font-weight: 800;
   letter-spacing: 0.02em;
 }
@@ -3008,7 +3007,7 @@ html[data-theme="dark"] .backup-code {
   gap: 3px;
   max-width: min(46%, 7.5rem);
   background: linear-gradient(180deg, #2f9e5b 0%, #187a42 55%, #0f5f32 100%);
-  color: #111111;
+  color: #fff;
   font-size: 0.58rem;
   font-weight: 800;
   line-height: 1.15;
@@ -3269,7 +3268,7 @@ html[data-theme="dark"] .backup-code {
 }
 .crypto-net.trc {
   background: #e11d2e;
-  color: #111111;
+  color: #fff;
 }
 .crypto-net.bep {
   background: #f0b90b;
@@ -3343,33 +3342,30 @@ html[data-theme="dark"] .backup-code {
 
 .sbox {
   display: flex;
-  background: #FFFFFF;
-  border: 1.5px solid #F5B900;
+  background: #12151d;
+  border: 1px solid #d4af37;
   border-radius: 99px;
   padding: 5px 5px 5px 16px;
   align-items: center;
   gap: 8px;
-  color: #666666;
-  box-shadow:
-    0 0 0 3px rgba(245, 185, 0, 0.14),
-    0 8px 22px rgba(245, 185, 0, 0.18);
+  color: #a6a9b2;
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.18), 0 8px 22px rgba(212, 175, 55, 0.16);
 }
 .sbox:focus-within {
-  box-shadow:
-    0 0 0 4px rgba(245, 185, 0, 0.22),
-    0 10px 28px rgba(245, 185, 0, 0.28);
+  border-color: #f5d77e;
+  box-shadow: 0 0 0 1px rgba(245, 215, 126, 0.35), 0 10px 28px rgba(212, 175, 55, 0.28);
 }
 .sbox input {
   border: 0;
   background: transparent;
-  color: #111111;
+  color: #ffffff;
   padding: 8px 0;
   outline: 0;
   flex: 1;
   min-width: 0;
 }
 .sbox input::placeholder {
-  color: #666666;
+  color: #a6a9b2;
 }
 .sbox .btn {
   border-radius: 99px;
@@ -3411,7 +3407,7 @@ html[data-theme="dark"] .backup-code {
   height: 22px;
   border-radius: 99px;
   background: var(--a);
-  color: #111111;
+  color: #fff;
   font-size: 0.72rem;
   display: flex;
   align-items: center;
@@ -3506,21 +3502,14 @@ html[data-theme="dark"] .backup-code {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.bn a.sell {
-  color: #F5B900;
-}
 .bn a.sell svg {
-  background: linear-gradient(180deg, #F5B900, #D99A00);
-  color: #111111;
+  background: #d4af37;
+  color: #08090d;
   border-radius: 14px;
   padding: 8px;
   width: 48px;
   height: 36px;
   stroke: currentColor;
-  box-shadow:
-    0 0 0 2px rgba(245, 185, 0, 0.35),
-    0 0 18px rgba(245, 185, 0, 0.75),
-    0 8px 16px rgba(0, 0, 0, 0.35);
 }
 
 .cat-filters {
@@ -3601,7 +3590,7 @@ html[data-theme="dark"] .backup-code {
 }
 .dep-lane.trc {
   background: linear-gradient(145deg, #ff2d42 0%, #b40f22 55%, #6d0814 100%);
-  color: #111111;
+  color: #fff;
 }
 .dep-lane.bep {
   background: linear-gradient(145deg, #ffe07a 0%, #f0b90b 48%, #b78105 100%);
@@ -3612,7 +3601,7 @@ html[data-theme="dark"] .backup-code {
   box-shadow: 0 0 0 3px rgba(26, 20, 8, 0.2), 0 16px 30px rgba(12, 14, 20, 0.18);
 }
 .dep-lane.trc.on {
-  border-color: #111111;
+  border-color: #fff;
 }
 .dep-lane.bep.on {
   border-color: #1a1408;
@@ -3770,7 +3759,7 @@ html[data-theme="dark"] .backup-code {
 }
 .dep-net-card.trc {
   background: linear-gradient(160deg, #e11d2e, #9f1020);
-  color: #111111;
+  color: #fff;
 }
 .dep-net-card.bep {
   background: linear-gradient(160deg, #f3c218, #f0b90b 55%, #d4a017);
@@ -3781,7 +3770,7 @@ html[data-theme="dark"] .backup-code {
   transform: translateY(-1px);
 }
 .dep-net-card.trc.on {
-  border-color: #111111;
+  border-color: #fff;
 }
 .dep-net-card.bep.on {
   border-color: #1a1408;
@@ -3873,7 +3862,7 @@ html[data-theme="dark"] .backup-code {
 }
 .dep-copy.trc {
   background: linear-gradient(145deg, #e11d2e, #9f1020);
-  color: #111111;
+  color: #fff;
 }
 .dep-copy.bep {
   background: linear-gradient(145deg, #f0b90b, #c9970a);
@@ -3893,7 +3882,7 @@ html[data-theme="dark"] .backup-code {
 }
 .dep-copy-full.trc {
   background: #e11d2e;
-  color: #111111;
+  color: #fff;
 }
 .dep-copy-full.bep {
   background: #f0b90b;
@@ -4197,18 +4186,18 @@ html[data-theme="dark"] .backup-code {
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #F5B900;
+  color: #d4af37;
 }
 .chat-premium-page {
-  --chat-bg: #FAFAFA;
-  --chat-panel: #FFFFFF;
-  --chat-elev: #FFFAF0;
-  --chat-gold: #F5B900;
-  --chat-gold-soft: #E8B83D;
-  --chat-ink: #111111;
-  --chat-mut: #666666;
-  --chat-bronze: #D99A00;
-  --chat-ok: #14532d;
+  --chat-bg: #08090d;
+  --chat-panel: #12151d;
+  --chat-elev: #191d27;
+  --chat-gold: #d4af37;
+  --chat-gold-soft: #f5d77e;
+  --chat-ink: #ffffff;
+  --chat-mut: #a6a9b2;
+  --chat-bronze: #5b4820;
+  --chat-ok: #20b879;
   max-width: 1180px;
   display: grid;
   grid-template-columns: 1fr;
@@ -4225,32 +4214,32 @@ html[data-theme="dark"] .backup-code {
   margin-bottom: 10px;
 }
 .chat-premium-brand .brand-word {
-  color: #111111;
+  color: #ffffff;
 }
 .chat-premium-brand .brand-word span {
-  color: #F5B900;
+  color: #d4af37;
 }
 .chat-premium-hero {
   padding: 22px 20px 18px;
   border-radius: 20px;
-  color: #111111;
+  color: #ffffff;
   border: 1px solid rgba(212, 175, 55, 0.38);
-  background: #FFFFFF;
+  background: #12151d;
   margin-bottom: 16px;
 }
 .chat-premium-hero h1 {
   margin: 0;
   font-size: 2rem;
-  color: #111111;
+  color: #ffffff;
   letter-spacing: -0.03em;
 }
 .chat-premium-hero > p {
   margin: 8px 0 0;
   max-width: 40rem;
-  color: #666666;
+  color: #a6a9b2;
 }
 .chat-premium-hero .chat-kicker {
-  color: #D99A00;
+  color: #f5d77e;
 }
 .chat-premium-stats {
   display: grid;
@@ -4261,41 +4250,41 @@ html[data-theme="dark"] .backup-code {
 .chat-premium-stats div {
   padding: 12px;
   border-radius: 14px;
-  background: #FAFAFA;
+  background: #191d27;
   border: 1px solid rgba(212, 175, 55, 0.22);
 }
 .chat-premium-stats strong {
   display: block;
   font-size: 1.35rem;
-  color: #D99A00;
+  color: #f5d77e;
 }
 .chat-premium-stats span {
   font-size: 0.78rem;
-  color: #666666;
+  color: #a6a9b2;
 }
 .chat-premium-card {
   margin-top: 14px;
   padding: 16px;
   border-radius: 18px;
   border: 1px solid rgba(212, 175, 55, 0.28);
-  background: #FFFFFF;
-  color: #111111;
+  background: #12151d;
+  color: #ffffff;
 }
 .chat-premium-card label {
-  color: #666666;
+  color: #a6a9b2;
 }
 .chat-premium-card input {
-  background: #FAFAFA;
-  border-color: #E8E0C8;
-  color: #111111;
+  background: #191d27;
+  border-color: #2a3140;
+  color: #ffffff;
 }
 .chat-premium-block {
   margin-top: 16px;
   padding: 16px;
   border-radius: 18px;
-  border: 1px solid #E8E0C8;
-  background: #FFFFFF;
-  color: #111111;
+  border: 1px solid #2a3140;
+  background: #12151d;
+  color: #ffffff;
 }
 .chat-premium-block.escrow {
   border-color: rgba(212, 175, 55, 0.42);
@@ -4306,10 +4295,10 @@ html[data-theme="dark"] .backup-code {
 .chat-premium-block-head h2 {
   margin: 0;
   font-size: 1.15rem;
-  color: #111111;
+  color: #ffffff;
 }
 .chat-premium-block-head .mut {
-  color: #666666;
+  color: #a6a9b2;
 }
 .chat-premium-list {
   display: flex;
@@ -4322,9 +4311,9 @@ html[data-theme="dark"] .backup-code {
   align-items: center;
   padding: 14px;
   border-radius: 14px;
-  border: 1px solid #E8E0C8;
-  background: #FAFAFA;
-  color: #111111;
+  border: 1px solid #2a3140;
+  background: #191d27;
+  color: #ffffff;
   text-decoration: none;
   transition: border-color 0.15s ease, background 0.15s ease;
   min-width: 0;
@@ -4333,7 +4322,7 @@ html[data-theme="dark"] .backup-code {
   border-color: rgba(212, 175, 55, 0.55);
 }
 .chat-premium-row.selected {
-  border-color: #F5B900;
+  border-color: #d4af37;
   background: #2a2418;
 }
 .chat-premium-row.escrow {
@@ -4354,18 +4343,18 @@ html[data-theme="dark"] .backup-code {
   justify-content: center;
   font-weight: 800;
   flex-shrink: 0;
-  background: #FFFFFF;
-  color: #D99A00;
-  border: 1px solid #E8E0C8;
+  background: #08090d;
+  color: #f5d77e;
+  border: 1px solid #2a3140;
 }
 .chat-premium-av.escrow {
   background: #5b4820;
-  border-color: #F5B900;
-  color: #D99A00;
+  border-color: #d4af37;
+  color: #f5d77e;
 }
 .chat-premium-av.deal {
   background: #1a2230;
-  color: #D99A00;
+  color: #f5d77e;
   font-size: 0.78rem;
 }
 .chat-premium-main {
@@ -4382,12 +4371,12 @@ html[data-theme="dark"] .backup-code {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #111111;
+  color: #ffffff;
 }
 .chat-premium-top time {
   flex-shrink: 0;
   font-size: 0.75rem;
-  color: #666666;
+  color: #a6a9b2;
 }
 .chat-premium-kind {
   display: inline-block;
@@ -4398,21 +4387,21 @@ html[data-theme="dark"] .backup-code {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: #FFFFFF;
-  color: #666666;
-  border: 1px solid #E8E0C8;
+  background: #08090d;
+  color: #a6a9b2;
+  border: 1px solid #2a3140;
 }
 .chat-premium-row.escrow .chat-premium-kind,
 .chat-premium-row.selected .chat-premium-kind {
   background: rgba(91, 72, 32, 0.55);
   border-color: #5b4820;
-  color: #D99A00;
+  color: #f5d77e;
 }
 .chat-premium-main small,
 .chat-premium-main p {
   display: block;
   margin: 4px 0 0;
-  color: #666666;
+  color: #a6a9b2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4427,7 +4416,7 @@ html[data-theme="dark"] .backup-code {
 }
 .chat-open {
   font-weight: 800;
-  color: #F5B900;
+  color: #d4af37;
   flex-shrink: 0;
 }
 .chat-unread {
@@ -4436,7 +4425,7 @@ html[data-theme="dark"] .backup-code {
   padding: 0 6px;
   border-radius: 999px;
   background: #20b879;
-  color: #111111;
+  color: #fff;
   font-size: 0.75rem;
   font-weight: 800;
   display: inline-flex;
@@ -4448,8 +4437,8 @@ html[data-theme="dark"] .backup-code {
   text-align: center;
   border-radius: 14px;
   border: 1px dashed #2a3140;
-  background: #FFFFFF;
-  color: #111111;
+  background: #08090d;
+  color: #ffffff;
 }
 .chat-premium-empty b {
   display: block;
@@ -4457,7 +4446,7 @@ html[data-theme="dark"] .backup-code {
 }
 .chat-premium-empty p {
   margin: 0 0 12px;
-  color: #666666;
+  color: #a6a9b2;
 }
 .chat-premium-empty-thread {
   height: 100%;
@@ -4469,15 +4458,15 @@ html[data-theme="dark"] .backup-code {
   gap: 8px;
   padding: 28px 20px;
   border-radius: 18px;
-  border: 1px solid #E8E0C8;
-  background: #FFFFFF;
-  color: #111111;
+  border: 1px solid #2a3140;
+  background: #12151d;
+  color: #ffffff;
   text-align: center;
 }
 .chat-premium-empty-thread p {
   margin: 0;
   max-width: 28rem;
-  color: #666666;
+  color: #a6a9b2;
 }
 
 .chat-room-panel {
@@ -4489,7 +4478,7 @@ html[data-theme="dark"] .backup-code {
 .chat-room-back {
   display: inline-block;
   margin-bottom: 10px;
-  color: #666666;
+  color: #a6a9b2;
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 600;
@@ -4502,9 +4491,9 @@ html[data-theme="dark"] .backup-code {
   align-items: center;
   padding: 16px;
   border-radius: 18px;
-  border: 1px solid #E8E0C8;
-  background: #FFFFFF;
-  color: #111111;
+  border: 1px solid #2a3140;
+  background: #12151d;
+  color: #ffffff;
 }
 .chat-room-hero.escrow {
   border-color: rgba(212, 175, 55, 0.45);
@@ -4520,7 +4509,7 @@ html[data-theme="dark"] .backup-code {
   margin: 0;
   font-size: 1.35rem;
   letter-spacing: -0.02em;
-  color: #111111;
+  color: #ffffff;
 }
 .chat-room-av {
   width: 52px;
@@ -4531,15 +4520,15 @@ html[data-theme="dark"] .backup-code {
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  background: #FFFFFF;
-  color: #D99A00;
-  border: 1px solid #E8E0C8;
+  background: #08090d;
+  color: #f5d77e;
+  border: 1px solid #2a3140;
   flex-shrink: 0;
 }
 .chat-room-av.escrow {
   background: #5b4820;
-  border-color: #F5B900;
-  color: #D99A00;
+  border-color: #d4af37;
+  color: #f5d77e;
 }
 .chat-room-actions {
   display: flex;
@@ -4550,9 +4539,9 @@ html[data-theme="dark"] .backup-code {
   margin-top: 12px;
   padding: 14px;
   border-radius: 14px;
-  border: 1px solid #E8E0C8;
-  background: #FAFAFA;
-  color: #111111;
+  border: 1px solid #2a3140;
+  background: #191d27;
+  color: #ffffff;
   display: flex;
   gap: 12px;
   justify-content: space-between;
@@ -4570,22 +4559,22 @@ html[data-theme="dark"] .backup-code {
   margin-top: 12px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #FAFAFA;
-  border: 1px solid #E8E0C8;
-  color: #666666;
+  background: #191d27;
+  border: 1px solid #2a3140;
+  color: #a6a9b2;
   font-size: 0.9rem;
   line-height: 1.45;
 }
 .chat-room.escrow .chat-room-banner {
   border-color: rgba(212, 175, 55, 0.4);
-  color: #D99A00;
+  color: #f5d77e;
 }
 .chat-room-thread,
 .deal-chat-thread {
   margin-top: 14px;
   border-radius: 18px;
-  border: 1px solid #E8E0C8;
-  background: #FFFFFF;
+  border: 1px solid #2a3140;
+  background: #08090d;
   display: flex;
   flex-direction: column;
   padding: 12px;
@@ -4593,42 +4582,41 @@ html[data-theme="dark"] .backup-code {
 .chat-room-empty {
   padding: 28px 16px;
   text-align: center;
-  color: #666666;
+  color: #a6a9b2;
 }
 .chat-room-empty b {
   display: block;
-  color: #111111;
+  color: #ffffff;
   margin-bottom: 4px;
 }
 .chat-room-compose {
   margin-top: 10px;
   padding: 12px;
   border-radius: 16px;
-  border: 1px solid #E8E0C8;
-  background: #FFFFFF;
+  border: 1px solid #2a3140;
+  background: #12151d;
 }
 .chat-room-compose input,
 .chat-room-compose select,
 .deal-compose input,
 .deal-compose select {
-  background: #FAFAFA;
-  border-color: #E8E0C8;
-  color: #111111;
+  background: #191d27;
+  border-color: #2a3140;
+  color: #ffffff;
 }
 .chat-send.buy-go,
 .chat-room-compose .buy-go,
 .deal-compose .buy-go {
-  background: linear-gradient(180deg, #F5B900, #D99A00);
-  color: #111111;
-  border-color: #F5B900;
+  background: #d4af37;
+  color: #08090d;
+  border-color: #d4af37;
   font-weight: 800;
-  box-shadow: 0 6px 16px rgba(245, 185, 0, 0.4);
 }
 .chat-send.buy-go:hover,
 .chat-room-compose .buy-go:hover,
 .deal-compose .buy-go:hover {
-  background: linear-gradient(180deg, #E8B83D, #F5B900);
-  border-color: #D99A00;
+  background: #f5d77e;
+  border-color: #f5d77e;
 }
 
 /* Mobile: list first; open thread becomes full-page chat with back */
@@ -5087,7 +5075,7 @@ html[data-theme="dark"] .acc-logout {
   padding: 0 5px;
   border-radius: 999px;
   background: linear-gradient(180deg, #e74c3c, #c0392b);
-  color: #111111;
+  color: #fff;
   font-size: 0.68rem;
   font-weight: 800;
   display: inline-flex;
@@ -5401,6 +5389,38 @@ html[data-theme="dark"] .acc-logout {
   min-width: 0;
   overflow-x: clip;
 }
+/* Hero-only black/gold artwork — not sitewide, no tile/stretch cover */
+.home-hero-band {
+  position: relative;
+  margin: -76px -18px 0;
+  padding: 76px 18px 8px;
+  overflow: hidden;
+  background-color: #08090d;
+  background-image: url("/themes/black-gold-bg-desktop.webp");
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% auto;
+  border-bottom: 1px solid #191d27;
+}
+.home-hero-band .hero {
+  margin: 0;
+  padding-bottom: 36px;
+}
+@media (max-width: 720px) {
+  .home-hero-band {
+    margin-top: -68px;
+    padding-top: 68px;
+    background-image: url("/themes/black-gold-bg-mobile.webp");
+    background-size: 100% auto;
+  }
+}
+html.page-home header.sf-header {
+  background: rgba(8, 9, 13, 0.55);
+  border-bottom-color: rgba(42, 48, 64, 0.4);
+}
+html.page-home .page-pad {
+  padding-top: 0;
+}
 .home-sec-head {
   display: flex;
   flex-wrap: wrap;
@@ -5411,7 +5431,7 @@ html[data-theme="dark"] .acc-logout {
 }
 .home-sec-head h2 {
   margin: 0;
-  color: #111111;
+  color: #ffffff;
   letter-spacing: -0.02em;
 }
 .home-sec-head .cat-blurb {
@@ -5425,11 +5445,11 @@ html[data-theme="dark"] .acc-logout {
   padding-top: 8px;
 }
 .escrow-lux-card {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid var(--gold-soft);
+  background: #12151d;
+  border: 1px solid #d4af37;
   border-radius: 18px;
   padding: 20px 18px;
-  box-shadow: 0 12px 32px rgba(245, 185, 0, 0.12);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.18), 0 12px 32px rgba(212, 175, 55, 0.12);
 }
 .escrow-lux-head {
   display: flex;
@@ -5442,20 +5462,19 @@ html[data-theme="dark"] .acc-logout {
   border-radius: 14px;
   display: grid;
   place-items: center;
-  background: linear-gradient(180deg, #FFF4CC, #F5B900);
-  color: #111111;
+  background: #3a3020;
+  color: #f5d77e;
   flex-shrink: 0;
-  box-shadow: 0 6px 16px rgba(245, 185, 0, 0.35);
 }
 .escrow-lux-head h2 {
   margin: 0 0 6px;
-  color: #D99A00;
+  color: #f5d77e;
   font-size: 1.25rem;
   letter-spacing: -0.02em;
 }
 .escrow-lux-head p {
   margin: 0;
-  color: #666666;
+  color: #a6a9b2;
   font-size: 0.95rem;
   max-width: 54ch;
 }
@@ -5473,15 +5492,15 @@ html[data-theme="dark"] .acc-logout {
   gap: 10px;
   padding: 12px;
   border-radius: 14px;
-  background: #FAFAFA;
-  border: 1px solid var(--line);
-  color: #111111;
+  background: #191d27;
+  border: 1px solid #2a3040;
+  color: #ffffff;
   font-size: 0.88rem;
   font-weight: 600;
   line-height: 1.35;
 }
 .escrow-lux-features li > span:first-child {
-  color: #D99A00;
+  color: #d4af37;
   flex-shrink: 0;
   margin-top: 1px;
 }
@@ -5491,22 +5510,90 @@ html[data-theme="dark"] .acc-logout {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #14532d;
+  background: #20b879;
   color: #fff !important;
   font-weight: 800;
   font-size: 0.85rem;
 }
 .cat-grid {
-  display: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+.cat-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid #2a3040;
+  background: #12151d;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  min-width: 0;
+}
+.cat-tile:hover {
+  border-color: #3a3020;
+}
+.cat-tile.on {
+  border-color: #d4af37;
+  background: #191d27;
+  box-shadow: inset 0 0 0 1px #d4af37;
+}
+.cat-tile-disc {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #08090d;
+  border: 1px solid #2a3040;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.cat-tile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cat-tile-label {
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cat-tile-n {
+  color: #a6a9b2;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.cat-tile.on .cat-tile-n {
+  color: #f5d77e;
 }
 @media (min-width: 720px) {
+  .cat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .escrow-lux-card {
     padding: 22px 22px;
   }
 }
+@media (min-width: 960px) {
+  .cat-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
 @media (max-width: 640px) {
-  .escrow-lux-features {
-    grid-template-columns: 1fr;
+  /* Remove mobile homepage "Protected by Escrow" card UI only — escrow logic unchanged */
+  .escrow-lux {
+    display: none;
   }
   .hero-cta-row {
     width: 100%;
@@ -5527,15 +5614,22 @@ html[data-theme="dark"] .acc-logout {
     display: none;
   }
 }
+.cat-tile-label {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .lc .fee-note,
 .lc .bd2 .fee-note {
-  color: #D99A00 !important;
+  color: #d4af37 !important;
   opacity: 0.95;
 }
 .lc-seller-meta,
 .lc .star,
 .lc-stars {
-  color: #D99A00;
+  color: #f5d77e;
 }
 @media (min-width: 900px) {
   .bn {
@@ -5546,250 +5640,5 @@ html[data-theme="dark"] .acc-logout {
   }
 }
 .msg-badge {
-  box-shadow: 0 0 0 2px #FFFFFF;
-}
-
-/* —— White & Gold sitewide surfaces (override residual dark chrome) —— */
-.card,
-.hl-card,
-.deal-step,
-.seller-tile,
-.listing-skeleton,
-.filter-bar,
-.cat-filters,
-.auth-panel,
-.admin-order-bucket,
-.chat-dock-panel,
-.support-promise-inner,
-.trust-cell,
-.empty-state {
-  background: rgba(255, 255, 255, 0.94);
-  border-color: var(--line);
-  color: var(--ink);
-}
-.trust-strip h2,
-.trust-title,
-.deal-how h2,
-.support-promise h2,
-.home-sec-head h2 {
-  color: #111111;
-}
-.trust-cell strong {
-  color: #111111;
-}
-.trust-cell span,
-.support-promise p {
-  color: #666666;
-}
-.support-promise-inner {
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 18px;
-  box-shadow: var(--shadow);
-}
-.nav-box a:hover {
-  background: #FFFAF0;
-  color: #111111;
-}
-.nav-chip-deal {
-  background: linear-gradient(180deg, #F5B900, #D99A00);
-  color: #111111;
-  border-radius: 999px;
-  box-shadow: 0 4px 14px rgba(245, 185, 0, 0.35);
-}
-.hero-sell {
-  background: linear-gradient(180deg, #F5B900, #D99A00);
-  color: #111111;
-}
-.hero-explore {
-  background: #FFFFFF;
-  color: #111111;
-  border: 1px solid #F5B900;
-}
-.m-bubble.buyer,
-.m.buyer {
-  background: #F3F4F6;
-  color: #111111;
-}
-.m-bubble.seller,
-.m.seller {
-  background: linear-gradient(180deg, #FFF4CC, #F5E6A8);
-  color: #111111;
-  border-color: #E8B83D;
-}
-.m-escrow-card,
-.m.escrow {
-  background: #FFFFFF;
-  border: 1px solid #E8B83D;
-  color: #111111;
-}
-.chat-page,
-.chats-shell,
-.chat-inbox,
-.deal-room {
-  background: transparent;
-}
-.chat-inbox-row,
-.chat-page-row {
-  background: rgba(255, 255, 255, 0.94);
-  border-color: var(--line);
-  color: #111111;
-}
-.chat-inbox-row.escrow,
-.chat-page-row.escrow,
-.chat-inbox-row.on,
-.chat-page-row.on,
-.chat-inbox-row[aria-current="true"] {
-  border-color: #F5B900;
-  background: #FFFAF0;
-  box-shadow: inset 0 0 0 1px rgba(245, 185, 0, 0.25);
-}
-.account-hero,
-.deal-hero,
-.seller-profile-hero,
-.auth-google-hero {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid var(--line);
-  color: #111111;
-}
-.account-hero h1,
-.deal-hero h1,
-.deal-hero h2,
-.seller-profile-hero h1 {
-  color: #111111;
-}
-.bn {
-  background: rgba(17, 17, 17, 0.96);
-  border-top: 1px solid #2a2a2a;
-}
-.bn a.on,
-.bn button.bn-item.on {
-  color: #F5B900;
-}
-.cat-circle-label {
-  color: #111111;
-}
-.cat-circle.on .cat-circle-disc {
-  border-color: #F5B900;
-  box-shadow:
-    0 0 0 3px rgba(245, 185, 0, 0.35),
-    0 8px 18px rgba(245, 185, 0, 0.2);
-}
-.cat-circle.on .cat-circle-label {
-  color: #111111;
-}
-.cat-circle-all {
-  background: transparent !important;
-  color: #F5B900 !important;
-}
-.cat-circle-n {
-  background: #111111;
-  color: #F5B900;
-}
-.cat-circle.on .cat-circle-n {
-  background: #F5B900;
-  color: #111111;
-}
-.cat-live-viewport::-webkit-scrollbar-thumb {
-  background: #E8B83D;
-}
-input,
-select,
-textarea {
-  color: #111111;
-}
-.tabs button.on,
-.tab.on {
-  color: #111111;
-  border-color: #F5B900;
-  background: #FFFAF0;
-}
-
-
-/* White & Gold — chat premium readability */
-.chat-premium-hero,
-.chat-premium-card,
-.chat-premium-block,
-.chat-premium-empty-thread,
-.chat-thread-shell,
-.chat-composer {
-  background: #FFFFFF !important;
-  color: #111111 !important;
-  border-color: #E8E0C8 !important;
-}
-.chat-premium-hero h1,
-.chat-premium-block-head h2,
-.chat-premium-top b,
-.chat-premium-empty b {
-  color: #111111 !important;
-}
-.chat-premium-hero > p,
-.chat-premium-stats span,
-.chat-premium-card label,
-.chat-premium-main small,
-.chat-premium-main p,
-.chat-premium-top time {
-  color: #666666 !important;
-}
-.chat-premium-stats div {
-  background: #FAFAFA !important;
-  border-color: #E8E0C8 !important;
-}
-.chat-premium-stats strong,
-.chat-kicker,
-.chat-premium-kind {
-  color: #D99A00 !important;
-}
-.chat-premium-row {
-  background: #FFFFFF;
-  border: 1px solid #E8E0C8;
-  color: #111111;
-}
-.chat-premium-row.selected,
-.chat-premium-row.escrow.selected {
-  border-color: #F5B900 !important;
-  background: #FFFAF0 !important;
-  box-shadow: 0 0 0 1px rgba(245, 185, 0, 0.35);
-}
-.chat-premium-av {
-  background: #FAFAFA !important;
-  border: 1px solid #E8E0C8;
-}
-.chat-premium-page {
-  color: #111111;
-}
-.chat-send,
-.chat-composer button.btn {
-  background: linear-gradient(180deg, #F5B900, #D99A00) !important;
-  color: #111111 !important;
-}
-.lc {
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid #E8E0C8;
-}
-.lc h3,
-.lc .price {
-  color: #111111;
-}
-.admin-shell,
-.admin-login,
-.dashboard-shell,
-.account-page,
-.deals-page,
-.create-deal-page,
-.listings-page {
-  color: #111111;
-}
-input:not([type="checkbox"]):not([type="radio"]),
-select,
-textarea {
-  background: #FFFFFF;
-  border: 1px solid #E8E0C8;
-  color: #111111;
-}
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: #F5B900;
-  box-shadow: 0 0 0 3px rgba(245, 185, 0, 0.2);
+  box-shadow: 0 0 0 2px #08090d;
 }

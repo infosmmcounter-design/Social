@@ -248,58 +248,68 @@ export function HomeClient({
     },
   ];
 
+  useEffect(() => {
+    document.documentElement.classList.add("page-home");
+    return () => document.documentElement.classList.remove("page-home");
+  }, []);
+
   return (
     <div className="home-lux">
-      <section className="hero hero-home hero-lux">
-        <div className="hero-lux-grid">
-          <div className="hero-inner">
-            <p className="hero-kicker">{t("home.kicker")}</p>
-            <h1>{t("home.headline")}</h1>
-            <p className="hero-sub">{t("home.sub")}</p>
+      <div className="home-hero-band">
+        <section className="hero hero-home hero-lux">
+          <div className="hero-lux-grid">
+            <div className="hero-inner">
+              <p className="hero-kicker">{t("home.kicker")}</p>
+              <h1>{t("home.headline")}</h1>
+              <p className="hero-sub">{t("home.sub")}</p>
 
-            <div className="sbox sbox-lux">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                aria-hidden
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="M16.5 16.5L21 21" />
-              </svg>
-              <input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder={t("home.search")}
-                aria-label={t("home.search")}
-              />
-              <button
-                className="btn"
-                type="button"
-                onClick={() => {
-                  setView("listings");
-                  document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
-                }}
-              >
-                {t("home.searchBtn")}
-              </button>
+              <div className="sbox sbox-lux">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M16.5 16.5L21 21" />
+                </svg>
+                <input
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder={t("home.search")}
+                  aria-label={t("home.search")}
+                />
+                <button
+                  className="btn"
+                  type="button"
+                  onClick={() => {
+                    setView("listings");
+                    document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                >
+                  {t("home.searchBtn")}
+                </button>
+              </div>
+
+              <div className="row hero-cta-row">
+                <Link className="btn hero-sell" href="/dashboard/seller">
+                  {t("home.sellPath")}
+                </Link>
+                <Link className="btn o hero-explore" href="/listings">
+                  {t("home.buyPath")}
+                </Link>
+              </div>
             </div>
-
-            <div className="row hero-cta-row">
-              <Link className="btn hero-sell" href="/dashboard/seller">
-                {t("home.sellPath")}
-              </Link>
-              <Link className="btn o hero-explore" href="/listings">
-                {t("home.buyPath")}
-              </Link>
+            <div className="hero-mark" aria-hidden>
+              <HeroShield />
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <section className="sec escrow-lux" aria-label={t("home.escrowBandAria")}>
         <div className="escrow-lux-card">
@@ -600,6 +610,41 @@ function LiveCategoryRail({
 
 function listingsTotal(counts: Record<string, number>) {
   return Object.values(counts).reduce((a, b) => a + b, 0);
+}
+
+function HeroShield() {
+  return (
+    <svg width="160" height="160" viewBox="0 0 64 64" fill="none" aria-hidden>
+      <path
+        d="M32 4 54 13v16c0 14-9 24-22 31C19 53 10 43 10 29V13L32 4Z"
+        fill="#12151D"
+        stroke="#D4AF37"
+        strokeWidth="1.5"
+      />
+      <circle cx="32" cy="20" r="5.2" fill="#D4AF37" />
+      <path
+        d="M29.2 20.1 31 22l3.8-4.2"
+        stroke="#08090D"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <g
+        transform="translate(17.4 27) scale(1.22)"
+        fill="none"
+        stroke="#F5D77E"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="m11 17 2 2a1 1 0 1 0 3-3" />
+        <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
+        <path d="m21 3 1 11h-2" />
+        <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
+        <path d="M3 4h8" />
+      </g>
+    </svg>
+  );
 }
 
 function LockIcon() {
