@@ -61,10 +61,10 @@ export const metadata: Metadata = {
     apple: [
       { url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
-    other: [{ rel: "mask-icon", url: "/brand/safari-pinned-tab.svg", color: "#F5B900" }],
+    other: [{ rel: "mask-icon", url: "/brand/safari-pinned-tab.svg", color: "#17140F" }],
   },
   other: {
-    "msapplication-TileColor": "#FFFFFF",
+    "msapplication-TileColor": "#17140F",
     "msapplication-TileImage": "/brand/mstile-150x150.png",
   },
   openGraph: {
@@ -94,7 +94,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFFFFF",
+  themeColor: "#08090D",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
