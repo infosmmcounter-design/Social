@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ListingCard } from "@/components/ListingCard";
-import { BrandLogo } from "@/components/BrandLogo";
 import { CatIcon } from "@/components/Icons";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { useLang } from "@/components/LanguageProvider";
@@ -254,7 +253,6 @@ export function HomeClient({
       <section className="hero hero-home hero-lux">
         <div className="hero-lux-grid">
           <div className="hero-inner">
-            <BrandLogo size={56} />
             <p className="hero-kicker">{t("home.kicker")}</p>
             <h1>{t("home.headline")}</h1>
             <p className="hero-sub">{t("home.sub")}</p>
@@ -299,9 +297,6 @@ export function HomeClient({
                 {t("home.buyPath")}
               </Link>
             </div>
-          </div>
-          <div className="hero-mark" aria-hidden>
-            <HeroShield />
           </div>
         </div>
       </section>
@@ -348,7 +343,7 @@ export function HomeClient({
           </p>
         </div>
 
-        <CategoryGrid
+        <LiveCategoryRail
           cat={cat}
           counts={counts}
           onPick={(next) => {
@@ -541,7 +536,7 @@ export function HomeClient({
   );
 }
 
-function CategoryGrid({
+function LiveCategoryRail({
   cat,
   counts,
   onPick,
@@ -551,6 +546,7 @@ function CategoryGrid({
   onPick: (next: string) => void;
 }) {
   const { t } = useLang();
+
   const boards = useMemo(
     () => [
       { key: "", label: t("home.all"), icon: "" as string },
@@ -564,79 +560,46 @@ function CategoryGrid({
   );
 
   return (
-    <div className="cat-grid" aria-label={t("home.categories")}>
-      {boards.map((b) => {
-        const on = cat === b.key;
-        const count = b.key ? counts[b.key] || 0 : listingsTotal(counts);
-        return (
-          <button
-            key={b.key || "all"}
-            type="button"
-            className={`cat-tile ${on ? "on" : ""}`}
-            aria-pressed={on}
-            aria-label={b.label}
-            title={
-              b.key
-                ? t(CATEGORY_BLURB_KEYS[b.key as keyof typeof CATEGORY_BLURB_KEYS])
-                : undefined
-            }
-            onClick={() => onPick(on && b.key ? "" : b.key)}
-          >
-            <span className="cat-tile-disc" aria-hidden>
-              {b.icon ? (
-                <CatIcon cat={b.icon} size={28} />
-              ) : (
-                <span className="cat-circle-all">✦</span>
-              )}
-            </span>
-            <span className="cat-tile-meta">
-              <span className="cat-tile-label">{b.label}</span>
-              {count > 0 ? <span className="cat-tile-n">{count}</span> : null}
-            </span>
-          </button>
-        );
-      })}
+    <div className="cat-live" aria-label={t("home.categories")}>
+      <div className="cat-live-viewport">
+        <div className="cat-live-set">
+          {boards.map((b) => {
+            const on = cat === b.key;
+            const count = b.key ? counts[b.key] || 0 : listingsTotal(counts);
+            return (
+              <button
+                key={b.key || "all"}
+                type="button"
+                className={`cat-circle cat-circle-${b.key || "all"} ${on ? "on" : ""}`}
+                aria-pressed={on}
+                aria-label={b.label}
+                title={
+                  b.key
+                    ? t(CATEGORY_BLURB_KEYS[b.key as keyof typeof CATEGORY_BLURB_KEYS])
+                    : undefined
+                }
+                onClick={() => onPick(on && b.key ? "" : b.key)}
+              >
+                <span className="cat-circle-disc" aria-hidden>
+                  {b.icon ? (
+                    <CatIcon cat={b.icon} size={36} />
+                  ) : (
+                    <span className="cat-circle-all">✦</span>
+                  )}
+                </span>
+                {count > 0 ? <span className="cat-circle-n">{count}</span> : null}
+                <span className="cat-circle-label">{b.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
 
 function listingsTotal(counts: Record<string, number>) {
   return Object.values(counts).reduce((a, b) => a + b, 0);
-}
-
-function HeroShield() {
-  return (
-    <svg width="160" height="160" viewBox="0 0 64 64" fill="none" aria-hidden>
-      <path
-        d="M32 4 54 13v16c0 14-9 24-22 31C19 53 10 43 10 29V13L32 4Z"
-        fill="#12151D"
-        stroke="#D4AF37"
-        strokeWidth="1.5"
-      />
-      <circle cx="32" cy="20" r="5.2" fill="#D4AF37" />
-      <path
-        d="M29.2 20.1 31 22l3.8-4.2"
-        stroke="#08090D"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <g
-        transform="translate(17.4 27) scale(1.22)"
-        fill="none"
-        stroke="#F5D77E"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="m11 17 2 2a1 1 0 1 0 3-3" />
-        <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
-        <path d="m21 3 1 11h-2" />
-        <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
-        <path d="M3 4h8" />
-      </g>
-    </svg>
-  );
 }
 
 function LockIcon() {

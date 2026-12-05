@@ -271,9 +271,6 @@ function ChatsInner() {
   const listPane = (
     <div className="chat-premium-pane list">
       <header className="chat-premium-hero">
-        <div className="chat-premium-brand">
-          <BrandLogo href="/" size={42} />
-        </div>
         <p className="chat-kicker">{t("chats.inbox")}</p>
         <h1>{t("nav.chats")}</h1>
         <p>{t("chats.heroBlurb")}</p>
