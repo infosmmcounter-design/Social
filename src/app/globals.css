@@ -2808,7 +2808,7 @@ footer.sf-footer .footer-brand .brand {
   font: 700 0.78rem/1.25 "Plus Jakarta Sans", sans-serif;
   letter-spacing: -0.01em;
   text-align: center;
-  color: #a6a9b2;
+  color: #d0d3db;
   max-width: 92px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -5363,13 +5363,18 @@ html[data-theme="dark"] .backup-code {
 /* —— Luxury homepage (matte black + champagne gold) —— */
 .home-lux {
   min-width: 0;
-  overflow-x: clip;
+  /* Allow hero negative-margin bleed; page-level overflow-x stays clipped on html/body */
+  overflow-x: visible;
 }
-/* Hero-only black/gold artwork — cover fills band (no letterboxing / side bars) */
+/* Hero-only black/gold artwork — full-bleed cover (no letterboxing / side bars) */
 .home-hero-band {
   position: relative;
-  margin: -76px -18px 0;
-  padding: 76px 18px 8px;
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  margin-top: -76px;
+  padding: 76px max(18px, calc((100vw - 1040px) / 2 + 18px)) 8px;
   overflow: hidden;
   background-color: #08090d;
   background-image: url("/themes/black-gold-bg-desktop.webp");
@@ -5381,11 +5386,16 @@ html[data-theme="dark"] .backup-code {
 .home-hero-band .hero {
   margin: 0;
   padding-bottom: 36px;
+  max-width: 1040px;
+  margin-left: auto;
+  margin-right: auto;
 }
 @media (max-width: 720px) {
   .home-hero-band {
     margin-top: -68px;
     padding-top: 68px;
+    padding-left: 18px;
+    padding-right: 18px;
     background-image: url("/themes/black-gold-bg-mobile.webp");
     background-size: cover;
     background-position: center top;
