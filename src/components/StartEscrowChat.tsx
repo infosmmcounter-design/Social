@@ -33,7 +33,9 @@ export function StartEscrowChat() {
           subject: "Chat with Escrow",
         },
       });
-      router.push(withLocalePrefix(`/chat/${res.inquiry.id}`, locale));
+      router.push(
+        withLocalePrefix(`/chats?open=inquiry:${res.inquiry.id}`, locale)
+      );
     } catch {
       router.push(withLocalePrefix("/chats?start=escrow", locale));
     }

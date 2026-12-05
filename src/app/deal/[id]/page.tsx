@@ -10,6 +10,8 @@ import { useAuth } from "@/components/AuthProvider";
 import { useLang } from "@/components/LanguageProvider";
 import { LocaleLink as Link } from "@/components/LocaleLink";
 import { CryptoCheckout } from "@/components/CryptoCheckout";
+import { ChatBubble } from "@/components/ChatBubble";
+import { sellerMessageRead } from "@/lib/chat-receipts";
 
 type Order = {
   id: number;
@@ -36,6 +38,7 @@ type Order = {
   handleRevealed: boolean;
   privateHandle: string | null;
   msgs: { id: number; from: string; text: string; createdAt: string }[];
+  seen?: Record<string, string>;
   sellerId: number;
   buyerId: number | null;
   payStatus?: string | null;
@@ -289,11 +292,21 @@ function DealInner() {
   }
 
   const sellerName = seller?.name || "Seller";
-  const roleLabel = (from: string) => {
+  const partyName = (from: string) => {
     if (from === "seller") return sellerName;
-    if (from === "admin" || from === "escrow") return "Escrow";
+    if (from === "admin" || from === "escrow" || from === "system") {
+      return "SocialsFlip Escrow";
+    }
     if (from === "buyer") return order.buyerName || "Buyer";
     return from;
+  };
+  const partyRole = (from: string) => {
+    if (from === "seller") return "Seller";
+    if (from === "buyer") return "Buyer";
+    if (from === "admin" || from === "escrow" || from === "system") {
+      return "Protected";
+    }
+    return undefined;
   };
 
   const steps: DealStatus[] = [
@@ -687,17 +700,29 @@ function DealInner() {
       ) : null}
 
       <h2>{t("deal.chat")}</h2>
-      <div className="chat chat-thread" role="log">
+      <div className="chat chat-thread deal-chat-thread" role="log">
         {order.msgs.map((m) => (
-          <div key={m.id} className={`m ${m.from}`}>
-            <small>
-              {roleLabel(m.from)} · {new Date(m.createdAt).toLocaleString()}
-            </small>
-            {m.text}
-          </div>
+          <ChatBubble
+            key={m.id}
+            from={m.from}
+            text={m.text}
+            createdAt={m.createdAt}
+            name={partyName(m.from)}
+            roleLabel={partyRole(m.from)}
+            read={
+              m.from === "seller"
+                ? sellerMessageRead(
+                    m.createdAt,
+                    order.seen,
+                    order.buyerId,
+                    order.buyerEmail
+                  )
+                : undefined
+            }
+          />
         ))}
       </div>
-      <div className="row deal-compose" style={{ marginTop: 8 }}>
+      <div className="row deal-compose chat-room-compose" style={{ marginTop: 8 }}>
         {isAdmin ? (
           <select
             value={asRole}
@@ -717,7 +742,7 @@ function DealInner() {
             if (e.key === "Enter") send();
           }}
         />
-        <button className="btn" onClick={send}>
+        <button className="btn buy-go chat-send" onClick={send}>
           {t("deal.send")}
         </button>
       </div>

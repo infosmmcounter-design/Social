@@ -6,6 +6,8 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/components/AuthProvider";
 import { LocaleLink as Link } from "@/components/LocaleLink";
 import { StartEscrowChat } from "@/components/StartEscrowChat";
+import { InquiryChatRoom } from "@/components/InquiryChatRoom";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useLang } from "@/components/LanguageProvider";
 import { readGuestEmail, saveGuestEmail } from "@/lib/guest-email";
 import { withLocalePrefix } from "@/lib/i18n/locale-path";
@@ -43,6 +45,19 @@ function whenLabel(iso: string, justNow: string) {
   });
 }
 
+function openKey(r: Row) {
+  return `${r.source}:${r.id}`;
+}
+
+function parseOpen(raw: string | null): { source: "inquiry" | "deal"; id: number } | null {
+  if (!raw) return null;
+  const m = /^(inquiry|deal):(\d+)$/.exec(raw.trim());
+  if (!m) return null;
+  const id = Number(m[2]);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  return { source: m[1] as "inquiry" | "deal", id };
+}
+
 function EscrowStartForm() {
   const { user } = useAuth();
   const { t, locale } = useLang();
@@ -71,7 +86,7 @@ function EscrowStartForm() {
       });
       router.push(
         withLocalePrefix(
-          `/chat/${res.inquiry.id}?email=${encodeURIComponent(mail)}`,
+          `/chats?open=inquiry:${res.inquiry.id}&email=${encodeURIComponent(mail)}`,
           locale
         )
       );
@@ -115,6 +130,8 @@ function ChatsInner() {
   const router = useRouter();
   const search = useSearchParams();
   const startEscrow = search.get("start") === "escrow";
+  const open = parseOpen(search.get("open"));
+  const emailFromQ = search.get("email") || "";
   const opened = useRef(false);
   const [rows, setRows] = useState<Row[]>([]);
   const [email, setEmail] = useState("");
@@ -143,17 +160,19 @@ function ChatsInner() {
   useEffect(() => {
     if (loading) return;
     const saved = readGuestEmail();
-    if (saved) setEmail(saved);
+    if (emailFromQ) setEmail(emailFromQ);
+    else if (saved) setEmail(saved);
     if (user) {
       load().catch(() => undefined);
       return;
     }
-    if (saved) {
-      load(saved).catch(() => undefined);
+    const mail = emailFromQ || saved;
+    if (mail) {
+      load(mail).catch(() => undefined);
       return;
     }
     setReady(true);
-  }, [user, loading]);
+  }, [user, loading, emailFromQ]);
 
   useEffect(() => {
     if (!startEscrow || loading || !user || opened.current) return;
@@ -170,58 +189,91 @@ function ChatsInner() {
       },
     })
       .then((res) => {
-        router.replace(withLocalePrefix(`/chat/${res.inquiry.id}`, locale));
+        router.replace(
+          withLocalePrefix(`/chats?open=inquiry:${res.inquiry.id}`, locale)
+        );
       })
       .catch(() => {
         opened.current = false;
       });
   }, [startEscrow, loading, user, locale, router]);
 
+  // Deal rooms keep their full deal page (payment/status UI).
+  useEffect(() => {
+    if (!open || open.source !== "deal") return;
+    const mail = encodeURIComponent(email || emailFromQ || "");
+    router.replace(
+      withLocalePrefix(`/deal/${open.id}${mail ? `?email=${mail}` : ""}`, locale)
+    );
+  }, [open, email, emailFromQ, locale, router]);
+
   const sellerRows = rows.filter((r) => r.kind !== "escrow");
   const escrowRows = rows.filter((r) => r.kind === "escrow" && r.id > 0);
   const unreadTotal = rows.reduce((n, r) => n + (r.unread || 0), 0);
+  const activeEscrow = escrowRows.length;
+
+  const selectedInquiry =
+    open?.source === "inquiry"
+      ? rows.find((r) => r.source === "inquiry" && r.id === open.id) || null
+      : null;
+  const showThread = !!(open?.source === "inquiry" && open.id > 0);
 
   function hrefFor(r: Row) {
     const mail = encodeURIComponent(email || r.buyerEmail || "");
-    if (r.source === "deal") return `/deal/${r.id}?email=${mail}`;
+    if (r.source === "deal") {
+      return `/deal/${r.id}${mail ? `?email=${mail}` : ""}`;
+    }
     if (!r.id) return "/chats?start=escrow";
-    return `/chat/${r.id}?email=${mail}`;
+    return `/chats?open=inquiry:${r.id}${mail ? `&email=${mail}` : ""}`;
   }
 
   function list(items: Row[], escrow = false) {
-    return items.map((r) => (
-      <Link
-        key={`${r.source}-${r.id}`}
-        className={`chat-premium-row ${escrow || r.kind === "escrow" ? "escrow" : ""} ${r.unread ? "has-unread" : ""}`}
-        href={hrefFor(r)}
-      >
-        <span className={`chat-premium-av ${r.kind === "escrow" ? "escrow" : r.kind === "deal" ? "deal" : ""}`} aria-hidden>
-          {r.kind === "escrow" ? "SF" : r.kind === "deal" ? "◆" : (r.sellerName || r.title || "?").slice(0, 1).toUpperCase()}
-        </span>
-        <div className="chat-premium-main">
-          <div className="chat-premium-top">
-            <b>
-              {r.kind === "escrow" ? t("chat.withEscrow") : r.title}
-            </b>
-            <time>{whenLabel(r.updatedAt, t("chats.justNow"))}</time>
+    return items.map((r) => {
+      const selected = open && openKey(r) === `${open.source}:${open.id}`;
+      return (
+        <Link
+          key={`${r.source}-${r.id}`}
+          className={`chat-premium-row ${escrow || r.kind === "escrow" ? "escrow" : ""} ${r.unread ? "has-unread" : ""} ${selected ? "selected" : ""}`}
+          href={hrefFor(r)}
+        >
+          <span
+            className={`chat-premium-av ${r.kind === "escrow" ? "escrow" : r.kind === "deal" ? "deal" : ""}`}
+            aria-hidden
+          >
+            {r.kind === "escrow"
+              ? "SF"
+              : r.kind === "deal"
+                ? `#${r.id}`.slice(0, 3)
+                : (r.sellerName || r.title || "?").slice(0, 1).toUpperCase()}
+          </span>
+          <div className="chat-premium-main">
+            <div className="chat-premium-top">
+              <b>{r.kind === "escrow" ? t("chat.withEscrow") : r.title}</b>
+              <time>{whenLabel(r.updatedAt, t("chats.justNow"))}</time>
+            </div>
+            <span className="chat-premium-kind">{kindLabel(r.kind, t)}</span>
+            {r.kind === "deal" ? (
+              <small>Deal #{r.id}</small>
+            ) : r.kind !== "escrow" && r.subject ? (
+              <small>{r.subject}</small>
+            ) : null}
+            <p>{r.preview || t("chats.noMessages")}</p>
           </div>
-          <span className="chat-premium-kind">{kindLabel(r.kind, t)}</span>
-          {r.kind !== "escrow" && r.subject ? (
-            <small>{r.subject}</small>
-          ) : null}
-          <p>{r.preview || t("chats.noMessages")}</p>
-        </div>
-        <div className="chat-premium-meta">
-          {r.unread > 0 ? <span className="chat-unread">{r.unread}</span> : null}
-          <span className="chat-open">{t("chats.open")}</span>
-        </div>
-      </Link>
-    ));
+          <div className="chat-premium-meta">
+            {r.unread > 0 ? <span className="chat-unread">{r.unread}</span> : null}
+            <span className="chat-open">{t("chats.open")}</span>
+          </div>
+        </Link>
+      );
+    });
   }
 
-  return (
-    <section className="sec chat-sections chat-premium-page">
+  const listPane = (
+    <div className="chat-premium-pane list">
       <header className="chat-premium-hero">
+        <div className="chat-premium-brand">
+          <BrandLogo href="/" size={42} />
+        </div>
         <p className="chat-kicker">{t("chats.inbox")}</p>
         <h1>{t("nav.chats")}</h1>
         <p>{t("chats.heroBlurb")}</p>
@@ -235,7 +287,7 @@ function ChatsInner() {
             <span>{t("chats.unread")}</span>
           </div>
           <div>
-            <strong>{escrowRows.length || (user ? 1 : 0)}</strong>
+            <strong>{activeEscrow}</strong>
             <span>{t("chats.escrow")}</span>
           </div>
         </div>
@@ -320,6 +372,34 @@ function ChatsInner() {
           ) : null}
         </div>
       </div>
+    </div>
+  );
+
+  const threadPane = showThread ? (
+    <div className="chat-premium-pane thread">
+      <InquiryChatRoom
+        id={open!.id}
+        emailQ={emailFromQ || email || selectedInquiry?.buyerEmail || ""}
+        backHref="/chats"
+        embedded
+      />
+    </div>
+  ) : (
+    <div className="chat-premium-pane thread empty-desk" aria-hidden={!showThread}>
+      <div className="chat-premium-empty-thread">
+        <BrandLogo href="/" size={48} showWord={false} />
+        <b>{t("nav.chats")}</b>
+        <p>{t("chats.heroBlurb")}</p>
+      </div>
+    </div>
+  );
+
+  return (
+    <section
+      className={`sec chat-sections chat-premium-page ${showThread ? "has-thread" : ""}`}
+    >
+      {listPane}
+      {threadPane}
     </section>
   );
 }
