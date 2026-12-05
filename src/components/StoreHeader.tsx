@@ -36,7 +36,10 @@ export function StoreHeader() {
               </Link>
             ) : null}
             {user ? (
-              <Link className="btn s o" href={dash === "/admin" ? "/account" : dash}>
+              <Link
+                className="btn s o nav-account"
+                href={dash === "/admin" ? "/account" : dash}
+              >
                 {t("nav.account")}
               </Link>
             ) : (
