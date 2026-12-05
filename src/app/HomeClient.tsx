@@ -261,7 +261,13 @@ export function HomeClient({
             <div className="hero-inner">
               <p className="hero-kicker">{t("home.kicker")}</p>
               <h1>{t("home.headline")}</h1>
-              <p className="hero-sub">{t("home.sub")}</p>
+              <div className="hero-sub-row">
+                <p className="hero-sub">{t("home.sub")}</p>
+                <div className="usdt-coin usdt-coin-live hero-usdt" aria-hidden>
+                  <span>₮</span>
+                  <small>USDT</small>
+                </div>
+              </div>
 
               <div className="sbox sbox-lux">
                 <svg

@@ -6,7 +6,8 @@
   --s2: #191d27;
   --line: #2a3040;
   --ink: #ffffff;
-  --mut: #a6a9b2;
+  /* Readable muted text on matte black (was too dark / brownish) */
+  --mut: #c9ced8;
   --a: #d4af37;
   --ah: #f5d77e;
   --ai: #08090d;
@@ -134,7 +135,7 @@ nav.sf-nav {
   font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--mut);
+  color: #d8dbe3;
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -458,13 +459,15 @@ html[dir="rtl"] .chat-fab {
   align-items: flex-start;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--s2) 70%, #fff);
+  border: 1px solid #2a3040;
+  background: #12151d;
+  color: #ffffff;
   cursor: pointer;
 }
 .handle-vis-opt.on {
-  border-color: #e2b93d;
-  background: color-mix(in srgb, #f4f5f8 70%, var(--s));
+  border-color: #d4af37;
+  background: #191d27;
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.35);
 }
 .handle-vis-opt input {
   width: auto;
@@ -473,11 +476,12 @@ html[dir="rtl"] .chat-fab {
 .handle-vis-opt b {
   display: block;
   font-size: 0.95rem;
+  color: #ffffff;
 }
 .handle-vis-opt small {
   display: block;
   margin-top: 2px;
-  color: var(--mut);
+  color: #c9ced8;
   font-size: 0.82rem;
   line-height: 1.4;
 }
@@ -617,7 +621,7 @@ html[data-theme="dark"] .google-btn-frame-loading {
   padding: 0;
   border: 0;
   background: none;
-  color: #8a7020;
+  color: #f5d77e;
   font: inherit;
   font-size: 0.9rem;
   font-weight: 800;
@@ -923,8 +927,10 @@ html[dir="rtl"] .account-hero-actions {
 }
 /* Bottom nav already has Account — hide duplicate header Account while bn is visible */
 @media (max-width: 899px) {
-  .nav-account {
-    display: none;
+  .nav-account,
+  .nav-actions .nav-account,
+  a.btn.nav-account {
+    display: none !important;
   }
 }
 @media (max-width: 640px) {
@@ -1670,6 +1676,7 @@ a.card:hover {
 .price {
   font-weight: 700;
   font-size: 1.2rem;
+  color: #ffffff;
 }
 
 label {
@@ -1677,6 +1684,7 @@ label {
   font-weight: 600;
   font-size: 0.88rem;
   margin: 12px 0 4px;
+  color: #e8ecf4;
 }
 input,
 select,
@@ -1688,6 +1696,16 @@ textarea {
   background: var(--s2);
   color: var(--ink);
   font: inherit;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #b4b9c4;
+  opacity: 1;
+}
+input::-webkit-input-placeholder,
+textarea::-webkit-input-placeholder {
+  color: #b4b9c4;
+  opacity: 1;
 }
 
 .row {
@@ -2437,12 +2455,12 @@ footer.sf-footer .footer-brand .brand {
   color: #d4b45a;
 }
 .create-deal-as {
-  color: #1f1a12;
+  color: #e8ecf4;
   font-weight: 600;
   line-height: 1.5;
 }
 .create-deal-as a {
-  color: #7a4f00;
+  color: #f5d77e;
   font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -2451,7 +2469,7 @@ footer.sf-footer .footer-brand .brand {
   max-width: 100%;
 }
 .create-deal-form label {
-  color: #1a1610;
+  color: #e8ecf4;
   font-weight: 700;
 }
 .seller-profile-hero {
@@ -2638,11 +2656,32 @@ footer.sf-footer .footer-brand .brand {
   color: #ffffff;
   letter-spacing: -0.03em;
 }
-.hero-sub {
+.hero-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin: 0 0 20px;
-  max-width: 38rem;
-  color: #a6a9b2;
+  max-width: 40rem;
+}
+.hero-sub {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #e4e7ee;
   font-size: 1.02rem;
+  line-height: 1.55;
+}
+.hero-usdt {
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  margin-inline-start: 0;
+}
+.hero-usdt span {
+  font-size: 1.35rem;
+}
+.hero-usdt small {
+  font-size: 0.58rem;
 }
 .hero .sbox {
   margin-bottom: 14px;
@@ -2805,10 +2844,11 @@ footer.sf-footer .footer-brand .brand {
   pointer-events: none;
 }
 .cat-circle-label {
-  font: 700 0.78rem/1.25 "Plus Jakarta Sans", sans-serif;
+  font: 700 0.82rem/1.25 "Plus Jakarta Sans", sans-serif;
   letter-spacing: -0.01em;
   text-align: center;
-  color: #d0d3db;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
   max-width: 92px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -3071,8 +3111,17 @@ html[data-theme="dark"] .backup-code {
   background: var(--s2, #f4f7f6);
 }
 .list-form {
-  border: 1px solid #ead9a2;
-  box-shadow: 0 14px 32px rgba(201, 162, 39, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: #12151d;
+  color: #ffffff;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+}
+.list-form label {
+  color: #e8ecf4;
+}
+.list-form .mut,
+.list-form .sm.mut {
+  color: #c9ced8;
 }
 .list-step {
   margin: 18px 0 10px;
@@ -3097,17 +3146,17 @@ html[data-theme="dark"] .backup-code {
   min-height: 58px;
   padding: 12px 14px;
   border-radius: 16px;
-  border: 1.5px solid var(--line);
-  background: #fff;
-  color: var(--ink);
+  border: 1.5px solid #2a3040;
+  background: #12151d;
+  color: #ffffff;
   font: 700 0.98rem "Plus Jakarta Sans", sans-serif;
   text-align: left;
   cursor: pointer;
 }
 .cat-pick-btn.on {
-  border-color: #c9a227;
-  background: linear-gradient(180deg, #f7f8fb 0%, #fff1c2 100%);
-  box-shadow: 0 8px 18px rgba(201, 162, 39, 0.2);
+  border-color: #d4af37;
+  background: #191d27;
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35), 0 8px 18px rgba(212, 175, 55, 0.18);
 }
 .list-form button[type="submit"] {
   margin-top: 8px;
@@ -3348,7 +3397,7 @@ html[data-theme="dark"] .backup-code {
   padding: 5px 5px 5px 16px;
   align-items: center;
   gap: 8px;
-  color: #a6a9b2;
+  color: #c9ced8;
   box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.18), 0 8px 22px rgba(212, 175, 55, 0.16);
 }
 .sbox:focus-within {
@@ -3365,7 +3414,8 @@ html[data-theme="dark"] .backup-code {
   min-width: 0;
 }
 .sbox input::placeholder {
-  color: #a6a9b2;
+  color: #c9ced8;
+  opacity: 1;
 }
 .sbox .btn {
   border-radius: 99px;
@@ -4057,7 +4107,7 @@ html[data-theme="dark"] .backup-code {
   text-align: center;
 }
 .dep-support a {
-  color: #6b5420;
+  color: #f5d77e;
   font-weight: 700;
   text-decoration: none;
 }
@@ -4244,7 +4294,7 @@ html[data-theme="dark"] .backup-code {
 .chat-premium-hero > p {
   margin: 8px 0 0;
   max-width: 40rem;
-  color: #a6a9b2;
+  color: #d0d4de;
 }
 .chat-premium-hero .chat-kicker {
   color: #f5d77e;
@@ -4268,7 +4318,7 @@ html[data-theme="dark"] .backup-code {
 }
 .chat-premium-stats span {
   font-size: 0.78rem;
-  color: #a6a9b2;
+  color: #c9ced8;
 }
 .chat-premium-card {
   margin-top: 14px;
@@ -4279,12 +4329,16 @@ html[data-theme="dark"] .backup-code {
   color: #ffffff;
 }
 .chat-premium-card label {
-  color: #a6a9b2;
+  color: #e8ecf4;
 }
 .chat-premium-card input {
   background: #191d27;
   border-color: #2a3140;
   color: #ffffff;
+}
+.chat-premium-card input::placeholder {
+  color: #b4b9c4;
+  opacity: 1;
 }
 .chat-premium-block {
   margin-top: 16px;
@@ -4306,7 +4360,7 @@ html[data-theme="dark"] .backup-code {
   color: #ffffff;
 }
 .chat-premium-block-head .mut {
-  color: #a6a9b2;
+  color: #c9ced8;
 }
 .chat-premium-list {
   display: flex;
@@ -5384,21 +5438,34 @@ html[data-theme="dark"] .backup-code {
   border-bottom: 1px solid #191d27;
 }
 .home-hero-band .hero {
-  margin: 0;
-  padding-bottom: 36px;
+  /* Band owns horizontal inset — don't stack .hero's 18px padding */
+  margin: 0 auto;
+  padding: 12px 0 36px;
   max-width: 1040px;
-  margin-left: auto;
-  margin-right: auto;
 }
 @media (max-width: 720px) {
   .home-hero-band {
     margin-top: -68px;
     padding-top: 68px;
-    padding-left: 18px;
-    padding-right: 18px;
+    /* Tight side gutters so hero copy uses full mobile width */
+    padding-left: 12px;
+    padding-right: 12px;
     background-image: url("/themes/black-gold-bg-mobile.webp");
     background-size: cover;
     background-position: center top;
+  }
+  .home-hero-band .hero {
+    max-width: none;
+    padding-top: 8px;
+    padding-bottom: 28px;
+  }
+  .hero-lux .hero-inner,
+  .hero-sub-row {
+    max-width: none;
+  }
+  .hero-usdt {
+    width: 52px;
+    height: 52px;
   }
 }
 html.page-home header.sf-header {
@@ -5424,6 +5491,7 @@ html.page-home .page-pad {
 .home-sec-head .cat-blurb {
   flex: 1 1 100%;
   margin: 0;
+  color: #d0d4de;
 }
 .sbox-lux {
   max-width: 560px;
@@ -5461,7 +5529,7 @@ html.page-home .page-pad {
 }
 .escrow-lux-head p {
   margin: 0;
-  color: #a6a9b2;
+  color: #d0d4de;
   font-size: 0.95rem;
   max-width: 54ch;
 }
@@ -5582,6 +5650,10 @@ html.page-home .page-pad {
   .escrow-lux {
     display: none;
   }
+  .w {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
   .hero-cta-row {
     width: 100%;
   }
@@ -5593,12 +5665,16 @@ html.page-home .page-pad {
     flex-wrap: wrap;
     border-radius: 18px;
     padding: 10px 12px;
+    max-width: none;
   }
   .sbox-lux .btn {
     width: 100%;
   }
   .nav-signup {
     display: none;
+  }
+  .hero-sub-row {
+    gap: 10px;
   }
 }
 .cat-tile-label {
