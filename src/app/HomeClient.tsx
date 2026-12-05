@@ -15,6 +15,7 @@ import { CategoryFilters, type MonetizedFilter } from "@/components/CategoryFilt
 import { filtersForCategory } from "@/lib/category-filters";
 import { compareListings } from "@/lib/listing-rank";
 import type { MsgKey } from "@/lib/i18n/messages";
+import type { TrustStats } from "@/lib/home-data";
 
 type Listing = {
   id: number;
@@ -62,16 +63,16 @@ type ViewMode = "listings" | "sellers";
 export function HomeClient({
   initialListings,
   initialSellers,
-  feePercent = 5,
+  trust,
 }: {
   initialListings: Listing[];
   initialSellers: Seller[];
-  feePercent?: number;
+  trust: TrustStats;
 }) {
   const { t, locale } = useLang();
   const [listings, setListings] = useState<Listing[]>(initialListings);
   const [sellers, setSellers] = useState<Seller[]>(initialSellers);
-  const [feePct, setFeePct] = useState(feePercent);
+  const [feePct, setFeePct] = useState(trust.feePercent);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [sort, setSort] = useState<SortKey>("recommended");
@@ -89,8 +90,8 @@ export function HomeClient({
   listingsLenRef.current = listings.length;
 
   useEffect(() => {
-    setFeePct(feePercent);
-  }, [feePercent]);
+    setFeePct(trust.feePercent);
+  }, [trust.feePercent]);
 
   useEffect(() => {
     let alive = true;
@@ -170,7 +171,6 @@ export function HomeClient({
       });
   }, [hasMore, loadingListings, locale]);
 
-  // Keep fetching remaining pages until the feed is complete (do not cancel on loadingMore).
   useEffect(() => {
     if (!hasMore || loadingListings || loadingMoreRef.current) return;
     const timer = window.setTimeout(() => loadMoreListings(), 80);
@@ -222,76 +222,173 @@ export function HomeClient({
     ? t(CATEGORY_BLURB_KEYS[cat as keyof typeof CATEGORY_BLURB_KEYS])
     : null;
 
+  const trustCells = [
+    {
+      label: t("home.trustDeals"),
+      value: trust.completedDeals.toLocaleString(),
+    },
+    {
+      label: t("home.trustProtected"),
+      value: `${trust.protectedUsdt.toLocaleString()} USDT`,
+    },
+    {
+      label: t("home.trustFee"),
+      value: `${feePct}%`,
+    },
+    {
+      label: t("home.trustDispute"),
+      value: `${trust.disputeDays}d`,
+    },
+    {
+      label: t("home.trustSellers"),
+      value: trust.verifiedSellers.toLocaleString(),
+    },
+    {
+      label: t("home.trustListings"),
+      value: trust.liveListings.toLocaleString(),
+    },
+  ];
+
   return (
-    <>
-      <section className="hero hero-home">
-        <span className="hero-orb hero-orb-a" aria-hidden />
-        <span className="hero-orb hero-orb-b" aria-hidden />
-        <span className="hero-orb hero-orb-c" aria-hidden />
-        <div className="hero-inner">
-          <BrandLogo size={48} />
-          <p className="hero-kicker">{t("home.kicker")}</p>
-          <h1>{t("home.headline")}</h1>
-          <div className="sbox">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#56627a"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="M16.5 16.5L21 21" />
-            </svg>
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t("home.search")}
-              aria-label={t("home.search")}
-            />
-            <button className="btn" type="button" onClick={() => setView("listings")}>
-              {t("home.searchBtn")}
-            </button>
+    <div className="home-lux">
+      <section className="hero hero-home hero-lux">
+        <div className="hero-lux-grid">
+          <div className="hero-inner">
+            <BrandLogo size={56} />
+            <p className="hero-kicker">{t("home.kicker")}</p>
+            <h1>{t("home.headline")}</h1>
+            <p className="hero-sub">{t("home.sub")}</p>
+
+            <div className="sbox sbox-lux">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="M16.5 16.5L21 21" />
+              </svg>
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={t("home.search")}
+                aria-label={t("home.search")}
+              />
+              <button
+                className="btn"
+                type="button"
+                onClick={() => {
+                  setView("listings");
+                  document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                {t("home.searchBtn")}
+              </button>
+            </div>
+
+            <div className="row hero-cta-row">
+              <Link className="btn hero-sell" href="/dashboard/seller">
+                {t("home.sellPath")}
+              </Link>
+              <Link className="btn o hero-explore" href="/listings">
+                {t("home.buyPath")}
+              </Link>
+            </div>
           </div>
-          <div className="row hero-cta-row" style={{ marginTop: 14 }}>
-            <Link className="btn hero-sell" href="/dashboard/seller">
-              {t("home.sellPath")}
-            </Link>
+          <div className="hero-mark" aria-hidden>
+            <HeroShield />
           </div>
-          <EscrowBand />
         </div>
       </section>
 
-      <section className="sec" id="browse" style={{ paddingBottom: 6 }}>
-        <div className="row" style={{ justifyContent: "space-between", gap: 12 }}>
-          <h2 style={{ margin: 0 }}>
+      <section className="sec escrow-lux" aria-label={t("home.escrowBandAria")}>
+        <div className="escrow-lux-card">
+          <div className="escrow-lux-head">
+            <span className="escrow-lux-icon" aria-hidden>
+              <LockIcon />
+            </span>
+            <div>
+              <h2>{t("home.escrowBandTitle")}</h2>
+              <p>{t("home.escrowBandBody")}</p>
+            </div>
+          </div>
+          <ul className="escrow-lux-features">
+            <li>
+              <span aria-hidden>
+                <LockIcon />
+              </span>
+              <span>{t("home.escrowLock")}</span>
+            </li>
+            <li>
+              <span className="escrow-usdt" aria-hidden>
+                ₮
+              </span>
+              <span>{t("home.escrowUsdt")}</span>
+            </li>
+            <li>
+              <span aria-hidden>
+                <SupportIcon />
+              </span>
+              <span>{t("home.escrowSupport")}</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="sec" id="browse">
+        <div className="home-sec-head">
+          <h2>{t("home.categories")}</h2>
+          <p className="sm mut cat-blurb">
+            {activeBlurb || t("home.browseHint")}
+          </p>
+        </div>
+
+        <CategoryGrid
+          cat={cat}
+          counts={counts}
+          onPick={(next) => {
+            setCat(next);
+            setMonetized("all");
+            setMinPrice("");
+            setMaxPrice("");
+            setMinFollowers("");
+            setView("listings");
+          }}
+        />
+
+        <div className="home-sec-head" style={{ marginTop: 28 }}>
+          <h2>
             {cat
               ? t(`cat.${cat}` as MsgKey)
               : sort === "recommended"
                 ? t("home.recommended")
                 : t("home.browse")}
           </h2>
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className={`chip ${view === "listings" ? "on" : ""}`}
+              onClick={() => setView("listings")}
+            >
+              {t("home.listings")}
+            </button>
+            <button
+              type="button"
+              className={`chip ${view === "sellers" ? "on" : ""}`}
+              onClick={() => setView("sellers")}
+            >
+              {t("home.sellers")}
+            </button>
+          </div>
         </div>
-        <p className="sm mut cat-blurb" style={{ marginTop: 6 }}>
-          {activeBlurb || t("home.browseHint")}
-        </p>
 
         {view === "listings" ? (
           <>
-            <LiveCategoryRail
-              cat={cat}
-              counts={counts}
-              onPick={(next) => {
-                setCat(next);
-                setMonetized("all");
-                setMinPrice("");
-                setMaxPrice("");
-                setMinFollowers("");
-              }}
-            />
             <div className="filter-bar filter-bar-sort">
               <select
                 className="sort-select"
@@ -392,6 +489,38 @@ export function HomeClient({
         )}
       </section>
 
+      <section className="sec deal-how">
+        <h2>{t("home.dealTitle")}</h2>
+        <div className="deal-steps deal-steps-3">
+          {(
+            [
+              ["01", "home.deal1", "home.deal1d"],
+              ["02", "home.deal2", "home.deal2d"],
+              ["03", "home.deal3", "home.deal3d"],
+            ] as const
+          ).map(([n, title, body]) => (
+            <article key={n} className="deal-step">
+              <span className="deal-n">{n}</span>
+              <h3>{t(title)}</h3>
+              <p>{t(body)}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="sec trust-strip" aria-label={t("home.trustTitle")}>
+        <h2 className="trust-title">{t("home.trustTitle")}</h2>
+        <div className="trust-grid">
+          {trustCells.map((cell) => (
+            <div key={cell.label} className="trust-cell">
+              <strong>{cell.value}</strong>
+              <span>{cell.label}</span>
+            </div>
+          ))}
+        </div>
+        <p className="sm mut trust-note">{t("home.trustNote")}</p>
+      </section>
+
       <section className="sec support-promise" aria-label={t("home.supportTitle")}>
         <div className="support-promise-inner">
           <div>
@@ -408,31 +537,11 @@ export function HomeClient({
           </div>
         </div>
       </section>
-
-      <section className="sec deal-how">
-        <h2>{t("home.dealTitle")}</h2>
-        <div className="deal-steps">
-          {(
-            [
-              ["01", "home.deal1", "home.deal1d"],
-              ["02", "home.deal2", "home.deal2d"],
-              ["03", "home.deal3", "home.deal3d"],
-              ["04", "home.deal4", "home.deal4d"],
-            ] as const
-          ).map(([n, title, body]) => (
-            <article key={n} className="deal-step">
-              <span className="deal-n">{n}</span>
-              <h3>{t(title)}</h3>
-              <p>{t(body)}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-    </>
+    </div>
   );
 }
 
-function LiveCategoryRail({
+function CategoryGrid({
   cat,
   counts,
   onPick,
@@ -442,11 +551,6 @@ function LiveCategoryRail({
   onPick: (next: string) => void;
 }) {
   const { t } = useLang();
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const resumeTimer = useRef<number | null>(null);
-  const dirRef = useRef<1 | -1>(1);
-  const [autoPause, setAutoPause] = useState(false);
-
   const boards = useMemo(
     () => [
       { key: "", label: t("home.all"), icon: "" as string },
@@ -459,96 +563,39 @@ function LiveCategoryRail({
     [t]
   );
 
-  function pauseAutoBriefly(ms = 5000) {
-    setAutoPause(true);
-    if (resumeTimer.current) window.clearTimeout(resumeTimer.current);
-    resumeTimer.current = window.setTimeout(() => {
-      setAutoPause(false);
-      resumeTimer.current = null;
-    }, ms);
-  }
-
-  useEffect(() => {
-    return () => {
-      if (resumeTimer.current) window.clearTimeout(resumeTimer.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el || autoPause) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduce.matches) return;
-    let raf = 0;
-    let last = performance.now();
-    const speed = 36;
-    const tick = (now: number) => {
-      const dt = Math.min(40, now - last);
-      last = now;
-      if (!document.hidden) {
-        const max = el.scrollWidth - el.clientWidth;
-        if (max > 8) {
-          el.scrollLeft += (dirRef.current * speed * dt) / 1000;
-          if (el.scrollLeft >= max - 0.5) {
-            el.scrollLeft = max;
-            dirRef.current = -1;
-          } else if (el.scrollLeft <= 0.5) {
-            el.scrollLeft = 0;
-            dirRef.current = 1;
-          }
-        }
-      }
-      raf = window.requestAnimationFrame(tick);
-    };
-    raf = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(raf);
-  }, [autoPause]);
-
   return (
-    <div className="cat-live" aria-label={t("home.browse")}>
-      <div
-        className="cat-live-viewport"
-        ref={scrollerRef}
-        onPointerDown={() => pauseAutoBriefly()}
-        onTouchStart={() => pauseAutoBriefly()}
-        onWheel={() => pauseAutoBriefly(2800)}
-        onFocusCapture={() => pauseAutoBriefly()}
-      >
-        <div className="cat-live-set">
-          {boards.map((b) => {
-            const on = cat === b.key;
-            const count = b.key ? counts[b.key] || 0 : listingsTotal(counts);
-            return (
-              <button
-                key={b.key || "all"}
-                type="button"
-                className={`cat-circle cat-circle-${b.key || "all"} ${on ? "on" : ""}`}
-                aria-pressed={on}
-                aria-label={b.label}
-                title={
-                  b.key
-                    ? t(CATEGORY_BLURB_KEYS[b.key as keyof typeof CATEGORY_BLURB_KEYS])
-                    : undefined
-                }
-                onClick={() => {
-                  pauseAutoBriefly();
-                  onPick(on && b.key ? "" : b.key);
-                }}
-              >
-                <span className="cat-circle-disc" aria-hidden>
-                  {b.icon ? (
-                    <CatIcon cat={b.icon} size={36} />
-                  ) : (
-                    <span className="cat-circle-all">✦</span>
-                  )}
-                </span>
-                {count > 0 ? <span className="cat-circle-n">{count}</span> : null}
-                <span className="cat-circle-label">{b.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+    <div className="cat-grid" aria-label={t("home.categories")}>
+      {boards.map((b) => {
+        const on = cat === b.key;
+        const count = b.key ? counts[b.key] || 0 : listingsTotal(counts);
+        return (
+          <button
+            key={b.key || "all"}
+            type="button"
+            className={`cat-tile ${on ? "on" : ""}`}
+            aria-pressed={on}
+            aria-label={b.label}
+            title={
+              b.key
+                ? t(CATEGORY_BLURB_KEYS[b.key as keyof typeof CATEGORY_BLURB_KEYS])
+                : undefined
+            }
+            onClick={() => onPick(on && b.key ? "" : b.key)}
+          >
+            <span className="cat-tile-disc" aria-hidden>
+              {b.icon ? (
+                <CatIcon cat={b.icon} size={28} />
+              ) : (
+                <span className="cat-circle-all">✦</span>
+              )}
+            </span>
+            <span className="cat-tile-meta">
+              <span className="cat-tile-label">{b.label}</span>
+              {count > 0 ? <span className="cat-tile-n">{count}</span> : null}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -557,35 +604,65 @@ function listingsTotal(counts: Record<string, number>) {
   return Object.values(counts).reduce((a, b) => a + b, 0);
 }
 
-function EscrowBand() {
-  const { t } = useLang();
+function HeroShield() {
   return (
-    <section className="escrow-band" aria-label={t("home.escrowBandAria")}>
-      <div className="escrow-band-inner">
-        <div className="escrow-shield" aria-hidden>
-          <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
-            <path
-              d="M24 4 8 10v12c0 10 6.8 16.6 16 20 9.2-3.4 16-10 16-20V10L24 4z"
-              fill="#1a1408"
-            />
-            <rect x="18" y="20" width="12" height="10" rx="2" fill="#f6e08a" />
-            <path
-              d="M20 20v-2a4 4 0 0 1 8 0v2"
-              stroke="#f6e08a"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
-        <div className="escrow-band-copy">
-          <h2>{t("home.escrowBandTitle")}</h2>
-          <p>{t("home.escrowBandBody")}</p>
-        </div>
-        <div className="usdt-coin usdt-coin-live" aria-hidden>
-          <span>₮</span>
-          <small>USDT</small>
-        </div>
-      </div>
-    </section>
+    <svg width="160" height="160" viewBox="0 0 64 64" fill="none" aria-hidden>
+      <path
+        d="M32 4 54 13v16c0 14-9 24-22 31C19 53 10 43 10 29V13L32 4Z"
+        fill="#12151D"
+        stroke="#D4AF37"
+        strokeWidth="1.5"
+      />
+      <circle cx="32" cy="20" r="5.2" fill="#D4AF37" />
+      <path
+        d="M29.2 20.1 31 22l3.8-4.2"
+        stroke="#08090D"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <g
+        transform="translate(17.4 27) scale(1.22)"
+        fill="none"
+        stroke="#F5D77E"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="m11 17 2 2a1 1 0 1 0 3-3" />
+        <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
+        <path d="m21 3 1 11h-2" />
+        <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
+        <path d="M3 4h8" />
+      </g>
+    </svg>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M8 11V8a4 4 0 0 1 8 0v3"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function SupportIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M12 3a7 7 0 0 0-7 7v2a3 3 0 0 0 3 3h1v-6H7a5 5 0 0 1 10 0h-2v6h1a3 3 0 0 0 3-3v-2a7 7 0 0 0-7-7Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M9 19h6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
   );
 }

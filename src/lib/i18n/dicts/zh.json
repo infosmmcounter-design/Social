@@ -650,5 +650,9 @@
   "admin.blogFormatPlain": "纯文本",
   "admin.blogBodyPhp": "PHP 源码（.php 页面）",
   "admin.blogPlainHint": "纯文本博客。可选的 ```php 代码块仍显示为代码示例。",
-  "admin.blogPhpStarter": "插入 PHP 页面模板"
+  "admin.blogPhpStarter": "插入 PHP 页面模板",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 }

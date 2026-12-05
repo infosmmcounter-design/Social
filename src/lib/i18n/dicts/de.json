@@ -650,5 +650,9 @@
   "admin.blogFormatPlain": "Nur Text",
   "admin.blogBodyPhp": "PHP-Quelltext (.php-Seite)",
   "admin.blogPlainHint": "Einfacher Blogtext. Optionale ```php-Blöcke erscheinen weiterhin als Codebeispiele.",
-  "admin.blogPhpStarter": "PHP-Seiten-Vorlage einfügen"
+  "admin.blogPhpStarter": "PHP-Seiten-Vorlage einfügen",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 }

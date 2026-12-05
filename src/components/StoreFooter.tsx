@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "./BrandLogo";
 import { useLang } from "./LanguageProvider";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { LocaleLink as Link } from "./LocaleLink";
@@ -11,7 +12,7 @@ export function StoreFooter() {
       <div className="w">
         <div className="footer-grid footer-grid-rich">
           <div className="footer-brand">
-            <strong>SocialsFlip</strong>
+            <BrandLogo size={34} />
             <p className="sm mut" style={{ margin: "6px 0 0", maxWidth: 320 }}>
               {t("footer.escrow")}
             </p>

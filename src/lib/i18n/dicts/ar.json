@@ -650,5 +650,9 @@
   "admin.blogFormatPlain": "نص عادي",
   "admin.blogBodyPhp": "مصدر PHP (صفحة .php)",
   "admin.blogPlainHint": "نص مدونة عادي. كتل ```php الاختيارية تظهر كعينات تعليمات برمجية.",
-  "admin.blogPhpStarter": "إدراج قالب صفحة PHP"
+  "admin.blogPhpStarter": "إدراج قالب صفحة PHP",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 }

@@ -650,5 +650,9 @@
   "admin.blogFormatPlain": "Обычный текст",
   "admin.blogBodyPhp": "Исходник PHP (.php)",
   "admin.blogPlainHint": "Обычный текст блога. Блоки ```php по желанию показываются как примеры кода.",
-  "admin.blogPhpStarter": "Вставить шаблон PHP-страницы"
+  "admin.blogPhpStarter": "Вставить шаблон PHP-страницы",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 }
