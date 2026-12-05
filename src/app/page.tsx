@@ -15,7 +15,7 @@ export default async function HomePage() {
     <HomeClient
       initialListings={listings as never}
       initialSellers={sellers as never}
-      feePercent={trust.feePercent}
+      trust={trust}
     />
   );
 }

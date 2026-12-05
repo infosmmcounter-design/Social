@@ -650,5 +650,9 @@
   "admin.blogFormatPlain": "일반 텍스트",
   "admin.blogBodyPhp": "PHP 소스 (.php 페이지)",
   "admin.blogPlainHint": "일반 블로그 텍스트입니다. 선택적 ```php 코드 블록은 코드 샘플로 표시됩니다.",
-  "admin.blogPhpStarter": "PHP 페이지 시작 템플릿 삽입"
+  "admin.blogPhpStarter": "PHP 페이지 시작 템플릿 삽입",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 }

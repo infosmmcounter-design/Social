@@ -650,5 +650,9 @@
   "admin.blogFormatPlain": "プレーンテキスト",
   "admin.blogBodyPhp": "PHPソース（.phpページ）",
   "admin.blogPlainHint": "通常のブログテキスト。任意の```phpブロックはコードサンプルとして表示されます。",
-  "admin.blogPhpStarter": "PHPページの雛形を挿入"
+  "admin.blogPhpStarter": "PHPページの雛形を挿入",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 }

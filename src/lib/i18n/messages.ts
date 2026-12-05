@@ -646,6 +646,7 @@ export type MsgKey =
   | "admin.blogPublishDate"
   | "admin.blogPublishDateHint"
   | "admin.blogRemovePhoto"
+  | "admin.blogPhotoFailed"
   | "blog.phpPageBadge"
   | "admin.blogFormat"
   | "admin.blogFormatPhp"
@@ -653,9 +654,12 @@ export type MsgKey =
   | "admin.blogBodyPhp"
   | "admin.blogPlainHint"
   | "admin.blogPhpStarter"
-  | "admin.blogPhotoFailed";
+  | "home.categories"
+  | "home.escrowLock"
+  | "home.escrowUsdt"
+  | "home.escrowSupport";
 
-export type Dict = Record<MsgKey, string>;
+type Dict = Record<MsgKey, string>;
 
 const en: Dict = {
   "about.intro": "SocialsFlip helps buyers and sellers complete deals for social accounts, freelance work, AI tools, and subscriptions with USDT held in escrow until delivery is confirmed.",
@@ -710,8 +714,8 @@ const en: Dict = {
   "home.kicker": "Escrow-protected marketplace",
   "home.headline": "Buy social accounts, freelance services & tools with confidence.",
   "home.sub": "Pay USDT (TRC20 / BEP20) into escrow. Chat with seller and admin until delivery is confirmed.",
-  "home.buyPath": "Browse & buy",
-  "home.sellPath": "Start selling",
+  "home.buyPath": "Explore Marketplace",
+  "home.sellPath": "Start Selling",
   "home.trustTitle": "Why buyers trust SocialsFlip",
   "home.trustDeals": "Completed deals",
   "home.trustProtected": "Protected in escrow volume",
@@ -734,15 +738,15 @@ const en: Dict = {
   "home.accounts": "Accounts",
   "home.sellers": "Sellers",
   "home.all": "All",
-  "home.recommended": "Recommended",
+  "home.recommended": "Featured Listings",
   "home.sortRecommended": "Highest rating",
   "home.dealTitle": "How a safe deal works",
   "home.deal1": "Find a listing",
   "home.deal1d": "Choose the account, service, or tool.",
   "home.deal2": "Pay into escrow",
   "home.deal2d": "USDT stays held until delivery.",
-  "home.deal3": "Receive it",
-  "home.deal3d": "The seller transfers the account or delivers the work.",
+  "home.deal3": "Confirm delivery",
+  "home.deal3d": "You confirm receipt, then escrow releases payment to the seller.",
   "home.deal4": "Confirm",
   "home.deal4d": "You confirm, then escrow releases the payment.",
   "cat.youtube": "YouTube",
@@ -1310,6 +1314,10 @@ const en: Dict = {
   "admin.blogBodyPhp": "PHP source (.php page)",
   "admin.blogPlainHint": "Plain blog text. Optional fenced ```php blocks still show as code samples.",
   "admin.blogPhpStarter": "Insert PHP page starter",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 };
 
 const ko: Dict = {
@@ -1965,6 +1973,10 @@ const ko: Dict = {
   "admin.blogBodyPhp": "PHP 소스 (.php 페이지)",
   "admin.blogPlainHint": "일반 블로그 텍스트입니다. 선택적 ```php 코드 블록은 코드 샘플로 표시됩니다.",
   "admin.blogPhpStarter": "PHP 페이지 시작 템플릿 삽입",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 };
 
 const ar: Dict = {
@@ -2620,6 +2632,10 @@ const ar: Dict = {
   "admin.blogBodyPhp": "مصدر PHP (صفحة .php)",
   "admin.blogPlainHint": "نص مدونة عادي. كتل ```php الاختيارية تظهر كعينات تعليمات برمجية.",
   "admin.blogPhpStarter": "إدراج قالب صفحة PHP",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 };
 
 const zh: Dict = {
@@ -3275,6 +3291,10 @@ const zh: Dict = {
   "admin.blogBodyPhp": "PHP 源码（.php 页面）",
   "admin.blogPlainHint": "纯文本博客。可选的 ```php 代码块仍显示为代码示例。",
   "admin.blogPhpStarter": "插入 PHP 页面模板",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 };
 
 const ja: Dict = {
@@ -3930,6 +3950,10 @@ const ja: Dict = {
   "admin.blogBodyPhp": "PHPソース（.phpページ）",
   "admin.blogPlainHint": "通常のブログテキスト。任意の```phpブロックはコードサンプルとして表示されます。",
   "admin.blogPhpStarter": "PHPページの雛形を挿入",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 };
 
 const ru: Dict = {
@@ -4585,6 +4609,10 @@ const ru: Dict = {
   "admin.blogBodyPhp": "Исходник PHP (.php)",
   "admin.blogPlainHint": "Обычный текст блога. Блоки ```php по желанию показываются как примеры кода.",
   "admin.blogPhpStarter": "Вставить шаблон PHP-страницы",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 };
 
 const fil: Dict = {
@@ -5240,6 +5268,10 @@ const fil: Dict = {
   "admin.blogBodyPhp": "PHP source (.php page)",
   "admin.blogPlainHint": "Plain na blog text. Ang optional na ```php blocks ay ipinapakita pa rin bilang code samples.",
   "admin.blogPhpStarter": "I-insert ang PHP page starter",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 };
 
 const de: Dict = {
@@ -5895,6 +5927,10 @@ const de: Dict = {
   "admin.blogBodyPhp": "PHP-Quelltext (.php-Seite)",
   "admin.blogPlainHint": "Einfacher Blogtext. Optionale ```php-Blöcke erscheinen weiterhin als Codebeispiele.",
   "admin.blogPhpStarter": "PHP-Seiten-Vorlage einfügen",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 };
 
 const fr: Dict = {
@@ -6550,6 +6586,10 @@ const fr: Dict = {
   "admin.blogBodyPhp": "Source PHP (page .php)",
   "admin.blogPlainHint": "Texte de blog simple. Les blocs ```php optionnels s’affichent encore comme exemples de code.",
   "admin.blogPhpStarter": "Insérer un modèle de page PHP",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 };
 
 const es: Dict = {
@@ -7205,6 +7245,10 @@ const es: Dict = {
   "admin.blogBodyPhp": "Código PHP (página .php)",
   "admin.blogPlainHint": "Texto de blog simple. Los bloques ```php opcionales siguen mostrándose como ejemplos de código.",
   "admin.blogPhpStarter": "Insertar plantilla de página PHP",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 };
 
 const TABLE: Record<LocaleCode, Dict> = {

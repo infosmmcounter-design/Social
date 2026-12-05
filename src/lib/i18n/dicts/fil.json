@@ -650,5 +650,9 @@
   "admin.blogFormatPlain": "Plain text",
   "admin.blogBodyPhp": "PHP source (.php page)",
   "admin.blogPlainHint": "Plain na blog text. Ang optional na ```php blocks ay ipinapakita pa rin bilang code samples.",
-  "admin.blogPhpStarter": "I-insert ang PHP page starter"
+  "admin.blogPhpStarter": "I-insert ang PHP page starter",
+  "home.categories": "Categories",
+  "home.escrowLock": "Funds locked until you confirm",
+  "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
+  "home.escrowSupport": "Escrow support in every deal"
 }
