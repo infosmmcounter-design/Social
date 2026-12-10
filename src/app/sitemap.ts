@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { LOCALES } from "@/lib/i18n/locales";
 import { localizedUrl, siteOrigin } from "@/lib/i18n/seo";
 import { listingCoverUrl } from "@/lib/seo/listing-product";
-import { readStore } from "@/lib/db";
+import { readStore, isDummySeller } from "@/lib/db";
 
 const PATHS = [
   "/",
@@ -61,8 +61,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const store = await readStore();
+    const dummyIds = new Set(
+      store.users.filter((u) => isDummySeller(u)).map((u) => u.id)
+    );
     for (const l of store.listings.filter(
-      (x) => x.listed && x.status === "approved"
+      (x) =>
+        x.listed && x.status === "approved" && !dummyIds.has(x.sellerId)
     )) {
       const path = `/listing/${l.id}`;
       const cover = listingCoverUrl(l.id);

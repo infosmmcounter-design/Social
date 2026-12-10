@@ -6,6 +6,7 @@ import {
   publicListing,
   publicUser,
   publicSellerCard,
+  isDummySeller,
 } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { isFreelanceCategory, type Category } from "@/lib/types";
@@ -19,6 +20,7 @@ import {
   STORED_COVER_MARKER,
   validateListingCoverDataUrl,
 } from "@/lib/listing-cover-store";
+import { DEFAULT_LISTING_PAGE_SIZE } from "@/lib/listing-page-size";
 
 async function readJsonBody(req: Request) {
   try {
@@ -53,13 +55,16 @@ export async function GET(req: Request) {
     Number.isFinite(limitRaw) && limitRaw > 0
       ? Math.min(48, Math.floor(limitRaw))
       : lite
-        ? 12
+        ? DEFAULT_LISTING_PAGE_SIZE
         : 0;
   const offset =
     Number.isFinite(offsetRaw) && offsetRaw > 0 ? Math.floor(offsetRaw) : 0;
 
   const store = await readStore();
   let list = store.listings;
+  const dummySellerIds = new Set(
+    store.users.filter((u) => isDummySeller(u)).map((u) => u.id)
+  );
 
   if (admin) {
     const auth = await requireUser(["admin"]);
@@ -70,7 +75,13 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     list = list.filter((l) => l.sellerId === auth.user!.id);
   } else {
-    list = list.filter((l) => l.listed && l.status === "approved");
+    // Public feed: never surface dummy/seed sellers even if rows linger.
+    list = list.filter(
+      (l) =>
+        l.listed &&
+        l.status === "approved" &&
+        !dummySellerIds.has(l.sellerId)
+    );
   }
 
   if (sellerId) list = list.filter((l) => l.sellerId === Number(sellerId));

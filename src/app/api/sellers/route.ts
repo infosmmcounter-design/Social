@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { readStore, publicSellerCard } from "@/lib/db";
+import { readStore, publicSellerCard, isDummySeller } from "@/lib/db";
 import { localeFromRequest } from "@/lib/i18n/api-locale";
 import { localizeSeller } from "@/lib/i18n/content";
 
-/** Public seller directory (no dummy badge). */
+/** Public seller directory — dummy/seed sellers are omitted entirely. */
 export async function GET(req: Request) {
   const locale = localeFromRequest(req);
   const store = await readStore();
@@ -11,6 +11,7 @@ export async function GET(req: Request) {
     .filter(
       (u) =>
         u.active &&
+        !isDummySeller(u) &&
         u.role !== "admin" &&
         (u.role === "seller" || u.official)
     )

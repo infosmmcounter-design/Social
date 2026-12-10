@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ListingCard } from "@/components/ListingCard";
 import { CatIcon } from "@/components/Icons";
 import { VerifiedTick } from "@/components/VerifiedTick";
@@ -14,6 +14,11 @@ import { CategoryFilters, type MonetizedFilter } from "@/components/CategoryFilt
 import { BrandLoader } from "@/components/BrandLoader";
 import { filtersForCategory } from "@/lib/category-filters";
 import { compareListings } from "@/lib/listing-rank";
+import {
+  DEFAULT_LISTING_PAGE_SIZE,
+  LISTING_PAGE_SIZES,
+  type ListingPageSize,
+} from "@/lib/listing-page-size";
 import type { MsgKey } from "@/lib/i18n/messages";
 import type { TrustStats } from "@/lib/home-data";
 
@@ -70,8 +75,11 @@ export function HomeClient({
   trust: TrustStats;
 }) {
   const { t, locale } = useLang();
-  const [listings, setListings] = useState<Listing[]>(initialListings);
-  const [sellers, setSellers] = useState<Seller[]>(initialSellers);
+  // Ignore SSR/offline seed props — only real API rows may paint as cards.
+  void initialListings;
+  void initialSellers;
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [sellers, setSellers] = useState<Seller[]>([]);
   const [feePct, setFeePct] = useState(trust.feePercent);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
@@ -81,13 +89,10 @@ export function HomeClient({
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [minFollowers, setMinFollowers] = useState("");
-  const [loadingListings, setLoadingListings] = useState(!initialListings.length);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
-  const PAGE = 12;
-  const loadingMoreRef = useRef(false);
-  const listingsLenRef = useRef(initialListings.length);
-  listingsLenRef.current = listings.length;
+  const [loadingListings, setLoadingListings] = useState(true);
+  const [pageSize, setPageSize] = useState<ListingPageSize>(DEFAULT_LISTING_PAGE_SIZE);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
     setFeePct(trust.feePercent);
@@ -118,25 +123,41 @@ export function HomeClient({
   }, []);
 
   useEffect(() => {
+    setPage(1);
+  }, [locale, cat, q, sort, pageSize]);
+
+  useEffect(() => {
     let cancelled = false;
-    const lang = encodeURIComponent(locale);
+    const params = new URLSearchParams();
+    params.set("lang", locale);
+    params.set("lite", "1");
+    params.set("limit", String(pageSize));
+    params.set("offset", String((page - 1) * pageSize));
+    params.set("sort", sort === "recommended" ? "newest" : sort);
+    if (cat) params.set("cat", cat);
+    if (q.trim()) params.set("q", q.trim());
     setLoadingListings(true);
-    setHasMore(false);
-    loadingMoreRef.current = false;
-    api<{ listings: Listing[]; hasMore?: boolean }>(
-      `/api/listings?lang=${lang}&lite=1&limit=${PAGE}&offset=0`
+    setListings([]);
+    api<{ listings: Listing[]; hasMore?: boolean; total?: number }>(
+      `/api/listings?${params}`
     )
       .then((d) => {
         if (cancelled) return;
         setListings(d.listings || []);
-        setHasMore(!!d.hasMore);
+        setTotal(
+          typeof d.total === "number"
+            ? d.total
+            : (d.listings || []).length + ((page - 1) * pageSize)
+        );
         setLoadingListings(false);
       })
       .catch(() => {
         if (cancelled) return;
+        setListings([]);
+        setTotal(0);
         setLoadingListings(false);
       });
-    api<{ sellers: Seller[] }>(`/api/sellers?lang=${lang}`)
+    api<{ sellers: Seller[] }>(`/api/sellers?lang=${encodeURIComponent(locale)}`)
       .then((d) => {
         if (!cancelled) setSellers(d.sellers);
       })
@@ -144,38 +165,7 @@ export function HomeClient({
     return () => {
       cancelled = true;
     };
-  }, [locale]);
-
-  const loadMoreListings = useCallback(() => {
-    if (!hasMore || loadingListings || loadingMoreRef.current) return;
-    loadingMoreRef.current = true;
-    setLoadingMore(true);
-    const lang = encodeURIComponent(locale);
-    const offset = listingsLenRef.current;
-    api<{ listings: Listing[]; hasMore?: boolean }>(
-      `/api/listings?lang=${lang}&lite=1&limit=${PAGE}&offset=${offset}`
-    )
-      .then((d) => {
-        setListings((prev) => {
-          const seen = new Set(prev.map((l) => l.id));
-          return [...prev, ...(d.listings || []).filter((l) => !seen.has(l.id))];
-        });
-        setHasMore(!!d.hasMore);
-      })
-      .catch(() => {
-        setHasMore(false);
-      })
-      .finally(() => {
-        loadingMoreRef.current = false;
-        setLoadingMore(false);
-      });
-  }, [hasMore, loadingListings, locale]);
-
-  useEffect(() => {
-    if (!hasMore || loadingListings || loadingMoreRef.current) return;
-    const timer = window.setTimeout(() => loadMoreListings(), 80);
-    return () => window.clearTimeout(timer);
-  }, [hasMore, loadingListings, listings.length, locale, loadMoreListings]);
+  }, [locale, cat, q, sort, page, pageSize]);
 
   const counts = Object.fromEntries(
     CATEGORIES.map(([k]) => [k, listings.filter((l) => l.cat === k).length])
@@ -427,10 +417,12 @@ export function HomeClient({
             />
 
             <div className="listing-grid" style={{ marginTop: 14 }}>
-              {loadingListings && !listings.length ? (
-                <BrandLoader label={t("common.loading")} />
+              {loadingListings ? (
+                <div style={{ gridColumn: "1 / -1" }}>
+                  <BrandLoader label={t("common.loading")} />
+                </div>
               ) : null}
-              {!loadingListings || listings.length
+              {!loadingListings
                 ? filtered.map((l) => (
                     <ListingCard key={l.id} listing={l} feePct={feePct} />
                   ))
@@ -447,14 +439,51 @@ export function HomeClient({
                 </div>
               ) : null}
             </div>
-            {loadingMore ? (
-              <BrandLoader compact label={t("listing.loadingMore")} />
-            ) : null}
-            {hasMore && !loadingListings && !loadingMore ? (
-              <div style={{ marginTop: 12, textAlign: "center" }}>
-                <button type="button" className="btn s" onClick={loadMoreListings}>
-                  {t("listing.loadMore")}
-                </button>
+            {!loadingListings && total > 0 ? (
+              <div className="listing-pager" role="navigation" aria-label="Listings pages">
+                <label className="listing-pager-size">
+                  <span className="sm mut">{t("listing.pageSize")}</span>
+                  <select
+                    className="sort-select"
+                    value={pageSize}
+                    onChange={(e) =>
+                      setPageSize(Number(e.target.value) as ListingPageSize)
+                    }
+                    aria-label={t("listing.pageSize")}
+                  >
+                    {LISTING_PAGE_SIZES.map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p className="sm mut listing-pager-status">
+                  {t("listing.pageOf")
+                    .replace("{page}", String(page))
+                    .replace(
+                      "{pages}",
+                      String(Math.max(1, Math.ceil(total / pageSize)))
+                    )}
+                </p>
+                <div className="listing-pager-btns">
+                  <button
+                    type="button"
+                    className="btn s o"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  >
+                    {t("listing.prevPage")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn s"
+                    disabled={page * pageSize >= total}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
+                    {t("listing.nextPage")}
+                  </button>
+                </div>
               </div>
             ) : null}
           </>

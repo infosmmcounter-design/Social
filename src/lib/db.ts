@@ -21,6 +21,9 @@ function isFreelanceListing(l: Pick<Listing, "cat" | "listingType">): boolean {
 let writeQueue: Promise<unknown> = Promise.resolve();
 
 async function ensureStore(): Promise<StoreData> {
+  // Never invent an offline marketplace. If Postgres is configured, a missing
+  // row bootstraps accounts only (createSeed has zero listings). Connection
+  // errors must throw — do not fall back to demo cards.
   const existing = await loadRawStore();
   if (existing) return existing;
   const seed = await createSeed();
@@ -95,284 +98,10 @@ async function createSeed(): Promise<StoreData> {
     },
   ];
 
-  const listings: Listing[] = [
-    {
-      id: 10,
-      sellerId: 2,
-      title: "YouTube Gaming Channel — 85K Subs",
-      cat: "youtube",
-      niche: "Gaming",
-      followers: "85,000",
-      monetized: true,
-      teaser: "Monetized gaming channel with steady RPM and clean history.",
-      privateHandle: "https://youtube.com/@sf-gaming-demo",
-      price: 2499,
-      desc: "Established gaming channel with consistent views. Full ownership transfer via YouTube Brand Account.",
-      img: listingCoverDataUrl("youtube", "YouTube Gaming 85K"),
-      images: [],
-      stock: 1,
-      soldCount: 0,
-      listingType: "account",
-      deliveryDays: 0,
-      revisions: 0,
-      status: "approved",
-      listed: true,
-      createdAt: now,
-    },
-    {
-      id: 11,
-      sellerId: 2,
-      title: "Instagram Fashion Page — 42K Followers",
-      cat: "instagram",
-      niche: "Fashion",
-      followers: "42,000",
-      monetized: false,
-      teaser: "Aesthetic fashion page with high engagement from US & EU.",
-      privateHandle: "@sf_fashion_demo",
-      price: 899,
-      desc: "Clean aesthetic feed, ready for brand deals after transfer.",
-      img: listingCoverDataUrl("instagram", "IG Fashion 42K"),
-      images: [],
-      stock: 1,
-      soldCount: 0,
-      listingType: "account",
-      deliveryDays: 0,
-      revisions: 0,
-      status: "approved",
-      listed: true,
-      createdAt: now,
-    },
-    // Official board: Freelance Services (same chip row as YT/FB/…)
-    {
-      id: 12,
-      sellerId: 2,
-      title: "YouTube Thumbnail Pack (5 designs)",
-      cat: "freelance",
-      niche: "Thumbnail design",
-      followers: "",
-      monetized: false,
-      teaser: "Click-ready YouTube thumbnails — 5 unique designs, 2 revisions.",
-      privateHandle: "",
-      price: 49,
-      desc: "Freelance Services board: send your video title + niche. You get 5 custom thumbnails (PNG) within the delivery window. Includes 2 free revisions. Escrow-protected.",
-      img: listingCoverDataUrl("freelance", "YT Thumbnails"),
-      images: [],
-      stock: 9999,
-      soldCount: 48,
-      listingType: "service",
-      deliveryDays: 2,
-      revisions: 2,
-      status: "approved",
-      listed: true,
-      createdAt: now,
-    },
-    {
-      id: 13,
-      sellerId: 2,
-      title: "Instagram Reels Editing (up to 60s)",
-      cat: "freelance",
-      niche: "Reels editing",
-      followers: "",
-      monetized: false,
-      teaser: "Trendy Reels cut with captions, music sync, and hooks.",
-      privateHandle: "",
-      price: 35,
-      desc: "Freelance Services board: send raw clips. One Reel up to 60s with captions and music sync. 1 revision. Delivered via escrow chat.",
-      img: listingCoverDataUrl("freelance", "Reels Edit"),
-      images: [],
-      stock: 9999,
-      soldCount: 126,
-      listingType: "service",
-      deliveryDays: 3,
-      revisions: 1,
-      status: "approved",
-      listed: true,
-      createdAt: now,
-    },
-    {
-      id: 14,
-      sellerId: 2,
-      title: "AI Content System Setup (ChatGPT + Sheets)",
-      cat: "freelance",
-      niche: "AI content system",
-      followers: "",
-      monetized: false,
-      teaser: "Custom prompt pack + Google Sheet workflow for weekly social posts.",
-      privateHandle: "",
-      price: 79,
-      desc: "Freelance Services board: reusable prompt pack + Sheet workflow. Includes walkthrough notes. 2 revisions.",
-      img: listingCoverDataUrl("freelance", "AI Content System"),
-      images: [],
-      stock: 9999,
-      soldCount: 31,
-      listingType: "service",
-      deliveryDays: 5,
-      revisions: 2,
-      status: "approved",
-      listed: true,
-      createdAt: now,
-    },
-  ];
-
-  // Pre-seed marketplace with realistic dummy sellers + listings.
-  let nid = 100;
-  const seedSellers = [
-    ["Ayesha Media", "Pakistan"],
-    ["Omar Growth Lab", "UAE"],
-    ["Nova Social Co", "USA"],
-    ["PixelReach Studio", "UK"],
-  ] as const;
-  const seedTemplates: {
-    cat: Category;
-    title: string;
-    niche: string;
-    followers: string;
-    price: number;
-    monetized: boolean;
-  }[] = [
-    {
-      cat: "youtube",
-      title: "YouTube Tech Reviews — Mid Size",
-      niche: "Tech",
-      followers: "28,500",
-      price: 1299,
-      monetized: true,
-    },
-    {
-      cat: "tiktok",
-      title: "TikTok Viral Clips Account",
-      niche: "Entertainment",
-      followers: "190,000",
-      price: 2100,
-      monetized: true,
-    },
-    {
-      cat: "x",
-      title: "X News & Trends Account",
-      niche: "News",
-      followers: "44,000",
-      price: 480,
-      monetized: false,
-    },
-  ];
-
-  const dummyHash = await bcrypt.hash("dummy123", 10);
-  for (let i = 0; i < seedSellers.length; i++) {
-    const sid = nid++;
-    const [name, country] = seedSellers[i];
-    users.push({
-      id: sid,
-      email: `dummy.seller.${sid}@socialsflip.local`,
-      passwordHash: dummyHash,
-      name,
-      role: "seller",
-      country,
-      bio: `${name} sells curated social accounts on SocialsFlip.`,
-      phone: "",
-      avatarUrl: avatarDataUrl(name, true),
-      verified: true,
-      rating: Number((4 + Math.random()).toFixed(1)),
-      reviewCount: 5 + i * 3,
-      dummy: true,
-      joinedAt: new Date(Date.now() - (60 + i * 40) * 86400000).toISOString(),
-      active: true,
-      paymentMethods: [],
-    });
-    for (let j = 0; j < 2; j++) {
-      const tpl = seedTemplates[(i + j) % seedTemplates.length];
-      const lid = nid++;
-      const title = `${tpl.title} · ${name.split(" ")[0]}`;
-      listings.push({
-        id: lid,
-        sellerId: sid,
-        title,
-        cat: tpl.cat,
-        niche: tpl.niche,
-        followers: tpl.followers,
-        monetized: tpl.monetized,
-        teaser: `${tpl.niche} listing ready for escrow transfer.`,
-        privateHandle: `@demo_${tpl.cat}_${lid}`,
-        price: tpl.price + i * 50,
-        desc: `Demo listing for ${tpl.cat}. Private handle hidden until escrow starts.`,
-        img: listingCoverDataUrl(tpl.cat, title),
-        images: [],
-        stock: 1 + (j % 3),
-        soldCount: 0,
-        listingType: tpl.cat === "other" ? "tool" : "account",
-        deliveryDays: 0,
-        revisions: 0,
-        status: "approved",
-        listed: true,
-        createdAt: now,
-      });
-    }
-  }
-
-  // Extra gigs on the Freelance Services board from dummy sellers
-  const freelanceGigs: {
-    sellerIdx: number;
-    title: string;
-    niche: string;
-    price: number;
-    days: number;
-    revisions: number;
-  }[] = [
-    {
-      sellerIdx: 0,
-      title: "Facebook Page Management (7 days)",
-      niche: "Page management",
-      price: 120,
-      days: 7,
-      revisions: 1,
-    },
-    {
-      sellerIdx: 1,
-      title: "TikTok Growth Strategy Doc",
-      niche: "Account growth",
-      price: 55,
-      days: 3,
-      revisions: 2,
-    },
-    {
-      sellerIdx: 2,
-      title: "YouTube SEO + Title Pack",
-      niche: "Channel growth & SEO",
-      price: 65,
-      days: 4,
-      revisions: 2,
-    },
-  ];
-  for (const g of freelanceGigs) {
-    const seller = users.find(
-      (u) => u.dummy && u.name === seedSellers[g.sellerIdx][0]
-    );
-    if (!seller) continue;
-    const lid = nid++;
-    const title = `${g.title} · ${seller.name.split(" ")[0]}`;
-    listings.push({
-      id: lid,
-      sellerId: seller.id,
-      title,
-      cat: "freelance",
-      niche: g.niche,
-      followers: "",
-      monetized: false,
-      teaser: `Freelance Services · delivery in ${g.days} days · ${g.revisions} revision(s).`,
-      privateHandle: "",
-      price: g.price,
-      desc: `Listed on the Freelance Services board. Delivered in escrow chat after payment is held. Includes ${g.revisions} revision(s).`,
-      img: listingCoverDataUrl("freelance", title),
-      images: [],
-      stock: 9999,
-      soldCount: 12,
-      listingType: "service",
-      deliveryDays: g.days,
-      revisions: g.revisions,
-      status: "approved",
-      listed: true,
-      createdAt: now,
-    });
-  }
+  // Fresh installs start with an empty marketplace — never seed dummy
+  // sellers or demo listings into production.
+  const listings: Listing[] = [];
+  const nid = 10;
 
   return {
     fee: 5,
@@ -431,10 +160,14 @@ export function settleIdVerification(data: StoreData): boolean {
 
 export async function readStore(): Promise<StoreData> {
   const data = normalizeStore(await ensureStore());
-  if (!settleIdVerification(data)) return data;
+  const needsPersist =
+    purgeDummyMarketplace(data) || settleIdVerification(data);
+  if (!needsPersist) return data;
   const run = writeQueue.then(async () => {
     const fresh = normalizeStore(await ensureStore());
-    if (settleIdVerification(fresh)) await saveRawStore(fresh);
+    const dirty =
+      purgeDummyMarketplace(fresh) || settleIdVerification(fresh);
+    if (dirty) await saveRawStore(fresh);
     return fresh;
   });
   writeQueue = run.catch(() => undefined);
@@ -446,8 +179,10 @@ export async function updateStore(
 ): Promise<StoreData> {
   const run = writeQueue.then(async () => {
     const data = normalizeStore(await ensureStore());
+    purgeDummyMarketplace(data);
     await mutator(data);
     normalizeStore(data);
+    purgeDummyMarketplace(data);
     await saveRawStore(data);
     return data;
   });
@@ -632,85 +367,6 @@ export function normalizeStore(data: StoreData): StoreData {
       l.cat !== "other"
     ) {
       l.cat = "freelance";
-    }
-  }
-  // One-time: inject demo freelance gigs if Freelance Services board is empty
-  if (!data.listings.some((l) => l.cat === "freelance")) {
-    const ownerId =
-      data.users.find((u) => u.official)?.id ||
-      data.users.find((u) => u.role === "seller")?.id ||
-      2;
-    const nowIso = new Date().toISOString();
-    const demos: Omit<Listing, "id">[] = [
-      {
-        sellerId: ownerId,
-        title: "YouTube Thumbnail Pack (5 designs)",
-        cat: "freelance",
-        niche: "Thumbnail design",
-        followers: "",
-        monetized: false,
-        teaser: "Click-ready YouTube thumbnails — 5 designs, 2 revisions.",
-        privateHandle: "",
-        price: 49,
-        desc: "Freelance Services board — gig delivered via escrow chat.",
-        img: listingCoverDataUrl("freelance", "YT Thumbnails"),
-        images: [],
-        stock: 9999,
-        soldCount: 48,
-        listingType: "service",
-        deliveryDays: 2,
-        revisions: 2,
-        status: "approved",
-        listed: true,
-        createdAt: nowIso,
-      },
-      {
-        sellerId: ownerId,
-        title: "Instagram Reels Editing (up to 60s)",
-        cat: "freelance",
-        niche: "Reels editing",
-        followers: "",
-        monetized: false,
-        teaser: "Trendy Reels cut with captions and music sync.",
-        privateHandle: "",
-        price: 35,
-        desc: "Freelance Services board — Reels editing. 1 revision included.",
-        img: listingCoverDataUrl("freelance", "Reels Edit"),
-        images: [],
-        stock: 9999,
-        soldCount: 126,
-        listingType: "service",
-        deliveryDays: 3,
-        revisions: 1,
-        status: "approved",
-        listed: true,
-        createdAt: nowIso,
-      },
-      {
-        sellerId: ownerId,
-        title: "AI Content System Setup",
-        cat: "freelance",
-        niche: "AI content system",
-        followers: "",
-        monetized: false,
-        teaser: "Prompt pack + Sheet workflow for weekly posts.",
-        privateHandle: "",
-        price: 79,
-        desc: "Freelance Services board — AI setup gig with 2 revisions.",
-        img: listingCoverDataUrl("freelance", "AI Content System"),
-        images: [],
-        stock: 9999,
-        soldCount: 31,
-        listingType: "service",
-        deliveryDays: 5,
-        revisions: 2,
-        status: "approved",
-        listed: true,
-        createdAt: nowIso,
-      },
-    ];
-    for (const d of demos) {
-      data.listings.push({ ...d, id: nextId(data) });
     }
   }
   for (const o of data.orders) {
@@ -1057,6 +713,67 @@ export const DUMMY_NAMES = [
   "Orbit Content Hub",
   "Vera Brand Pages",
 ];
+
+/** True for admin-created / seed dummy sellers (never show on the public storefront). */
+export function isDummySeller(
+  u: Pick<User, "dummy" | "email" | "name">
+): boolean {
+  if (u.dummy) return true;
+  const email = String(u.email || "").toLowerCase();
+  // Seed + admin dummy accounts always use this mailbox pattern.
+  if (email.startsWith("dummy.seller.") && email.endsWith("@socialsflip.local")) {
+    return true;
+  }
+  return false;
+}
+
+const SEED_OFFICIAL_DEMO_TITLES = new Set(
+  [
+    "YouTube Gaming Channel — 85K Subs",
+    "Instagram Fashion Page — 42K Followers",
+    "YouTube Thumbnail Pack (5 designs)",
+    "Instagram Reels Editing (up to 60s)",
+    "AI Content System Setup (ChatGPT + Sheets)",
+    "AI Content System Setup",
+  ].map((t) => t.toLowerCase())
+);
+
+function isSeedDemoListing(l: Listing, seller: User | undefined): boolean {
+  if (seller && isDummySeller(seller)) return true;
+  const handle = String(l.privateHandle || "");
+  if (/@dummy_/i.test(handle) || /@demo_/i.test(handle)) return true;
+  if (/sf-gaming-demo|@sf_fashion_demo/i.test(handle)) return true;
+  // Official store seed catalog titles only (not arbitrary seller titles).
+  if (seller?.official) {
+    const title = String(l.title || "").toLowerCase();
+    if (SEED_OFFICIAL_DEMO_TITLES.has(title)) return true;
+  }
+  // createSeed / admin dummy templates: "… · Nova" / "… · Ayesha" etc.
+  if (/ · (nova|ayesha|omar|pixelreach)\b/i.test(String(l.title || ""))) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Strip dummy sellers + seed/demo listings from the live store.
+ * Returns true when anything was removed (caller should persist).
+ */
+export function purgeDummyMarketplace(data: StoreData): boolean {
+  const beforeUsers = data.users.length;
+  const beforeListings = data.listings.length;
+  const byId = new Map(data.users.map((u) => [u.id, u]));
+  const dummyIds = new Set(
+    data.users.filter((u) => isDummySeller(u)).map((u) => u.id)
+  );
+  data.listings = data.listings.filter(
+    (l) => !dummyIds.has(l.sellerId) && !isSeedDemoListing(l, byId.get(l.sellerId))
+  );
+  data.users = data.users.filter((u) => !dummyIds.has(u.id));
+  return (
+    data.users.length !== beforeUsers || data.listings.length !== beforeListings
+  );
+}
 
 export const DUMMY_LISTING_TEMPLATES: {
   cat: Category;
