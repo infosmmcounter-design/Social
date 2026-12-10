@@ -551,7 +551,14 @@ html[dir="rtl"] .chat-fab {
     radial-gradient(720px 220px at 8% -10%, rgba(36, 174, 143, 0.22), transparent 55%),
     linear-gradient(180deg, #1a1f2c 0%, #12151d 55%, #0c0e14 100%);
   box-shadow: var(--shadow);
-  color: var(--ink);
+  color: #ffffff;
+}
+.auth-panel label {
+  color: #e8ecf4;
+}
+.auth-panel .mut,
+.auth-panel .auth-lead {
+  color: #c9ced8;
 }
 .auth-panel::before {
   content: "";
@@ -1409,12 +1416,15 @@ a.btn.buy-go:disabled {
   gap: 6px;
   border: 1px solid var(--line);
   background: var(--s2);
-  color: var(--yellow-light);
+  color: var(--zinc-deep);
   border-radius: 10px;
   padding: 6px 10px;
   font-weight: 800;
   letter-spacing: 0.04em;
   cursor: pointer;
+}
+html[data-theme="dark"] .lang-current {
+  color: var(--yellow-light);
 }
 .nav-actions .lang-switch {
   position: relative;
@@ -6097,14 +6107,19 @@ html:not([data-theme="dark"]) .lc h3,
 html:not([data-theme="dark"]) .card h3 {
   color: #0F1419;
 }
-html:not([data-theme="dark"]) label {
-  color: #0F1419;
-}
 html:not([data-theme="dark"]) .list-form {
   color: #0F1419;
 }
-html:not([data-theme="dark"]) .list-form label {
+html:not([data-theme="dark"]) .list-form label,
+html:not([data-theme="dark"]) .create-deal-form label,
+html:not([data-theme="dark"]) .account-premium label {
   color: #0F1419;
+}
+/* Dark chrome panels keep light labels even in light theme */
+html:not([data-theme="dark"]) .dep-premium label,
+html:not([data-theme="dark"]) .auth-panel label,
+html:not([data-theme="dark"]) .chat-premium-card label {
+  color: #e8ecf4;
 }
 html:not([data-theme="dark"]) .seller-mine-actions .btn.o {
   color: #0F1419;
