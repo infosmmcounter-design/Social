@@ -29,7 +29,7 @@ type Deposit = {
 const ICONS = ["😎", "🚀", "🎯", "🦊", "🦁", "🐼", "🌟", "💎", "🔥", "🎵", "📸", "💼", "⚡", "👑", "🤝"];
 
 function iconAvatar(emoji: string) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" rx="64" fill="#1a1408"/><text x="64" y="86" text-anchor="middle" font-size="72">${emoji}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" rx="64" fill="#0A1F1A"/><text x="64" y="86" text-anchor="middle" font-size="72">${emoji}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 

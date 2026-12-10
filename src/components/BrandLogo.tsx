@@ -4,8 +4,8 @@ import { useId } from "react";
 import { LocaleLink as Link } from "./LocaleLink";
 
 /**
- * SocialsFlip mark: a verified shield with a gold deal handshake inside.
- * Wordmark: Socials (near-black) + Flip (gold).
+ * SocialsFlip mark: a verified shield with a zinc-green deal handshake inside.
+ * Wordmark: Socials (near-black) + Flip (zinc green).
  */
 export function BrandLogo({
   href = "/",
@@ -18,8 +18,8 @@ export function BrandLogo({
 }) {
   const uid = useId().replace(/:/g, "");
   const face = `${uid}-face`;
-  const gold = `${uid}-gold`;
-  const goldSoft = `${uid}-gold-soft`;
+  const zinc = `${uid}-zinc`;
+  const zincSoft = `${uid}-zinc-soft`;
 
   return (
     <Link className="brand" href={href} aria-label="SocialsFlip home">
@@ -33,18 +33,18 @@ export function BrandLogo({
       >
         <defs>
           <linearGradient id={face} x1="20" y1="2" x2="46" y2="62" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#3C3426" />
-            <stop offset="0.42" stopColor="#17140F" />
-            <stop offset="1" stopColor="#070605" />
+            <stop stopColor="#1A3D35" />
+            <stop offset="0.42" stopColor="#0F1419" />
+            <stop offset="1" stopColor="#070B0A" />
           </linearGradient>
-          <linearGradient id={gold} x1="14" y1="4" x2="52" y2="60" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#FFF6D0" />
-            <stop offset="0.38" stopColor="#F0C14B" />
-            <stop offset="1" stopColor="#8D6410" />
+          <linearGradient id={zinc} x1="14" y1="4" x2="52" y2="60" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#E8F8F3" />
+            <stop offset="0.38" stopColor="#24AE8F" />
+            <stop offset="1" stopColor="#0E6B56" />
           </linearGradient>
-          <linearGradient id={goldSoft} x1="18" y1="16" x2="46" y2="50" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#FFF8DE" />
-            <stop offset="1" stopColor="#C9962A" />
+          <linearGradient id={zincSoft} x1="18" y1="16" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#F2FBF8" />
+            <stop offset="1" stopColor="#1A9A7C" />
           </linearGradient>
         </defs>
 
@@ -54,14 +54,14 @@ export function BrandLogo({
         />
         <path
           d="M32 5.2 52.6 14.2v14.8c0 13.2-8.2 23-20.6 29.2C19.6 52 11.4 42.2 11.4 29V14.2L32 5.2Z"
-          stroke={`url(#${gold})`}
+          stroke={`url(#${zinc})`}
           strokeWidth="1.6"
         />
 
-        <circle cx="32" cy="18" r="6.15" fill={`url(#${gold})`} />
+        <circle cx="32" cy="18" r="6.15" fill={`url(#${zinc})`} />
         <path
           d="M28.7 18.1 30.9 20.4 35.4 15.6"
-          stroke="#1A1408"
+          stroke="#0A1F1A"
           strokeWidth="1.85"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -69,7 +69,7 @@ export function BrandLogo({
         <g
           transform="translate(16.2 26.2) scale(1.32)"
           fill="none"
-          stroke={`url(#${goldSoft})`}
+          stroke={`url(#${zincSoft})`}
           strokeWidth="2.15"
           strokeLinecap="round"
           strokeLinejoin="round"

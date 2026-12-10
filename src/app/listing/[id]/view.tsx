@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { CatIcon } from "@/components/Icons";
+import { BrandLoader } from "@/components/BrandLoader";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { StartSellerChat } from "@/components/StartSellerChat";
 import { api } from "@/lib/api";
@@ -136,7 +137,13 @@ export default function ListingDetailPage() {
       </section>
     );
   }
-  if (!data) return <p className="sec mut">{t("common.loading")}</p>;
+  if (!data) {
+    return (
+      <section className="sec">
+        <BrandLoader label={t("common.loading")} />
+      </section>
+    );
+  }
   const l = data.listing as {
     id: number;
     title: string;

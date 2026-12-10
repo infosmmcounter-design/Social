@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "socialsflip-app",
+  "compatibility_date": "2026-12-07",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "observability": {
+    "enabled": true
+  },
+  // Workers Previews (PR / branch builds). Keep empty object so `wrangler preview` works in CI.
+  "previews": {},
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "images": {
+    "binding": "IMAGES"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "socialsflip-app"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "socialsflip-app-opennext-cache"
+    }
+  ]
+  // Secrets (DATABASE_URL, CRON_SECRET, TRONGRID_API_KEY) stay as Worker secret_text
+  // bindings in the dashboard — never re-add DATABASE_URL as plain_text here.
+}

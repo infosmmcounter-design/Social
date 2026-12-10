@@ -965,7 +965,7 @@ function SellerDashboardInner() {
                 </button>
                 <button
                   type="button"
-                  className="btn s o"
+                  className="btn s d"
                   disabled={deletingId === l.id}
                   onClick={() => deleteListing(l.id, l.title)}
                 >

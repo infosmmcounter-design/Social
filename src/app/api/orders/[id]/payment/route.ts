@@ -51,7 +51,7 @@ export async function GET(
       type: "svg",
       margin: 1,
       width: 220,
-      color: { dark: "#1a1408", light: "#ffffff" },
+      color: { dark: "#0A1F1A", light: "#ffffff" },
     });
   }
   return NextResponse.json({

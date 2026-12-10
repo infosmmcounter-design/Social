@@ -61,10 +61,10 @@ export const metadata: Metadata = {
     apple: [
       { url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
-    other: [{ rel: "mask-icon", url: "/brand/safari-pinned-tab.svg", color: "#17140F" }],
+    other: [{ rel: "mask-icon", url: "/brand/safari-pinned-tab.svg", color: "#24AE8F" }],
   },
   other: {
-    "msapplication-TileColor": "#17140F",
+    "msapplication-TileColor": "#24AE8F",
     "msapplication-TileImage": "/brand/mstile-150x150.png",
   },
   openGraph: {
@@ -94,7 +94,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#08090D",
+  themeColor: "#FFFFFF",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -109,7 +109,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{localStorage.removeItem('sf_theme');document.documentElement.removeAttribute('data-theme');}catch(e){}",
+              "try{var t=localStorage.getItem('sf_theme');if(t!=='dark'&&t!=='light'){var m=document.cookie.match(/(?:^|; )sf_theme=(dark|light)/);t=m?m[1]:'light';}document.documentElement.dataset.theme=t;localStorage.setItem('sf_theme',t);document.cookie='sf_theme='+t+';path=/;max-age=31536000;samesite=lax';}catch(e){}",
           }}
         />
         <script

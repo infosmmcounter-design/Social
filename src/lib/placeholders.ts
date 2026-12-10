@@ -1,4 +1,4 @@
-/** Category covers — black + gold yellow marketplace look. */
+/** Category covers — zinc green + charcoal marketplace look. */
 const PALETTE: Record<string, [string, string]> = {
   youtube: ["#1A1A1A", "#0A0A0A"],
   instagram: ["#222222", "#111111"],
@@ -7,9 +7,9 @@ const PALETTE: Record<string, [string, string]> = {
   x: ["#111111", "#000000"],
   telegram: ["#1F1F1F", "#0A0A0A"],
   discord: ["#242424", "#101010"],
-  other: ["#C9971A", "#8A6A10"],
-  freelance: ["#78350F", "#451A03"],
-  ai: ["#1E1B4B", "#0F0A2A"],
+  other: ["#1A9A7C", "#0E6B56"],
+  freelance: ["#0E6B56", "#0A1F1A"],
+  ai: ["#143D32", "#0A1F1A"],
 };
 
 export function listingCoverDataUrl(cat: string, title = ""): string {
@@ -22,15 +22,15 @@ export function listingCoverDataUrl(cat: string, title = ""): string {
       <stop offset="100%" stop-color="${b}"/>
     </linearGradient>
     <linearGradient id="y" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#F6E08A"/>
-      <stop offset="100%" stop-color="#C9971A"/>
+      <stop offset="0%" stop-color="#A8E6D5"/>
+      <stop offset="100%" stop-color="#24AE8F"/>
     </linearGradient>
   </defs>
   <rect width="640" height="400" fill="url(#g)"/>
-  <circle cx="540" cy="70" r="110" fill="rgba(226,185,61,0.16)"/>
-  <circle cx="60" cy="340" r="140" fill="rgba(246,224,138,0.08)"/>
+  <circle cx="540" cy="70" r="110" fill="rgba(36,174,143,0.18)"/>
+  <circle cx="60" cy="340" r="140" fill="rgba(125,222,196,0.1)"/>
   <text x="40" y="200" fill="url(#y)" font-family="system-ui,sans-serif" font-size="28" font-weight="800">${label}</text>
-  <text x="40" y="240" fill="rgba(246,224,138,0.75)" font-family="system-ui,sans-serif" font-size="16">SocialsFlip · Escrow marketplace</text>
+  <text x="40" y="240" fill="rgba(168,230,213,0.8)" font-family="system-ui,sans-serif" font-size="16">SocialsFlip · Escrow marketplace</text>
 </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -47,7 +47,7 @@ export function avatarDataUrl(name: string, verified = false): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <circle cx="64" cy="64" r="64" fill="#111"/>
   ${ring}
-  <text x="64" y="74" text-anchor="middle" fill="#F6E08A" font-family="system-ui,sans-serif" font-size="42" font-weight="800">${initials}</text>
+  <text x="64" y="74" text-anchor="middle" fill="#7DDEC4" font-family="system-ui,sans-serif" font-size="42" font-weight="800">${initials}</text>
 </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

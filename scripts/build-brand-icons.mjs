@@ -42,7 +42,8 @@ const maskable = await sharp({
     width: 512,
     height: 512,
     channels: 4,
-    background: { r: 255, g: 253, b: 248, alpha: 1 },
+    // Soft zinc-tint surface (not cream/gold)
+    background: { r: 243, g: 250, b: 247, alpha: 1 },
   },
 })
   .composite([{ input: await sharp(mark).resize(360, 360).png().toBuffer(), gravity: "centre" }])
@@ -52,10 +53,10 @@ writeFileSync("public/brand/logo-maskable.png", maskable);
 
 const ogMark = await sharp(mark).resize(360, 360).png().toBuffer();
 const ogCard = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-  <rect width="1200" height="630" fill="#fffdf8"/>
-  <rect x="24" y="24" width="1152" height="582" rx="36" fill="none" stroke="#e6c35c" stroke-width="3"/>
-  <text x="500" y="280" font-family="Arial, Helvetica, sans-serif" font-size="86" font-weight="700" fill="#17140F">Socials<tspan fill="#C9962A">Flip</tspan></text>
-  <text x="500" y="360" font-family="Arial, Helvetica, sans-serif" font-size="32" fill="#5c5346">Escrow marketplace for social accounts</text>
+  <rect width="1200" height="630" fill="#FFFFFF"/>
+  <rect x="24" y="24" width="1152" height="582" rx="36" fill="none" stroke="#24AE8F" stroke-width="3"/>
+  <text x="500" y="280" font-family="Arial, Helvetica, sans-serif" font-size="86" font-weight="700" fill="#0F1419">Socials<tspan fill="#24AE8F">Flip</tspan></text>
+  <text x="500" y="360" font-family="Arial, Helvetica, sans-serif" font-size="32" fill="#5C6B66">Escrow marketplace for social accounts</text>
 </svg>`);
 const og = await sharp(ogCard)
   .composite([{ input: ogMark, left: 90, top: 135 }])

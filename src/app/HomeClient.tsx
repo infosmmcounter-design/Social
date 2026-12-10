@@ -11,6 +11,7 @@ import { stars } from "@/lib/constants";
 import { CATEGORIES } from "@/lib/types";
 import { CATEGORY_BLURB_KEYS } from "@/lib/category-blurbs";
 import { CategoryFilters, type MonetizedFilter } from "@/components/CategoryFilters";
+import { BrandLoader } from "@/components/BrandLoader";
 import { filtersForCategory } from "@/lib/category-filters";
 import { compareListings } from "@/lib/listing-rank";
 import type { MsgKey } from "@/lib/i18n/messages";
@@ -426,16 +427,9 @@ export function HomeClient({
             />
 
             <div className="listing-grid" style={{ marginTop: 14 }}>
-              {loadingListings && !listings.length
-                ? Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="listing-skeleton" aria-hidden>
-                      <div className="sk-img" />
-                      <div className="sk-line" />
-                      <div className="sk-line short" />
-                      <div className="sk-line mid" />
-                    </div>
-                  ))
-                : null}
+              {loadingListings && !listings.length ? (
+                <BrandLoader label={t("common.loading")} />
+              ) : null}
               {!loadingListings || listings.length
                 ? filtered.map((l) => (
                     <ListingCard key={l.id} listing={l} feePct={feePct} />
@@ -454,9 +448,7 @@ export function HomeClient({
               ) : null}
             </div>
             {loadingMore ? (
-              <p className="sm mut" style={{ marginTop: 12 }}>
-                {t("listing.loadingMore")}
-              </p>
+              <BrandLoader compact label={t("listing.loadingMore")} />
             ) : null}
             {hasMore && !loadingListings && !loadingMore ? (
               <div style={{ marginTop: 12, textAlign: "center" }}>
@@ -623,14 +615,14 @@ function HeroShield() {
     <svg width="160" height="160" viewBox="0 0 64 64" fill="none" aria-hidden>
       <path
         d="M32 4 54 13v16c0 14-9 24-22 31C19 53 10 43 10 29V13L32 4Z"
-        fill="#12151D"
-        stroke="#D4AF37"
+        fill="#0A1F1A"
+        stroke="#24AE8F"
         strokeWidth="1.5"
       />
-      <circle cx="32" cy="20" r="5.2" fill="#D4AF37" />
+      <circle cx="32" cy="20" r="5.2" fill="#24AE8F" />
       <path
         d="M29.2 20.1 31 22l3.8-4.2"
-        stroke="#08090D"
+        stroke="#0A1F1A"
         strokeWidth="1.7"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -638,7 +630,7 @@ function HeroShield() {
       <g
         transform="translate(17.4 27) scale(1.22)"
         fill="none"
-        stroke="#F5D77E"
+        stroke="#7DDEC4"
         strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
