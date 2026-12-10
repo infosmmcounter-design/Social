@@ -1735,7 +1735,7 @@ a.card:hover {
 .price {
   font-weight: 700;
   font-size: 1.2rem;
-  color: #ffffff;
+  color: var(--ink);
 }
 
 label {
@@ -1743,7 +1743,7 @@ label {
   font-weight: 600;
   font-size: 0.88rem;
   margin: 12px 0 4px;
-  color: #e8ecf4;
+  color: var(--ink);
 }
 input,
 select,
@@ -2526,7 +2526,7 @@ footer.sf-footer a:hover {
   color: #3DBFA0;
 }
 .create-deal-as {
-  color: #e8ecf4;
+  color: var(--mut);
   font-weight: 600;
   line-height: 1.5;
 }
@@ -2540,7 +2540,7 @@ footer.sf-footer a:hover {
   max-width: 100%;
 }
 .create-deal-form label {
-  color: #e8ecf4;
+  color: var(--ink);
   font-weight: 700;
 }
 .seller-profile-hero {
@@ -2918,8 +2918,8 @@ footer.sf-footer a:hover {
   font: 700 0.82rem/1.25 "Plus Jakarta Sans", sans-serif;
   letter-spacing: -0.01em;
   text-align: center;
-  color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  color: var(--ink);
+  text-shadow: none;
   max-width: 92px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -2939,8 +2939,11 @@ footer.sf-footer a:hover {
     0 8px 18px rgba(36, 174, 143, 0.22);
 }
 .cat-circle.on .cat-circle-label {
-  color: #ffffff;
+  color: var(--zinc-deep);
   font-weight: 800;
+}
+html[data-theme="dark"] .cat-circle.on .cat-circle-label {
+  color: #7DDEC4;
 }
 .cat-circle.on .cat-circle-n {
   background: #24AE8F;
@@ -3188,11 +3191,11 @@ html[data-theme="dark"] .backup-code {
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
 }
 .list-form label {
-  color: #e8ecf4;
+  color: var(--ink);
 }
 .list-form .mut,
 .list-form .sm.mut {
-  color: #c9ced8;
+  color: var(--mut);
 }
 .list-step {
   margin: 18px 0 10px;
@@ -3272,11 +3275,13 @@ html[data-theme="dark"] .backup-code {
   border-radius: 16px;
   border: 2px solid #d8deea;
   background: #fff;
+  color: #0F1419;
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
 }
 .pay-choice-card b {
   font-size: 0.98rem;
+  color: #0F1419;
 }
 .pay-choice-card span {
   font-size: 0.8rem;
@@ -3298,7 +3303,16 @@ html[data-theme="dark"] .backup-code {
 .pay-choice-card.crypto:hover {
   border-color: #1A9A7C;
   background: linear-gradient(160deg, #F2FBF8, #D4F5EB);
+  color: #0F1419;
   box-shadow: 0 10px 22px rgba(26, 154, 124, 0.18);
+}
+.pay-choice-card.crypto.on b,
+.pay-choice-card.crypto:hover b {
+  color: #0F1419;
+}
+.pay-choice-card.crypto.on span,
+.pay-choice-card.crypto:hover span {
+  color: #3A4A45;
 }
 .pay-choice-card:disabled {
   opacity: 0.55;
@@ -3669,8 +3683,26 @@ html[data-theme="dark"] .backup-code {
   background:
     radial-gradient(520px 180px at 100% 0%, rgba(36, 174, 143, 0.16), transparent 55%),
     linear-gradient(180deg, #12151d, #0c0e14);
-  color: var(--ink);
-  border-color: var(--line);
+  /* Always dark chrome — force light type (theme --ink flips and broke Back / labels) */
+  color: #ffffff;
+  border-color: #2a3040;
+}
+.dep-premium label {
+  color: #e8ecf4;
+}
+.dep-premium .sm.mut,
+.dep-premium .mut {
+  color: #c9ced8;
+}
+.dep-premium .btn.o {
+  color: #ffffff;
+  border-color: #24AE8F;
+  background: transparent;
+}
+.dep-premium .btn.o:hover {
+  background: rgba(36, 174, 143, 0.14);
+  color: #7DDEC4;
+  border-color: #7DDEC4;
 }
 .dep-premium-head {
   display: flex;
@@ -4199,12 +4231,32 @@ html[data-theme="dark"] .backup-code {
     radial-gradient(420px 140px at 100% 0%, rgba(43, 196, 160, 0.18), transparent 55%),
     #fff;
   margin-bottom: 12px;
+  color: #0F1419;
+}
+.wal-balance-card .acc-kicker,
+.wal-balance-card .acc-kicker.dark {
+  color: #0E6B56;
+}
+.wal-balance-card .sm,
+.wal-balance-card .sm.mut,
+.wal-balance-card .mut {
+  color: #5C6B66 !important;
 }
 .wal-balance {
   display: block;
   font-size: 1.85rem;
   letter-spacing: -0.03em;
   margin-top: 2px;
+  color: #0F1419;
+}
+.wal-balance-actions .btn.o {
+  background: #ffffff;
+  color: #0F1419 !important;
+  border-color: #24AE8F;
+}
+.wal-balance-actions .btn.o:hover {
+  background: #E8F8F3;
+  color: #0E6B56 !important;
 }
 .wal-balance-actions {
   display: flex;
@@ -4248,14 +4300,24 @@ html[data-theme="dark"] .backup-code {
   border-radius: 14px;
   border: 1px solid #e2e7f0;
   background: #fff;
+  color: #0F1419;
 }
 .wal-row b {
   display: block;
   text-transform: capitalize;
+  color: #0F1419;
 }
-.wal-row .sm {
+.wal-row .sm,
+.wal-row .sm.mut,
+.wal-row .mut {
   display: block;
   margin-top: 2px;
+  color: #5C6B66 !important;
+}
+.wal-row .btn.o {
+  color: #0F1419 !important;
+  background: #fff;
+  border-color: #24AE8F;
 }
 .wal-row-right {
   display: flex;
@@ -6018,4 +6080,53 @@ html:not([data-theme="dark"]) .bn {
   background: rgba(255, 255, 255, 0.96);
   border-top-color: var(--line);
   color: var(--ink);
+}
+
+
+/* —— Contrast audit: no pale text on light surfaces —— */
+html:not([data-theme="dark"]) .cat-circle-label {
+  color: #0F1419;
+  text-shadow: none;
+}
+html:not([data-theme="dark"]) .cat-circle.on .cat-circle-label {
+  color: #0E6B56;
+}
+html:not([data-theme="dark"]) .price,
+html:not([data-theme="dark"]) .lc .bd2 .price,
+html:not([data-theme="dark"]) .lc h3,
+html:not([data-theme="dark"]) .card h3 {
+  color: #0F1419;
+}
+html:not([data-theme="dark"]) label {
+  color: #0F1419;
+}
+html:not([data-theme="dark"]) .list-form {
+  color: #0F1419;
+}
+html:not([data-theme="dark"]) .list-form label {
+  color: #0F1419;
+}
+html:not([data-theme="dark"]) .seller-mine-actions .btn.o {
+  color: #0F1419;
+  background: #fff;
+  border-color: #24AE8F;
+}
+html:not([data-theme="dark"]) .seller-mine-actions .btn.d {
+  color: #fff;
+  background: var(--bad);
+}
+/* White cards nested in dark wallet/deposit chrome */
+.dep-premium .wal-balance-card,
+.dep-premium .wal-row,
+.dep-premium .pay-choice-card,
+.dep-premium .pay-wallet-confirm {
+  color: #0F1419;
+}
+.dep-premium .pay-choice-card.wallet.on,
+.dep-premium .pay-choice-card.wallet:hover {
+  color: #f7efd6;
+}
+.dep-premium .pay-choice-card.wallet.on b,
+.dep-premium .pay-choice-card.wallet:hover b {
+  color: #f7efd6;
 }
