@@ -623,14 +623,14 @@ function HeroShield() {
     <svg width="160" height="160" viewBox="0 0 64 64" fill="none" aria-hidden>
       <path
         d="M32 4 54 13v16c0 14-9 24-22 31C19 53 10 43 10 29V13L32 4Z"
-        fill="#12151D"
-        stroke="#D4AF37"
+        fill="#0A1F1A"
+        stroke="#24AE8F"
         strokeWidth="1.5"
       />
-      <circle cx="32" cy="20" r="5.2" fill="#D4AF37" />
+      <circle cx="32" cy="20" r="5.2" fill="#24AE8F" />
       <path
         d="M29.2 20.1 31 22l3.8-4.2"
-        stroke="#08090D"
+        stroke="#0A1F1A"
         strokeWidth="1.7"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -638,7 +638,7 @@ function HeroShield() {
       <g
         transform="translate(17.4 27) scale(1.22)"
         fill="none"
-        stroke="#F5D77E"
+        stroke="#7DDEC4"
         strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"

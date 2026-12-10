@@ -178,16 +178,20 @@ nav.sf-nav {
   font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: #d8dbe3;
+  color: var(--mut);
   background: transparent;
   border: 0;
   box-shadow: none;
 }
 .nav-box a:hover {
-  background: var(--s2);
+  background: var(--zinc-tint);
   border-color: transparent;
-  color: var(--yellow-light);
+  color: var(--zinc-deep);
   box-shadow: none;
+}
+html[data-theme="dark"] .nav-box a:hover {
+  background: var(--s2);
+  color: var(--yellow-light);
 }
 .nav-box-lux {
   display: none;
@@ -5965,21 +5969,30 @@ html[dir="rtl"] .brand-word span::after {
 .escrow-support-hero h2,
 .escrow-support-hero p { color: #F2FBF8; }
 
-/* Light-mode hero copy contrast (was white-on-dark) */
-html:not([data-theme="dark"]) .hero h1,
-html:not([data-theme="dark"]) .hero-lux h1 {
-  color: var(--ink);
+/* Hero stays dark zinc artwork in both themes — keep light type on the band */
+.home-hero-band .hero h1,
+.home-hero-band .hero-lux h1 {
+  color: #ffffff;
 }
-html:not([data-theme="dark"]) .hero-sub {
-  color: var(--mut);
+.home-hero-band .hero-sub {
+  color: #d7e8e2;
 }
-html:not([data-theme="dark"]) .hero-lux .mut,
-html:not([data-theme="dark"]) .hero .mut {
-  color: var(--mut);
+.home-hero-band .hero-kicker {
+  color: #7DDEC4;
 }
 html:not([data-theme="dark"]) .lc .star,
 html:not([data-theme="dark"]) .lc-stars {
   color: var(--zinc);
+}
+/* Light pages outside the hero band use charcoal type */
+html:not([data-theme="dark"]) .home-hero-band {
+  background-color: #08090d;
+  background-image: url("/themes/zinc-green-bg-desktop.webp");
+}
+@media (max-width: 720px) {
+  html:not([data-theme="dark"]) .home-hero-band {
+    background-image: url("/themes/zinc-green-bg-mobile.webp");
+  }
 }
 
 /* Bottom nav / dock keep readable in light */

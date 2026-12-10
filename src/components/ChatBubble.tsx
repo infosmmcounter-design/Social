@@ -34,14 +34,14 @@ function EscrowShield({ size = 28 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden>
       <path
         d="M32 2.2 56 12.6v17.2c0 15.2-9.6 26.2-24 33.2C17.6 56 8 45 8 29.8V12.6L32 2.2Z"
-        fill="#17140F"
+        fill="#0A1F1A"
       />
       <path
         d="M32 5.2 52.6 14.2v14.8c0 13.2-8.2 23-20.6 29.2C19.6 52 11.4 42.2 11.4 29V14.2L32 5.2Z"
-        stroke="#D4AF37"
+        stroke="#24AE8F"
         strokeWidth="1.6"
       />
-      <circle cx="32" cy="22" r="7" fill="#D4AF37" />
+      <circle cx="32" cy="22" r="7" fill="#24AE8F" />
       <path
         d="M28.6 22.1 31 24.6 35.8 19.4"
         stroke="#0A1F1A"
@@ -51,7 +51,7 @@ function EscrowShield({ size = 28 }: { size?: number }) {
       />
       <path
         d="M22 36h20M26 42h12"
-        stroke="#F5D77E"
+        stroke="#7DDEC4"
         strokeWidth="2"
         strokeLinecap="round"
       />
