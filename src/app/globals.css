@@ -2546,6 +2546,37 @@ footer.sf-footer a:hover {
   color: var(--mut);
   letter-spacing: 0.01em;
 }
+
+.listing-pager {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--s);
+}
+.listing-pager-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.listing-pager-status {
+  margin: 0;
+  color: #0E6B56;
+  font-weight: 600;
+}
+.listing-pager-btns {
+  display: inline-flex;
+  gap: 8px;
+}
+.listing-pager .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 @keyframes sfBrandSpin {
   to {
     transform: rotate(360deg);

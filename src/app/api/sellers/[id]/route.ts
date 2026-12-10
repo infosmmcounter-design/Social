@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readStore, publicUser, publicListing } from "@/lib/db";
+import { readStore, publicUser, publicListing, isDummySeller } from "@/lib/db";
 import { localeFromRequest } from "@/lib/i18n/api-locale";
 import { localizeListing, localizeSeller } from "@/lib/i18n/content";
 import { compareListings } from "@/lib/listing-rank";
@@ -14,7 +14,7 @@ export async function GET(
   const seller = store.users.find(
     (u) => u.id === Number(id) && (u.role === "seller" || u.official)
   );
-  if (!seller || !seller.active)
+  if (!seller || !seller.active || isDummySeller(seller))
     return NextResponse.json({ error: "Seller not found" }, { status: 404 });
 
   const sellerCard = {

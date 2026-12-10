@@ -654,5 +654,9 @@
   "home.categories": "Categories",
   "home.escrowLock": "Funds locked until you confirm",
   "home.escrowUsdt": "Pay with USDT (TRC20 / BEP20)",
-  "home.escrowSupport": "Escrow support in every deal"
+  "home.escrowSupport": "Escrow support in every deal",
+  "listing.prevPage": "上一页",
+  "listing.nextPage": "下一页",
+  "listing.pageOf": "第 {page} / {pages} 页",
+  "listing.pageSize": "每页"
 }

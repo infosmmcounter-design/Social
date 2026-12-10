@@ -1,15 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from "react";
+import { useEffect, useMemo, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { ListingCard } from "@/components/ListingCard";
 import { useLang } from "@/components/LanguageProvider";
+import { BrandLoader } from "@/components/BrandLoader";
 import { api } from "@/lib/api";
 import { CATEGORIES } from "@/lib/types";
 import { CategoryFilters, type MonetizedFilter } from "@/components/CategoryFilters";
-import { BrandLoader } from "@/components/BrandLoader";
 import { filtersForCategory } from "@/lib/category-filters";
 import { compareListings } from "@/lib/listing-rank";
+import {
+  DEFAULT_LISTING_PAGE_SIZE,
+  LISTING_PAGE_SIZES,
+  type ListingPageSize,
+} from "@/lib/listing-page-size";
 import type { MsgKey } from "@/lib/i18n/messages";
 
 type Listing = {
@@ -38,8 +43,6 @@ type Listing = {
   } | null;
 };
 
-const PAGE = 12;
-
 function ListingsInner() {
   const sp = useSearchParams();
   const { t, locale } = useLang();
@@ -53,11 +56,9 @@ function ListingsInner() {
   const [maxPrice, setMaxPrice] = useState("");
   const [minAudience, setMinAudience] = useState("");
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
-  const loadingMoreRef = useRef(false);
-  const listingsLenRef = useRef(0);
-  listingsLenRef.current = listings.length;
+  const [pageSize, setPageSize] = useState<ListingPageSize>(DEFAULT_LISTING_PAGE_SIZE);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
     api<{ fee?: number }>("/api/settings/public")
@@ -68,6 +69,10 @@ function ListingsInner() {
   }, []);
 
   useEffect(() => {
+    setPage(1);
+  }, [q, cat, sort, locale, pageSize]);
+
+  useEffect(() => {
     let cancelled = false;
     const params = new URLSearchParams();
     if (q) params.set("q", q);
@@ -75,63 +80,33 @@ function ListingsInner() {
     if (sort) params.set("sort", sort);
     params.set("lang", locale);
     params.set("lite", "1");
-    params.set("limit", String(PAGE));
-    params.set("offset", "0");
+    params.set("limit", String(pageSize));
+    params.set("offset", String((page - 1) * pageSize));
     setLoading(true);
-    setHasMore(false);
-    loadingMoreRef.current = false;
-    api<{ listings: Listing[]; hasMore?: boolean }>(`/api/listings?${params}`)
+    setListings([]);
+    api<{ listings: Listing[]; hasMore?: boolean; total?: number }>(
+      `/api/listings?${params}`
+    )
       .then((d) => {
         if (cancelled) return;
         setListings(d.listings || []);
-        setHasMore(!!d.hasMore);
+        setTotal(
+          typeof d.total === "number"
+            ? d.total
+            : (d.listings || []).length + (page - 1) * pageSize
+        );
         setLoading(false);
       })
       .catch(() => {
         if (cancelled) return;
         setListings([]);
-        setHasMore(false);
+        setTotal(0);
         setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [q, cat, sort, locale]);
-
-  const loadMoreListings = useCallback(() => {
-    if (!hasMore || loading || loadingMoreRef.current) return;
-    loadingMoreRef.current = true;
-    setLoadingMore(true);
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    if (cat) params.set("cat", cat);
-    if (sort) params.set("sort", sort);
-    params.set("lang", locale);
-    params.set("lite", "1");
-    params.set("limit", String(PAGE));
-    params.set("offset", String(listingsLenRef.current));
-    api<{ listings: Listing[]; hasMore?: boolean }>(`/api/listings?${params}`)
-      .then((d) => {
-        setListings((prev) => {
-          const seen = new Set(prev.map((l) => l.id));
-          return [...prev, ...(d.listings || []).filter((l) => !seen.has(l.id))];
-        });
-        setHasMore(!!d.hasMore);
-      })
-      .catch(() => {
-        setHasMore(false);
-      })
-      .finally(() => {
-        loadingMoreRef.current = false;
-        setLoadingMore(false);
-      });
-  }, [hasMore, loading, q, cat, sort, locale]);
-
-  useEffect(() => {
-    if (!hasMore || loading || loadingMoreRef.current) return;
-    const timer = window.setTimeout(() => loadMoreListings(), 80);
-    return () => window.clearTimeout(timer);
-  }, [hasMore, loading, listings.length, q, cat, sort, locale, loadMoreListings]);
+  }, [q, cat, sort, locale, page, pageSize]);
 
   const shown = useMemo(() => {
     const spec = filtersForCategory(cat);
@@ -164,6 +139,8 @@ function ListingsInner() {
     if (cat) return t(`cat.${cat}` as MsgKey);
     return t("home.listings");
   }, [cat, t]);
+
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
 
   return (
     <section className="sec">
@@ -205,26 +182,64 @@ function ListingsInner() {
         onMinAudience={setMinAudience}
       />
       <div className="listing-grid" style={{ marginTop: 16 }}>
-        {shown.map((l) => (
-          <ListingCard key={l.id} listing={l} feePct={feePct} />
-        ))}
-        {loading && !shown.length ? (
-          <BrandLoader label={t("common.loading")} />
+        {loading ? (
+          <div style={{ gridColumn: "1 / -1" }}>
+            <BrandLoader label={t("common.loading")} />
+          </div>
         ) : null}
+        {!loading
+          ? shown.map((l) => (
+              <ListingCard key={l.id} listing={l} feePct={feePct} />
+            ))
+          : null}
         {!loading && !shown.length ? (
           <p className="mut" style={{ gridColumn: "1 / -1" }}>
             {t("home.noListings")}
           </p>
         ) : null}
       </div>
-      {loadingMore ? (
-        <BrandLoader compact label={t("listing.loadingMore")} />
-      ) : null}
-      {hasMore && !loading && !loadingMore ? (
-        <div style={{ marginTop: 12, textAlign: "center" }}>
-          <button type="button" className="btn s" onClick={loadMoreListings}>
-            {t("listing.loadMore")}
-          </button>
+      {!loading && total > 0 ? (
+        <div className="listing-pager" role="navigation" aria-label="Listings pages">
+          <label className="listing-pager-size">
+            <span className="sm mut">{t("listing.pageSize")}</span>
+            <select
+              className="sort-select"
+              value={pageSize}
+              onChange={(e) =>
+                setPageSize(Number(e.target.value) as ListingPageSize)
+              }
+              aria-label={t("listing.pageSize")}
+            >
+              {LISTING_PAGE_SIZES.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="sm mut listing-pager-status">
+            {t("listing.pageOf")
+              .replace("{page}", String(page))
+              .replace("{pages}", String(pageCount))}
+          </p>
+          <div className="listing-pager-btns">
+            <button
+              type="button"
+              className="btn s o"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              {t("listing.prevPage")}
+            </button>
+            <button
+              type="button"
+              className="btn s"
+              disabled={page * pageSize >= total}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              {t("listing.nextPage")}
+            </button>
+          </div>
         </div>
       ) : null}
     </section>
@@ -236,9 +251,9 @@ export default function ListingsPage() {
   return (
     <Suspense
       fallback={
-        <section className="sec">
+        <div className="sec">
           <BrandLoader label={t("common.loading")} />
-        </section>
+        </div>
       }
     >
       <ListingsInner />

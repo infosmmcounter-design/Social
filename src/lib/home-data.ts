@@ -1,4 +1,9 @@
-import { readStore, publicListing, publicSellerCard } from "@/lib/db";
+import {
+  readStore,
+  publicListing,
+  publicSellerCard,
+  isDummySeller,
+} from "@/lib/db";
 import { localizeListing, localizeSeller } from "@/lib/i18n/content";
 import type { LocaleCode } from "@/lib/i18n/locales";
 
@@ -15,31 +20,34 @@ export type TrustStats = {
   liveListings: number;
 };
 
-export async function getHomeListings(locale: LocaleCode = "en") {
-  const store = await readStore();
-  const list = store.listings
-    .filter((l) => l.listed && l.status === "approved")
-    .sort((a, b) => b.id - a.id)
-    .slice(0, 12);
-  const sellers = Object.fromEntries(
-    store.users.map((u) => [u.id, localizeSeller(publicSellerCard(u), locale)])
+function publicSellerIds(store: Awaited<ReturnType<typeof readStore>>) {
+  return new Set(
+    store.users.filter((u) => !isDummySeller(u)).map((u) => u.id)
   );
-  return list.map((l) => ({
-    ...localizeListing(publicListing(l, false, { lite: true }), locale),
-    seller: sellers[l.sellerId] || null,
-  }));
+}
+
+/** Homepage must not SSR seed/dummy cards — client shows BrandLoader until API. */
+export async function getHomeListings(_locale: LocaleCode = "en") {
+  return [] as HomeListing[];
 }
 
 export async function getHomeSellers(locale: LocaleCode = "en") {
   const store = await readStore();
+  const allowed = publicSellerIds(store);
   const counts = new Map<number, number>();
   for (const l of store.listings) {
+    if (!allowed.has(l.sellerId)) continue;
     if (l.listed && l.status === "approved") {
       counts.set(l.sellerId, (counts.get(l.sellerId) || 0) + 1);
     }
   }
   return store.users
-    .filter((u) => (u.role === "seller" || u.role === "admin") && u.active !== false)
+    .filter(
+      (u) =>
+        !isDummySeller(u) &&
+        (u.role === "seller" || u.role === "admin") &&
+        u.active !== false
+    )
     .map((u) => ({
       ...localizeSeller(publicSellerCard(u), locale),
       listingCount: counts.get(u.id) || 0,
@@ -50,6 +58,7 @@ export async function getHomeSellers(locale: LocaleCode = "en") {
 
 export async function getTrustStats(): Promise<TrustStats> {
   const store = await readStore();
+  const allowed = publicSellerIds(store);
   const done = store.orders.filter(
     (o) => o.status === "completed" || o.status === "release_requested"
   );
@@ -72,8 +81,12 @@ export async function getTrustStats(): Promise<TrustStats> {
     protectedUsdt: Math.round(protectedUsdt),
     feePercent: Number(store.settings.fee || 5),
     disputeDays: Number(store.settings.escrowHoldDays || 7),
-    verifiedSellers: store.users.filter((u) => u.verified && u.role !== "buyer").length,
-    liveListings: store.listings.filter((l) => l.listed && l.status === "approved")
-      .length,
+    verifiedSellers: store.users.filter(
+      (u) => !isDummySeller(u) && u.verified && u.role !== "buyer"
+    ).length,
+    liveListings: store.listings.filter(
+      (l) =>
+        allowed.has(l.sellerId) && l.listed && l.status === "approved"
+    ).length,
   };
 }
