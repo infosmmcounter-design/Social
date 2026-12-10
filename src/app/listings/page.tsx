@@ -7,6 +7,7 @@ import { useLang } from "@/components/LanguageProvider";
 import { api } from "@/lib/api";
 import { CATEGORIES } from "@/lib/types";
 import { CategoryFilters, type MonetizedFilter } from "@/components/CategoryFilters";
+import { BrandLoader } from "@/components/BrandLoader";
 import { filtersForCategory } from "@/lib/category-filters";
 import { compareListings } from "@/lib/listing-rank";
 import type { MsgKey } from "@/lib/i18n/messages";
@@ -208,9 +209,7 @@ function ListingsInner() {
           <ListingCard key={l.id} listing={l} feePct={feePct} />
         ))}
         {loading && !shown.length ? (
-          <p className="mut" style={{ gridColumn: "1 / -1" }}>
-            {t("common.loading")}
-          </p>
+          <BrandLoader label={t("common.loading")} />
         ) : null}
         {!loading && !shown.length ? (
           <p className="mut" style={{ gridColumn: "1 / -1" }}>
@@ -219,9 +218,7 @@ function ListingsInner() {
         ) : null}
       </div>
       {loadingMore ? (
-        <p className="sm mut" style={{ marginTop: 12 }}>
-          {t("listing.loadingMore")}
-        </p>
+        <BrandLoader compact label={t("listing.loadingMore")} />
       ) : null}
       {hasMore && !loading && !loadingMore ? (
         <div style={{ marginTop: 12, textAlign: "center" }}>
@@ -237,7 +234,13 @@ function ListingsInner() {
 export default function ListingsPage() {
   const { t } = useLang();
   return (
-    <Suspense fallback={<p className="sec mut">{t("common.loading")}</p>}>
+    <Suspense
+      fallback={
+        <section className="sec">
+          <BrandLoader label={t("common.loading")} />
+        </section>
+      }
+    >
       <ListingsInner />
     </Suspense>
   );

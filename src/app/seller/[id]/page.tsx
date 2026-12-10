@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { ListingCard } from "@/components/ListingCard";
+import { BrandLoader } from "@/components/BrandLoader";
 import { VerifiedTick } from "@/components/VerifiedTick";
 import { StartSellerChat } from "@/components/StartSellerChat";
 import { CatIcon } from "@/components/Icons";
@@ -107,7 +108,13 @@ export default function SellerProfilePage() {
     }
   }
 
-  if (!data) return <p className="sec mut">{t("common.loading")}</p>;
+  if (!data) {
+    return (
+      <section className="sec">
+        <BrandLoader label={t("common.loading")} />
+      </section>
+    );
+  }
   const s = data.seller;
   const sellerReviews = data.reviews.filter(
     (r) => (r.about || "seller") === "seller"

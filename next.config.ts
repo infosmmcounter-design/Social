@@ -10,3 +10,8 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+// Optional local Workers runtime for `next dev` when using OpenNext.
+void import("@opennextjs/cloudflare").then((m) =>
+  m.initOpenNextCloudflareForDev()
+);

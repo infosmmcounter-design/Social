@@ -11,6 +11,7 @@ import { stars } from "@/lib/constants";
 import { CATEGORIES } from "@/lib/types";
 import { CATEGORY_BLURB_KEYS } from "@/lib/category-blurbs";
 import { CategoryFilters, type MonetizedFilter } from "@/components/CategoryFilters";
+import { BrandLoader } from "@/components/BrandLoader";
 import { filtersForCategory } from "@/lib/category-filters";
 import { compareListings } from "@/lib/listing-rank";
 import type { MsgKey } from "@/lib/i18n/messages";
@@ -426,16 +427,9 @@ export function HomeClient({
             />
 
             <div className="listing-grid" style={{ marginTop: 14 }}>
-              {loadingListings && !listings.length
-                ? Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="listing-skeleton" aria-hidden>
-                      <div className="sk-img" />
-                      <div className="sk-line" />
-                      <div className="sk-line short" />
-                      <div className="sk-line mid" />
-                    </div>
-                  ))
-                : null}
+              {loadingListings && !listings.length ? (
+                <BrandLoader label={t("common.loading")} />
+              ) : null}
               {!loadingListings || listings.length
                 ? filtered.map((l) => (
                     <ListingCard key={l.id} listing={l} feePct={feePct} />
@@ -454,9 +448,7 @@ export function HomeClient({
               ) : null}
             </div>
             {loadingMore ? (
-              <p className="sm mut" style={{ marginTop: 12 }}>
-                {t("listing.loadingMore")}
-              </p>
+              <BrandLoader compact label={t("listing.loadingMore")} />
             ) : null}
             {hasMore && !loadingListings && !loadingMore ? (
               <div style={{ marginTop: 12, textAlign: "center" }}>
