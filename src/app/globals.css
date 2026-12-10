@@ -1386,13 +1386,19 @@ a.btn.buy-go:disabled {
     0 0 0 1px rgba(36, 174, 143, 0.35),
     0 6px 18px var(--gold-glow);
 }
-.hero-explore {
+.hero-explore,
+.btn.o.hero-explore {
   width: auto;
   font-weight: 700;
   background: transparent;
   border: 1px solid #24AE8F;
-  color: #7DDEC4;
+  color: #E8F8F3;
   box-shadow: 0 0 0 1px rgba(36, 174, 143, 0.2), 0 4px 14px rgba(36, 174, 143, 0.12);
+}
+.btn.o.hero-explore:hover {
+  background: rgba(36, 174, 143, 0.16);
+  color: #FFFFFF;
+  border-color: #7DDEC4;
 }
 .lang-switch {
   position: relative;
@@ -2308,12 +2314,24 @@ footer.sf-footer {
   border-top: 1px solid var(--line);
   margin-top: 48px;
   padding: 40px 0 110px;
-  color: var(--mut);
+  color: #c9ced8;
   font-size: 0.86rem;
   background: #08090d;
 }
 footer.sf-footer .footer-brand .brand {
   margin-bottom: 8px;
+}
+footer.sf-footer .brand-word {
+  color: #ffffff;
+}
+footer.sf-footer .brand-word span {
+  color: #24AE8F;
+}
+footer.sf-footer a {
+  color: #c9ced8;
+}
+footer.sf-footer a:hover {
+  color: #7DDEC4;
 }
 .footer-grid {
   display: flex;
