@@ -44,7 +44,7 @@ function EscrowShield({ size = 28 }: { size?: number }) {
       <circle cx="32" cy="22" r="7" fill="#D4AF37" />
       <path
         d="M28.6 22.1 31 24.6 35.8 19.4"
-        stroke="#1A1408"
+        stroke="#0A1F1A"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"

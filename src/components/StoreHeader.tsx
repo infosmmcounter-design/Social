@@ -4,6 +4,7 @@ import { useAuth } from "./AuthProvider";
 import { BrandLogo } from "./BrandLogo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { NotificationBell } from "./NotificationBell";
+import { ThemeToggle } from "./ThemeToggle";
 import { useLang } from "./LanguageProvider";
 import { LocaleLink as Link } from "./LocaleLink";
 
@@ -25,7 +26,10 @@ export function StoreHeader() {
             <Link href="/help">{t("nav.help")}</Link>
           </div>
           <span className="sp" />
-          <NotificationBell />
+          <div className="nav-utils" aria-label={t("nav.siteControls")}>
+            <NotificationBell />
+            <ThemeToggle />
+          </div>
           <div className="nav-actions">
             <Link className="nav-chip nav-chip-deal" href="/create-deal">
               {t("nav.createDeal")}
