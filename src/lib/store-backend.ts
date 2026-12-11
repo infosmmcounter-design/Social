@@ -1,31 +1,40 @@
 import { promises as fs } from "fs";
 import path from "path";
-import { neon } from "@neondatabase/serverless";
+import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import type { StoreData } from "./types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const STORE_PATH = path.join(DATA_DIR, "store.json");
 const KEY = "sf_store";
 
+let pgReady = false;
+let sqlClient: NeonQueryFunction<false, false> | null = null;
+
 function hasDatabase() {
   return !!process.env.DATABASE_URL;
 }
 
-async function ensurePgTable() {
-  const sql = neon(process.env.DATABASE_URL!);
-  await sql`
-    CREATE TABLE IF NOT EXISTS sf_kv (
-      key text PRIMARY KEY,
-      value jsonb NOT NULL,
-      updated_at timestamptz NOT NULL DEFAULT now()
-    )
-  `;
-  return sql;
+/** Shared Neon client + one-time DDL for all sf_kv readers/writers. */
+export async function getKvSql() {
+  if (!sqlClient) {
+    sqlClient = neon(process.env.DATABASE_URL!);
+  }
+  if (!pgReady) {
+    await sqlClient`
+      CREATE TABLE IF NOT EXISTS sf_kv (
+        key text PRIMARY KEY,
+        value jsonb NOT NULL,
+        updated_at timestamptz NOT NULL DEFAULT now()
+      )
+    `;
+    pgReady = true;
+  }
+  return sqlClient;
 }
 
 export async function loadRawStore(): Promise<StoreData | null> {
   if (hasDatabase()) {
-    const sql = await ensurePgTable();
+    const sql = await getKvSql();
     const rows = await sql`SELECT value FROM sf_kv WHERE key = ${KEY} LIMIT 1`;
     if (!rows.length) return null;
     return rows[0].value as StoreData;
@@ -59,7 +68,7 @@ export function friendlyStoreError(e: unknown): string {
 export async function saveRawStore(data: StoreData): Promise<void> {
   if (hasDatabase()) {
     try {
-      const sql = await ensurePgTable();
+      const sql = await getKvSql();
       // neon serializes plain objects into jsonb
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const value = data as any;
@@ -84,4 +93,13 @@ export async function saveRawStore(data: StoreData): Promise<void> {
 
 export function persistenceMode(): "postgres" | "file" {
   return hasDatabase() ? "postgres" : "file";
+}
+
+/** Approx jsonb payload size (UTF-16 code units ≈ bytes for ASCII-heavy JSON). */
+export function estimateStoreBytes(data: StoreData): number {
+  try {
+    return JSON.stringify(data).length;
+  } catch {
+    return -1;
+  }
 }

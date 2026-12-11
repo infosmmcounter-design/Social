@@ -1,4 +1,5 @@
-import type { InquiryThread, Order, StoreData } from "./types";
+import type { InquiryThread, Order, StoreData, User } from "./types";
+import { listingCoverPath, sellerAvatarFeedUrl } from "./db";
 
 export type InboxSource = "inquiry" | "deal";
 
@@ -12,8 +13,15 @@ export type InboxRow = {
   updatedAt: string;
   unread: number;
   sellerName: string;
+  sellerUsername: string;
+  sellerVerified: boolean;
+  sellerAvatarUrl: string;
   buyerName: string;
   buyerEmail: string;
+  listingId: number | null;
+  listingTitle: string;
+  listingThumb: string;
+  buyingLabel: string;
 };
 
 type Viewer = { id: number; role: string; email: string } | null;
@@ -84,51 +92,112 @@ function canSeeOrder(order: Order, user: Viewer, email: string) {
   return false;
 }
 
+function sellerMeta(users: Map<number, User>, sellerId: number) {
+  const u = users.get(sellerId);
+  if (!u) {
+    return {
+      name: "Seller",
+      username: "",
+      verified: false,
+      avatarUrl: "",
+    };
+  }
+  return {
+    name: u.name || "Seller",
+    username: u.username || "",
+    verified: !!u.verified,
+    avatarUrl: sellerAvatarFeedUrl(u),
+  };
+}
+
+function listingMeta(
+  store: StoreData,
+  listingId: number | null | undefined,
+  fallbackTitle = ""
+) {
+  if (!listingId) {
+    return { id: null as number | null, title: fallbackTitle, thumb: "" };
+  }
+  const listing = store.listings.find((l) => l.id === listingId);
+  if (!listing) {
+    return { id: listingId, title: fallbackTitle, thumb: "" };
+  }
+  return {
+    id: listing.id,
+    title: listing.title || fallbackTitle,
+    thumb: listingCoverPath(listing),
+  };
+}
+
 export function buildInbox(store: StoreData, user: Viewer, email = ""): InboxRow[] {
   const mail = email.trim().toLowerCase();
   const key = seenKey(user, mail);
-  const names = new Map(store.users.map((u) => [u.id, u.name]));
+  const users = new Map(store.users.map((u) => [u.id, u]));
   const rows: InboxRow[] = [];
 
   for (const thread of store.inquiries || []) {
     if (!canSeeInquiry(thread, user, mail)) continue;
     const kind = thread.kind || "seller";
-    const sellerName =
-      kind === "escrow" ? "SocialsFlip Escrow" : names.get(thread.sellerId) || "Seller";
+    const seller =
+      kind === "escrow"
+        ? {
+            name: "SocialsFlip Escrow",
+            username: "escrow",
+            verified: true,
+            avatarUrl: "",
+          }
+        : sellerMeta(users, thread.sellerId);
     const side = viewerSide(user, mail, thread.buyerId, thread.buyerEmail, thread.sellerId);
     const last = thread.msgs[thread.msgs.length - 1];
+    const listing = listingMeta(store, thread.listingId, thread.subject || "");
+    const peerName = side === "seller" ? thread.buyerName || "Buyer" : seller.name;
     rows.push({
       source: "inquiry",
       id: thread.id,
       kind: kind === "escrow" ? "escrow" : "seller",
-      title: side === "seller" ? thread.buyerName || "Buyer" : sellerName,
+      title: peerName,
       subject: thread.subject,
       preview: last?.text || thread.subject,
       updatedAt: last?.createdAt || thread.updatedAt || thread.createdAt,
       unread: unreadCount(thread.msgs, thread.seen, key, side),
-      sellerName,
+      sellerName: seller.name,
+      sellerUsername: seller.username,
+      sellerVerified: seller.verified,
+      sellerAvatarUrl: seller.avatarUrl,
       buyerName: thread.buyerName,
       buyerEmail: thread.buyerEmail,
+      listingId: listing.id,
+      listingTitle: listing.title,
+      listingThumb: listing.thumb,
+      buyingLabel: listing.title || thread.subject || "",
     });
   }
 
   for (const order of store.orders || []) {
     if (!canSeeOrder(order, user, mail)) continue;
-    const sellerName = names.get(order.sellerId) || "Seller";
+    const seller = sellerMeta(users, order.sellerId);
     const side = viewerSide(user, mail, order.buyerId, order.buyerEmail, order.sellerId);
     const last = order.msgs[order.msgs.length - 1];
+    const listing = listingMeta(store, order.listingId, order.title || "");
     rows.push({
       source: "deal",
       id: order.id,
       kind: "deal",
-      title: side === "seller" ? order.buyerName || "Buyer" : sellerName,
+      title: side === "seller" ? order.buyerName || "Buyer" : seller.name,
       subject: `Deal #${order.id} · ${order.title}`,
       preview: last?.text || order.title,
       updatedAt: last?.createdAt || order.createdAt,
       unread: unreadCount(order.msgs, order.seen, key, side),
-      sellerName,
+      sellerName: seller.name,
+      sellerUsername: seller.username,
+      sellerVerified: seller.verified,
+      sellerAvatarUrl: seller.avatarUrl,
       buyerName: order.buyerName,
       buyerEmail: order.buyerEmail,
+      listingId: listing.id,
+      listingTitle: listing.title,
+      listingThumb: listing.thumb,
+      buyingLabel: listing.title || order.title || "",
     });
   }
 

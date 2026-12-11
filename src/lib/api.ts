@@ -29,6 +29,9 @@ export async function api<T = unknown>(
         "Host password protection is blocking the API. Turn off visitor access, then retry."
       );
     }
+    if (res.status === 503 || res.status === 502 || /exceeded resource limits|1102/i.test(raw)) {
+      throw new Error("Server is busy — please retry in a moment.");
+    }
     throw new Error(`Server returned non-JSON (HTTP ${res.status}).`);
   }
   if (!res.ok) {
