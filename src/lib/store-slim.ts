@@ -1,5 +1,6 @@
 import type { StoreData } from "./types";
 import {
+  loadListingCover,
   saveListingCover,
   saveListingGallery,
   STORED_COVER_MARKER,
@@ -19,6 +20,7 @@ function isHeavyRasterDataUrl(value: string | undefined | null): value is string
 /**
  * Move a few inline listing photos out of the monolith per request.
  * Budget keeps a single Worker invocation under CPU limits (error 1102).
+ * If the cover blob already exists, only clear the inline data URL (cheap).
  */
 export async function slimInlineListingMedia(
   data: StoreData,
@@ -32,7 +34,10 @@ export async function slimInlineListingMedia(
     const img = (listing.img || "").trim();
     if (isHeavyRasterDataUrl(img)) {
       try {
-        await saveListingCover(listing.id, img);
+        const existing = await loadListingCover(listing.id);
+        if (!existing) {
+          await saveListingCover(listing.id, img);
+        }
         listing.img = STORED_COVER_MARKER;
         listing.updatedAt = new Date().toISOString();
         changed = true;
