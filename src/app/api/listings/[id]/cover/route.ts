@@ -28,6 +28,26 @@ export async function GET(
   // Prefer dedicated cover blob (keeps main store small).
   const stored = await loadListingCover(listingId);
   if (stored) {
+    const inline = (listing.img || "").trim();
+    // Cover bytes already externalized — clear leftover inline data URLs so the
+    // monolith stops costing Worker CPU on every store parse.
+    if (
+      inline.startsWith("data:image/") &&
+      !inline.startsWith("data:image/svg") &&
+      inline.length >= 4000
+    ) {
+      try {
+        await updateStore((data) => {
+          const row = data.listings.find((l) => l.id === listingId);
+          if (row && (row.img || "").startsWith("data:image/")) {
+            row.img = STORED_COVER_MARKER;
+            row.updatedAt = new Date().toISOString();
+          }
+        }, { slimBudget: 8 });
+      } catch {
+        /* still serve the stored blob */
+      }
+    }
     const bytes = new Uint8Array(stored.body);
     return new NextResponse(bytes, {
       status: 200,
