@@ -1,6 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
-import { neon } from "@neondatabase/serverless";
+import { getKvSql } from "./store-backend";
 
 const DATA_DIR = path.join(process.cwd(), "data", "covers");
 
@@ -27,15 +27,7 @@ export function listingGalleryPath(listingId: number, slot: number, version?: st
 }
 
 async function ensurePgTable() {
-  const sql = neon(process.env.DATABASE_URL!);
-  await sql`
-    CREATE TABLE IF NOT EXISTS sf_kv (
-      key text PRIMARY KEY,
-      value jsonb NOT NULL,
-      updated_at timestamptz NOT NULL DEFAULT now()
-    )
-  `;
-  return sql;
+  return getKvSql();
 }
 
 export function parseListingDataUrl(

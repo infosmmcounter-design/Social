@@ -9,8 +9,14 @@ import type {
   DealStatus,
 } from "./types";
 import { DEFAULT_CRYPTO_WALLETS, isFreelanceCategory } from "./types";
-import { loadRawStore, saveRawStore, persistenceMode } from "./store-backend";
+import {
+  loadRawStore,
+  saveRawStore,
+  persistenceMode,
+  estimateStoreBytes,
+} from "./store-backend";
 import { avatarDataUrl, listingCoverDataUrl } from "./placeholders";
+import { slimInlineListingMedia } from "./store-slim";
 
 function isFreelanceListing(l: Pick<Listing, "cat" | "listingType">): boolean {
   return (
@@ -19,6 +25,18 @@ function isFreelanceListing(l: Pick<Listing, "cat" | "listingType">): boolean {
 }
 
 let writeQueue: Promise<unknown> = Promise.resolve();
+
+/** Isolate-local cache — avoids repeat Neon fetch + normalize (Worker CPU 1102). */
+const STORE_CACHE_TTL_MS = 2_500;
+let storeCache: { data: StoreData; expiresAt: number } | null = null;
+
+export function invalidateStoreCache() {
+  storeCache = null;
+}
+
+function putStoreCache(data: StoreData) {
+  storeCache = { data, expiresAt: Date.now() + STORE_CACHE_TTL_MS };
+}
 
 async function ensureStore(): Promise<StoreData> {
   // Never invent an offline marketplace. If Postgres is configured, a missing
@@ -31,7 +49,7 @@ async function ensureStore(): Promise<StoreData> {
   return seed;
 }
 
-export { persistenceMode };
+export { persistenceMode, estimateStoreBytes };
 
 async function createSeed(): Promise<StoreData> {
   const adminHash = await bcrypt.hash("admin123", 10);
@@ -159,15 +177,22 @@ export function settleIdVerification(data: StoreData): boolean {
 }
 
 export async function readStore(): Promise<StoreData> {
+  if (storeCache && storeCache.expiresAt > Date.now()) {
+    return storeCache.data;
+  }
   const data = normalizeStore(await ensureStore());
   const needsPersist =
     purgeDummyMarketplace(data) || settleIdVerification(data);
-  if (!needsPersist) return data;
+  if (!needsPersist) {
+    putStoreCache(data);
+    return data;
+  }
   const run = writeQueue.then(async () => {
     const fresh = normalizeStore(await ensureStore());
     const dirty =
       purgeDummyMarketplace(fresh) || settleIdVerification(fresh);
     if (dirty) await saveRawStore(fresh);
+    putStoreCache(fresh);
     return fresh;
   });
   writeQueue = run.catch(() => undefined);
@@ -175,15 +200,21 @@ export async function readStore(): Promise<StoreData> {
 }
 
 export async function updateStore(
-  mutator: (data: StoreData) => void | Promise<void>
+  mutator: (data: StoreData) => void | Promise<void>,
+  opts?: { slimBudget?: number }
 ): Promise<StoreData> {
+  const slimBudget = opts?.slimBudget ?? 3;
   const run = writeQueue.then(async () => {
+    invalidateStoreCache();
     const data = normalizeStore(await ensureStore());
     purgeDummyMarketplace(data);
     await mutator(data);
     normalizeStore(data);
     purgeDummyMarketplace(data);
+    // Peel heavy inline covers off the monolith on write (budgeted).
+    if (slimBudget > 0) await slimInlineListingMedia(data, slimBudget);
     await saveRawStore(data);
+    putStoreCache(data);
     return data;
   });
   writeQueue = run.catch(() => undefined);

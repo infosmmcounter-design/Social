@@ -8,6 +8,7 @@ import { LocaleLink as Link } from "@/components/LocaleLink";
 import { StartEscrowChat } from "@/components/StartEscrowChat";
 import { InquiryChatRoom } from "@/components/InquiryChatRoom";
 import { BrandLogo } from "@/components/BrandLogo";
+import { VerifiedTick } from "@/components/VerifiedTick";
 import { useLang } from "@/components/LanguageProvider";
 import { readGuestEmail, saveGuestEmail } from "@/lib/guest-email";
 import { withLocalePrefix } from "@/lib/i18n/locale-path";
@@ -22,8 +23,15 @@ type Row = {
   updatedAt: string;
   unread: number;
   sellerName: string;
+  sellerUsername?: string;
+  sellerVerified?: boolean;
+  sellerAvatarUrl?: string;
   buyerName: string;
   buyerEmail: string;
+  listingId?: number | null;
+  listingTitle?: string;
+  listingThumb?: string;
+  buyingLabel?: string;
 };
 
 function kindLabel(kind: Row["kind"], tr: (k: import("@/lib/i18n/messages").MsgKey) => string) {
@@ -230,38 +238,66 @@ function ChatsInner() {
   function list(items: Row[], escrow = false) {
     return items.map((r) => {
       const selected = open && openKey(r) === `${open.source}:${open.id}`;
+      const isEscrow = escrow || r.kind === "escrow";
+      const displayName = isEscrow ? t("chat.withEscrow") : r.title;
+      const handle =
+        !isEscrow && r.sellerUsername
+          ? `@${r.sellerUsername}`
+          : isEscrow
+            ? "@escrow"
+            : "";
+      const buying =
+        r.buyingLabel ||
+        r.listingTitle ||
+        (r.kind === "deal" ? `Deal #${r.id}` : r.subject) ||
+        "";
+      const initial = (displayName || "?").slice(0, 1).toUpperCase();
       return (
         <Link
           key={`${r.source}-${r.id}`}
-          className={`chat-premium-row ${escrow || r.kind === "escrow" ? "escrow" : ""} ${r.unread ? "has-unread" : ""} ${selected ? "selected" : ""}`}
+          className={`chat-premium-row chat-inbox-row ${isEscrow ? "escrow" : ""} ${r.unread ? "has-unread" : ""} ${selected ? "selected" : ""}`}
           href={hrefFor(r)}
         >
           <span
-            className={`chat-premium-av ${r.kind === "escrow" ? "escrow" : r.kind === "deal" ? "deal" : ""}`}
+            className={`chat-premium-av ${isEscrow ? "escrow" : r.kind === "deal" ? "deal" : ""}`}
             aria-hidden
           >
-            {r.kind === "escrow"
-              ? "SF"
-              : r.kind === "deal"
-                ? `#${r.id}`.slice(0, 3)
-                : (r.sellerName || r.title || "?").slice(0, 1).toUpperCase()}
+            {!isEscrow && r.sellerAvatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={r.sellerAvatarUrl} alt="" />
+            ) : isEscrow ? (
+              "SF"
+            ) : (
+              initial
+            )}
           </span>
           <div className="chat-premium-main">
             <div className="chat-premium-top">
-              <b>{r.kind === "escrow" ? t("chat.withEscrow") : r.title}</b>
+              <b className="chat-inbox-name">
+                {displayName}
+                {!isEscrow && r.sellerVerified ? (
+                  <VerifiedTick size={14} />
+                ) : null}
+              </b>
               <time>{whenLabel(r.updatedAt, t("chats.justNow"))}</time>
             </div>
-            <span className="chat-premium-kind">{kindLabel(r.kind, t)}</span>
-            {r.kind === "deal" ? (
-              <small>Deal #{r.id}</small>
-            ) : r.kind !== "escrow" && r.subject ? (
-              <small>{r.subject}</small>
-            ) : null}
-            <p>{r.preview || t("chats.noMessages")}</p>
+            {handle ? <span className="chat-inbox-handle">{handle}</span> : null}
+            <p className="chat-inbox-buying">
+              <span>{t("deals.buying")}</span>
+              {buying ? ` · ${buying}` : ""}
+            </p>
+            <p className="chat-inbox-preview">{r.preview || t("chats.noMessages")}</p>
           </div>
           <div className="chat-premium-meta">
+            {r.listingThumb ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="chat-inbox-thumb" src={r.listingThumb} alt="" />
+            ) : (
+              <span className={`chat-premium-kind ${isEscrow ? "escrow" : ""}`}>
+                {kindLabel(r.kind, t)}
+              </span>
+            )}
             {r.unread > 0 ? <span className="chat-unread">{r.unread}</span> : null}
-            <span className="chat-open">{t("chats.open")}</span>
           </div>
         </Link>
       );

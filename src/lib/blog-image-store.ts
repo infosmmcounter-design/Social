@@ -1,6 +1,5 @@
 import { promises as fs } from "fs";
 import path from "path";
-import { neon } from "@neondatabase/serverless";
 import {
   parseListingDataUrl,
   validateListingCoverDataUrl,
@@ -9,6 +8,7 @@ import {
   MAX_BLOG_EXTRA_IMAGES,
   MAX_BLOG_IMAGE_SLOTS,
 } from "@/lib/blog-constants";
+import { getKvSql } from "@/lib/store-backend";
 
 export { MAX_BLOG_EXTRA_IMAGES, MAX_BLOG_IMAGE_SLOTS };
 
@@ -37,15 +37,7 @@ export function isStoredBlogThumb(img: string | undefined | null) {
 }
 
 async function ensurePgTable() {
-  const sql = neon(process.env.DATABASE_URL!);
-  await sql`
-    CREATE TABLE IF NOT EXISTS sf_kv (
-      key text PRIMARY KEY,
-      value jsonb NOT NULL,
-      updated_at timestamptz NOT NULL DEFAULT now()
-    )
-  `;
-  return sql;
+  return getKvSql();
 }
 
 function assertSlot(slot: number) {
